@@ -39,6 +39,7 @@ import CustomTitle from "@/components/custom/CustomTitle";
 import ReportCard from "./ReportCard";
 import { REPORT_CARD_PAGE_STYLE } from "./reportCardPrint";
 import LoadingSpinner from "@/components/spinners/LoadingSpinner";
+import QueryError from "@/components/QueryError";
 import { StudentContext } from "@/context/providers/StudentProvider";
 import PublishResultOption from "@/components/modals/PublishResultOption";
 import { publishConfirmText } from "./publishOutcome";
@@ -60,27 +61,27 @@ const ViewExamsReports = () => {
   const componentRef = useRef();
 
   const reports = useQuery({
-    queryKey: ["exams-reports", levelId, session.sessionId, session.termId],
+    queryKey: ["exams-reports", levelId, session?.sessionId, session?.termId],
     queryFn: () =>
       generateReports({
         sessionId: session.sessionId,
         termId: session.termId,
         levelId,
       }),
-    enabled: !!levelId && !!session.sessionId && !!session.termId,
-    initialData: [],
+    enabled: !!levelId && !!session?.sessionId && !!session?.termId,
   });
 
   useEffect(() => {
-    studentDispatch({ type: "getReportDetails", payload: reports?.data });
-    setFilteredData(reports?.data?.results);
+    if (!reports.data) return;
+    studentDispatch({ type: "getReportDetails", payload: reports.data });
+    setFilteredData(reports.data.results ?? []);
   }, [reports.data]);
 
   // Sending runs in the background; this screen is never blocked while it does
   const { publication, active, starting, start } = usePublishing({
     levelId,
-    termId: session.termId,
-    sessionId: session.sessionId,
+    termId: session?.termId,
+    sessionId: session?.sessionId,
   });
   const publishIsPending = starting || active;
 
@@ -210,7 +211,7 @@ const ViewExamsReports = () => {
             </Button>
 
             <Button
-              disabled={publishIsPending}
+              disabled={publishIsPending || !filteredData?.length}
               onClick={() => reactToPrintFn()}
             >
               Print Reports
@@ -250,10 +251,16 @@ const ViewExamsReports = () => {
       </Container>
 
       {reports.isError && (
-        <Typography>Error loading report info.....</Typography>
+        <Container maxWidth="lg">
+          <QueryError error={reports.error} onRetry={reports.refetch} what="the reports" />
+        </Container>
       )}
-      {filteredData && filteredData?.length === 0 && (
-        <Typography>No Report Available.....</Typography>
+      {reports.isSuccess && filteredData?.length === 0 && (
+        <Typography role="status" sx={{ textAlign: "center", py: 2 }}>
+          {searchTerm
+            ? "No report matches your search."
+            : "No reports are available for this class yet."}
+        </Typography>
       )}
 
       {viewMode === "list" ? (
@@ -261,7 +268,7 @@ const ViewExamsReports = () => {
           height={1096}
           width={"215mm"}
           itemSize={1200}
-          itemCount={filteredData?.length}
+          itemCount={filteredData?.length ?? 0}
           itemData={filteredData}
           style={{
             marginInline: "auto",
