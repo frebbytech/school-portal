@@ -3,35 +3,46 @@ import React, { use, useState } from "react";
 import CustomImageChooser from "@/components/inputs/CustomImageChooser";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { imageProblem } from "@/lib/imageFile";
+import { thrownMessage } from "@/lib/formErrors";
 import { updateSchoolLogo } from "@/api/schoolAPI";
 import { UserContext } from "@/context/providers/UserProvider";
 
 function Logo() {
-  const { school_info } = use(UserContext);
+  const { school_info, updateSchoolInformation } = use(UserContext);
 
   const [badge, setBadge] = useState(school_info?.badge);
   const { schoolSessionDispatch } = use(SchoolSessionContext);
-  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutation({ mutationFn: updateSchoolLogo });
 
-  const uploadProfile = async (e) => {
-    const badge = e.target?.files[0];
-    if (!badge) return;
+  const uploadProfile = (e) => {
+    const file = e.target?.files?.[0];
+    if (!file) return;
 
-    try {
-      const updatedBadge = await updateSchoolLogo({
-        id: school_info?.code,
-        badge,
-      });
-      schoolSessionDispatch(alertSuccess("School Badge Uploaded"));
-
-      queryClient.invalidateQueries(["school"]);
-      setBadge(updatedBadge);
-      school_info.badge = updatedBadge;
-      localStorage.setItem("@school_info", JSON.stringify(school_info));
-    } catch (error) {
-      schoolSessionDispatch(alertError("Error updating School Badge"));
+    const problem = imageProblem(file, { maxBytes: 5 * 1024 * 1024, label: "badge" });
+    if (problem) {
+      schoolSessionDispatch(alertError(problem));
+      e.target.value = "";
+      return;
     }
+
+    mutate(
+      { id: school_info?.code, badge: file },
+      {
+        onSuccess: (updatedBadge) => {
+          setBadge(updatedBadge);
+          updateSchoolInformation({ badge: updatedBadge });
+          schoolSessionDispatch(alertSuccess("School Badge Uploaded"));
+        },
+        onError: (error) => {
+          schoolSessionDispatch(alertError(thrownMessage(error, "Could not update the school badge.")));
+        },
+        onSettled: () => {
+          e.target.value = "";
+        },
+      }
+    );
   };
 
   return (
@@ -67,7 +78,10 @@ function Logo() {
         <CustomImageChooser handleImageUpload={uploadProfile}>
           <Avatar
             src={badge}
+            alt="School badge"
+            aria-busy={isPending}
             sx={{
+              opacity: isPending ? 0.5 : 1,
               width: { xs: 150, sm: 200, md: 280 },
               height: { xs: 150, sm: 200, md: 280 },
               justifySelf: "center",

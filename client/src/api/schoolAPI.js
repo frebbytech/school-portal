@@ -97,14 +97,10 @@ export const updateSchoolLogo = async (data) => {
             method: 'PUT',
             url: `/schools/badge`,
             data: formData,
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
         });
 
         return res.data;
     } catch (error) {
         throw normalizeApiError(error);
-
     }
 };

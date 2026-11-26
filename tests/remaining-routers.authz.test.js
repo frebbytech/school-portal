@@ -593,6 +593,64 @@ describe("remaining routers: roles, school scope and allow-lists (Stage 4d)", ()
       });
     });
 
+    describe("settings rules", () => {
+      const send = (method, path, payload, tok = adminTok) => as(request(app)[method](`${base}/${path}`).send(payload), tok);
+
+      it("holidays need a name and a valid date, and a refusal says why in `message`", async () => {
+        const noName = await send("post", "holidays", { date: "2026-12-25" });
+        expect(noName.status).toBe(400);
+        expect(noName.body.message).toMatch(/name/);
+        expect((await send("post", "holidays", { name: "X", date: "tomorrow-ish" })).status).toBe(400);
+        expect((await send("post", "holidays", { name: "X", date: "2026-12-25", recurring: "yes" })).status).toBe(400);
+        const mine = await make(Holiday, { school: schoolA._id, name: "Mine", date: new Date("2026-12-25") });
+        expect((await send("put", "holidays", { _id: mine._id, name: "" })).status).toBe(400);
+        expect((await send("put", "holidays", { _id: mine._id, name: "Renamed" })).status).toBe(200);
+      });
+
+      it("the holiday list can be limited to a year", async () => {
+        await make(Holiday, { school: schoolA._id, name: "This year", date: new Date("2031-06-01") });
+        await make(Holiday, { school: schoolA._id, name: "Next year", date: new Date("2032-06-01") });
+        const only = await as(request(app).get(`${base}/holidays?year=2031`), adminTok);
+        expect(only.status).toBe(200);
+        expect(only.body.map((h) => h.name)).toEqual(["This year"]);
+        expect((await as(request(app).get(`${base}/holidays?year=20x1`), adminTok)).status).toBe(400);
+        const all = await as(request(app).get(`${base}/holidays?year=`), adminTok);
+        expect(all.body.map((h) => h.name)).toEqual(expect.arrayContaining(["This year", "Next year"]));
+      });
+
+      it("school details: a blank name or a bad email is refused, other fields are kept", async () => {
+        expect((await send("put", "schools", { name: "  " })).status).toBe(400);
+        expect((await send("put", "schools", { name: "Ok", email: "not-an-email" })).status).toBe(400);
+        expect((await send("put", "schools", { name: "Ok", motto: ["a"] })).status).toBe(400);
+        const ok = await send("put", "schools", { name: "Settings School", email: "head@school.test", motto: "" });
+        expect(ok.status).toBe(200);
+        expect(ok.body.name).toBe("Settings School");
+      });
+
+      it("headmaster and report sections: only known types, only valid values", async () => {
+        const termId = String(termA._id);
+        expect((await send("patch", "terms", { termId, type: "other", headmaster: { name: "x" } })).status).toBe(400);
+        expect((await send("patch", "terms", { termId, type: "headmaster", headmaster: { name: "", phone: "0244123456" } })).status).toBe(400);
+        expect((await send("patch", "terms", { termId, type: "headmaster", headmaster: { name: "Mr A", phone: "abc" } })).status).toBe(400);
+        expect((await send("patch", "terms", { termId, type: "headmaster", headmaster: { name: "Mr A", phone: "0244123456", signature: "javascript:alert(1)" } })).status).toBe(400);
+        expect((await send("patch", "terms", { termId, type: "report", report: { template: "template9", dimension: "A4" } })).status).toBe(400);
+        expect((await send("patch", "terms", { termId, type: "report", report: { template: "template1", dimension: "B5" } })).status).toBe(400);
+
+        const head = await send("patch", "terms", {
+          termId, type: "headmaster",
+          headmaster: { name: "Mr A", phone: "0244123456", signature: "data:image/png;base64,iVBORw0KGgo=", admin: true },
+        });
+        expect(head.status).toBe(201);
+        const saved = await Term.findById(termId).lean();
+        expect(saved.headmaster).toEqual({ name: "Mr A", phone: "0244123456", signature: "data:image/png;base64,iVBORw0KGgo=" });
+
+        expect((await send("patch", "terms", { termId, type: "report", report: { template: "template2", dimension: "A3" } })).status).toBe(201);
+        const again = await Term.findById(termId).lean();
+        expect(again.report).toMatchObject({ template: "template2", dimension: "A3" });
+        expect(again.headmaster.name).toBe("Mr A");
+      });
+    });
+
     it("holidays: members read their school, only administrators write", async () => {
       const mine = await make(Holiday, { school: schoolA._id, name: "Mine", date: new Date("2026-12-25") });
       const theirs = await make(Holiday, { school: schoolB._id, name: "Theirs", date: new Date("2026-12-26") });

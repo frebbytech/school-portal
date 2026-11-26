@@ -512,3 +512,15 @@ See row U5r in `ui-refactor-plan.md`. Server: `common/communications.js` (valida
 ## 5ae. Notes and notifications (2026-11-20)
 
 See row U5s in `ui-refactor-plan.md`. Server: `PUT /notes/order` and an ordered `GET /notes`; note edits answer `message` on refusal. Admin client: the header no longer depends on the notification request; the drawer shows loading/error; notes forms close only on success; board order saved. Student app: notes and notifications API modules throw instead of returning errors (the other nine still return them; U6).
+
+## 5af. Settings screens (2026-11-26)
+
+Branch `ui/u5t-settings`, built on `ui/u5s-notes-notifications`. Written, not run.
+
+- **Lying save fixed:** `PATCH /terms` with an unknown `type` answered "Changes Saved!" and saved nothing. The type, headmaster details and report settings are now validated (`common/settingsRules.js`).
+- **School information** now updates the app's school state after saving (it only wrote browser storage, so the rest of the app kept the old name until re-login), and shows the server's reason in the form.
+- **Badge and signature uploads** check type and size before sending, and show the server's reason.
+- **Holidays:** `?year=` filter now works, errors carry `message`, no fake empty list, name/date required, an emptied date no longer crashes, delete asks first.
+- **Dead code removed:** `ReportCustomization.jsx` (unreferenced) and ~180 lines of commented-out Formik code.
+- **Checks:** client JSX could not be syntax-checked this time (esbuild is not installed in the sandbox); tests are written but not run.
+- **Next:** reports and printing.

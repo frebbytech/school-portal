@@ -18,6 +18,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { UserContext } from "@/context/providers/UserProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
 import { CloudUpload } from "@mui/icons-material";
+import { imageProblem } from "@/lib/imageFile";
+
+const MAX_SIGNATURE_BYTES = 400 * 1024; // the server stores it inline and caps the stored size
 
 const schema = Yup.object({
   name: Yup.string().required("Name is required"),
@@ -38,7 +41,9 @@ const Headmaster = () => {
     reset,
     control,
     setValue,
-    formState: { isSubmitting },
+    setError,
+    clearErrors,
+    formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -50,9 +55,9 @@ const Headmaster = () => {
 
   useEffect(() => {
     reset({
-      name: session?.headmaster?.name,
-      phone: session?.headmaster?.phone,
-      signature: session?.headmaster?.signature,
+      name: session?.headmaster?.name ?? "",
+      phone: session?.headmaster?.phone ?? "",
+      signature: session?.headmaster?.signature ?? "",
     });
   }, [session, reset]);
 
@@ -61,6 +66,10 @@ const Headmaster = () => {
   });
 
   const onSubmit = (values) => {
+    if (!session?.termId) {
+      schoolSessionDispatch(alertError("Choose the current term first, then save the headmaster's details."));
+      return;
+    }
     const details = {
       termId: session?.termId,
       type: "headmaster",
@@ -86,8 +95,17 @@ const Headmaster = () => {
 
   // Handle file input change
   const handleFileChange = (event) => {
-    const file = event.currentTarget.files[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
+
+    const problem = imageProblem(file, { maxBytes: MAX_SIGNATURE_BYTES, label: "signature" });
+    if (problem) {
+      setError("signature", { type: "manual", message: problem });
+      input.value = "";
+      return;
+    }
+    clearErrors("signature");
 
     // setSignaturePreview(reader.result);
 
@@ -146,7 +164,7 @@ const Headmaster = () => {
           {/* Signature Upload Field */}
           <Box sx={{ mb: 3 }}>
             <input
-              accept="image/*"
+              accept=".png,.jpg,.jpeg,.webp"
               id="signature"
               type="file"
               style={{ display: "none" }}
@@ -162,6 +180,12 @@ const Headmaster = () => {
               </Button>
             </label>
           </Box>
+
+          {errors.signature && (
+            <Typography color="error" variant="body2" role="alert" sx={{ mb: 2 }}>
+              {errors.signature.message}
+            </Typography>
+          )}
 
           {/* Signature Preview */}
           {signaturePreview && (
@@ -196,8 +220,7 @@ const Headmaster = () => {
               type="submit"
               loading={isPending}
               variant="contained"
-              onClick={handleSubmit}
-              disabled={isPending || isSubmitting}
+              disabled={isPending}
             >
               {isPending ? "Please Wait.." : "Update Changes"}
             </Button>

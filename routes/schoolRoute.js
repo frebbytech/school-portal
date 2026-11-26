@@ -13,6 +13,7 @@ const {
   pickFields,
   getPrincipal,
 } = require("../middlewares/authorize");
+const { schoolRules } = require("../common/settingsRules");
 
 // Descriptive fields an administrator may edit on their own school. `code`,
 // `unique` and the purchased module `permissions` are never client-editable.
@@ -85,6 +86,7 @@ router.put(
   "/",
   verifyJWT,
   requireRoleEnforced("administrator"),
+  schoolRules,
   asyncHandler(async (req, res) => {
     // An administrator can only edit their own school, whatever `_id` says.
     const { schoolId } = getPrincipal(req);

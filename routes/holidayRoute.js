@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { body, validationResult } = require("express-validator");
+const { holidayRules, holidayYear } = require("../common/settingsRules");
 const Holiday = require("../models/holidayModel");
 const asyncHandler = require("express-async-handler");
 const { isValidObjectId } = require("mongoose");
@@ -18,19 +18,20 @@ const HOLIDAY_FIELDS = ["name", "date", "recurring", "description"];
 router.get(
   "/",
   requireMember,
+  holidayYear,
   asyncHandler(async (req, res) => {
+    // `?year=2026` limits the list to that calendar year (UTC); without it, all holidays.
     const year = req.query?.year || "";
-    let query = {};
+    const query = { school: getPrincipal(req).schoolId };
 
     if (year) {
-      const startDate = new Date(`${year}-01-01`);
-      const endDate = new Date(`${year}-12-31`);
-      query.date = { $gte: startDate, $lte: endDate };
+      query.date = {
+        $gte: new Date(`${year}-01-01T00:00:00.000Z`),
+        $lte: new Date(`${year}-12-31T23:59:59.999Z`),
+      };
     }
 
-    const holidays = await Holiday.find({
-      school: getPrincipal(req).schoolId,
-    }).sort({ date: 1 });
+    const holidays = await Holiday.find(query).sort({ date: 1 });
 
     res.json(holidays);
   })
@@ -56,16 +57,8 @@ router.get(
 router.post(
   "/",
   adminOnly,
-  [
-    body("name").notEmpty().withMessage("Name is required"),
-    body("date").isISO8601().withMessage("Invalid date format"),
-  ],
+  holidayRules(),
   asyncHandler(async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
     const holiday = new Holiday({
       school: getPrincipal(req).schoolId,
       name: req.body.name,
@@ -87,6 +80,7 @@ router.post(
 router.put(
   "/",
   adminOnly,
+  holidayRules({ optional: true }),
   asyncHandler(async (req, res) => {
     const { _id } = req.body || {};
     const holiday = isValidObjectId(_id)

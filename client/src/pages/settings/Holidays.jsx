@@ -42,6 +42,10 @@ import {
 } from "@/api/holidayAPI";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
+import QueryError from "@/components/QueryError";
+import Swal from "sweetalert2";
+
+const toDateInput = (value) => dayjs(value).format("YYYY-MM-DD");
 
 const Holidays = () => {
   const { schoolSessionDispatch } = use(SchoolSessionContext);
@@ -51,7 +55,8 @@ const Holidays = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedHoliday, setSelectedHoliday] = useState(null);
   const [holidayName, setHolidayName] = useState("");
-  const [holidayDate, setHolidayDate] = useState(new Date());
+  const [holidayDate, setHolidayDate] = useState(toDateInput(new Date()));
+  const [formError, setFormError] = useState("");
   const [isRecurring, setIsRecurring] = useState(false);
 
   //
@@ -61,7 +66,6 @@ const Holidays = () => {
   const holidays = useQuery({
     queryKey: ["holidays"],
     queryFn: () => getAllHolidays(""),
-    initialData: [],
     // staleTime: 1000 * 60 * 5, // 5 minutes cache
   });
 
@@ -109,40 +113,55 @@ const Holidays = () => {
   const handleViewHoliday = (holiday) => {
     setSelectedHoliday(holiday);
     setHolidayName(holiday.name);
-    setHolidayDate(new Date(holiday.date));
+    setHolidayDate(toDateInput(holiday.date));
+    setFormError("");
     setIsRecurring(holiday.recurring);
     setIsModalOpen(true);
   };
 
-  const handleSaveHoliday = async () => {
-    const newHoliday = {
-      name: holidayName,
-      date: holidayDate,
-      recurring: isRecurring,
-    };
-
-    createHoliday.mutate(newHoliday);
+  // Returns the holiday to send, or null after showing what is wrong with the form.
+  const readForm = () => {
+    const name = holidayName.trim();
+    if (!name) {
+      setFormError("Enter the holiday name.");
+      return null;
+    }
+    if (!holidayDate || !dayjs(holidayDate).isValid()) {
+      setFormError("Choose the date of the holiday.");
+      return null;
+    }
+    setFormError("");
+    return { name, date: holidayDate, recurring: isRecurring };
   };
 
-  const handleEditHoliday = async () => {
-    const newHoliday = {
-      _id: selectedHoliday._id,
-      name: holidayName,
-      date: holidayDate,
-      recurring: isRecurring,
-    };
-
-    updateHoliday.mutate(newHoliday);
+  const handleSaveHoliday = () => {
+    const holiday = readForm();
+    if (holiday) createHoliday.mutate(holiday);
   };
 
-  const handleDeleteHoliday = async (id) => {
-    deleteHolidays.mutate(id);
+  const handleEditHoliday = () => {
+    const holiday = readForm();
+    if (holiday) updateHoliday.mutate({ _id: selectedHoliday._id, ...holiday });
+  };
+
+  const handleDeleteHoliday = (id, name) => {
+    if (!id) return;
+    Swal.fire({
+      title: "Remove holiday?",
+      text: name ? `"${name}" will be removed from the calendar.` : "This holiday will be removed.",
+      showCancelButton: true,
+      confirmButtonText: "Remove",
+      backdrop: false,
+    }).then(({ isConfirmed }) => {
+      if (isConfirmed) deleteHolidays.mutate(id);
+    });
   };
 
   const resetForm = () => {
     setSelectedHoliday(null);
     setHolidayName("");
-    setHolidayDate(new Date());
+    setHolidayDate(toDateInput(new Date()));
+    setFormError("");
     setIsRecurring(false);
   };
 
@@ -194,6 +213,8 @@ const Holidays = () => {
                 label="Holiday Name"
                 value={holidayName}
                 onChange={(e) => setHolidayName(e.target.value)}
+                error={!!formError && !holidayName.trim()}
+                helperText={!holidayName.trim() ? formError : ""}
                 sx={{ mb: 3 }}
               />
               {/* Calendar View */}
@@ -215,12 +236,15 @@ const Holidays = () => {
               <TextField
                 fullWidth
                 size="small"
-                id="name"
-                name="name"
+                id="date"
+                name="date"
                 label="Date"
                 type="date"
-                value={holidayDate.toISOString().split("T")[0]}
-                onChange={(e) => setHolidayDate(new Date(e.target.value))}
+                slotProps={{ inputLabel: { shrink: true } }}
+                value={holidayDate}
+                onChange={(e) => setHolidayDate(e.target.value)}
+                error={!!formError && !!holidayName.trim()}
+                helperText={holidayName.trim() ? formError : ""}
                 required
                 sx={{ mb: 3 }}
               />
@@ -289,7 +313,11 @@ const Holidays = () => {
         </Box>
         <h2>Holidays</h2>
         <p>List of selected holidays</p>
-        {toggleOption === "table" && (
+        {holidays.isPending && <Typography role="status">Loading holidays…</Typography>}
+        {holidays.isError && (
+          <QueryError error={holidays.error} onRetry={holidays.refetch} what="the holidays" />
+        )}
+        {holidays.isSuccess && toggleOption === "table" && (
           <TableContainer
             component={Paper}
             // sx={{ width: { xs: 100, md: "100%" } }}
@@ -309,7 +337,12 @@ const Holidays = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {holidays?.data.map((holiday) => (
+                {holidays.data.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4}>No holidays have been added yet.</TableCell>
+                  </TableRow>
+                )}
+                {holidays.data.map((holiday) => (
                   <TableRow
                     sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                     key={holiday._id}
@@ -322,11 +355,15 @@ const Holidays = () => {
                     </TableCell>
                     <TableCell>{holiday.recurring ? "Yes" : "No"}</TableCell>
                     <TableCell>
-                      <IconButton onClick={() => handleViewHoliday(holiday)}>
+                      <IconButton
+                        aria-label={`Edit ${holiday.name}`}
+                        onClick={() => handleViewHoliday(holiday)}
+                      >
                         <Edit />
                       </IconButton>
                       <IconButton
-                        onClick={() => handleDeleteHoliday(holiday._id)}
+                        aria-label={`Delete ${holiday.name}`}
+                        onClick={() => handleDeleteHoliday(holiday._id, holiday.name)}
                       >
                         <Delete />
                       </IconButton>
@@ -337,7 +374,7 @@ const Holidays = () => {
             </Table>
           </TableContainer>
         )}
-        {toggleOption === "calendar" && (
+        {holidays.isSuccess && toggleOption === "calendar" && (
           <Box>
             <FullCalendar
               plugins={[
@@ -391,7 +428,10 @@ const Holidays = () => {
                     </IconButton>
                     <IconButton
                       onClick={() =>
-                        handleDeleteHoliday(eventInfo.event?.extendedProps?._id)
+                        handleDeleteHoliday(
+                          eventInfo.event?.extendedProps?._id,
+                          eventInfo.event?.extendedProps?.name
+                        )
                       }
                     >
                       <Delete />

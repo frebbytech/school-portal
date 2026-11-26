@@ -58,7 +58,7 @@ const ReportTemplates = () => {
     control,
     setValue,
 
-    formState: { isSubmitting, errors },
+    formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -69,8 +69,8 @@ const ReportTemplates = () => {
 
   useEffect(() => {
     reset({
-      template: session?.report?.template,
-      dimension: session?.report?.dimension,
+      template: session?.report?.template ?? "",
+      dimension: session?.report?.dimension ?? "",
     });
   }, [session, reset]);
 
@@ -79,6 +79,10 @@ const ReportTemplates = () => {
   });
 
   const onSubmit = (values) => {
+    if (!session?.termId) {
+      schoolSessionDispatch(alertError("Choose the current term first, then save the report settings."));
+      return;
+    }
     Swal.fire({
       title: "Changing report",
       text: "Set as default report template?",
@@ -216,8 +220,7 @@ const ReportTemplates = () => {
                 type="submit"
                 loading={isPending}
                 variant="contained"
-                onClick={handleSubmit}
-                disabled={isPending || isSubmitting}
+                disabled={isPending}
               >
                 {isPending ? "Please Wait.." : "Update Changes"}
               </Button>

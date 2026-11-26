@@ -58,6 +58,7 @@ const TERM_CORE_FIELDS = [
 ];
 const moment = require("moment/moment");
 const { query } = require("express-validator");
+const { termSettings } = require("../common/settingsRules");
 // const knex = require("../db/knex");
 
 async function setActive(termId, schoolId, active = true) {
@@ -476,6 +477,7 @@ router.put(
 router.patch(
   "/",
   adminOnly,
+  termSettings,
   asyncHandler(async (req, res) => {
     const { termId, type, ...rest } = req.body;
 
