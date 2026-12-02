@@ -5,11 +5,13 @@ import { generateCustomGrade } from "@/config/generateCustomGrade";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { updateExams } from "@/api/ExaminationAPI";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import { Formik } from "formik";
-import { Dialog, DialogContent, Stack, TextField } from "@mui/material";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { Alert, Dialog, DialogContent, Stack, TextField } from "@mui/material";
+import { thrownMessage } from "@/lib/formErrors";
 import Button from "@mui/material/Button";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
-import LoadingSpinner from "@/components/spinners/LoadingSpinner";
 import { useParams, useSearchParams } from "react-router-dom";
 import { UserContext } from "@/context/providers/UserProvider";
 import _ from "lodash";
@@ -38,6 +40,35 @@ function AddStudentRecord() {
   const { mutate, isPending } = useMutation({
     mutationFn: updateExams,
   });
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isDirty },
+  } = useForm({
+    resolver: yupResolver(
+      addExamsScoreValidationSchema(classScorePreference, examsScorePreference)
+    ),
+    defaultValues: {
+      _id: data?.course?._id ?? "",
+      subject: data?.course?.subject ?? "",
+      classScore: data?.course?.classScore ?? "",
+      examsScore: data?.course?.examsScore ?? "",
+    },
+  });
+
+  useEffect(() => {
+    if (open) {
+      reset({
+        _id: data?.course?._id ?? "",
+        subject: data?.course?.subject ?? "",
+        classScore: data?.course?.classScore ?? "",
+        examsScore: data?.course?.examsScore ?? "",
+      });
+    }
+  }, [open, data, reset]);
   const onSubmit = (values) => {
     const total = Number(values.classScore) + Number(values.examsScore);
     const summary = generateCustomGrade(total, grade?.ratings);
@@ -69,6 +100,7 @@ function AddStudentRecord() {
         handleClose();
       },
       onError: (error) => {
+        setError("root.server", { type: "server", message: thrownMessage(error) });
         schoolSessionDispatch(alertError(error));
       },
     });
@@ -93,66 +125,53 @@ function AddStudentRecord() {
     });
   };
 
+  const scoreField = (name, label, max) => (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <TextField
+          {...field}
+          type="number"
+          label={label}
+          size="small"
+          slotProps={{ htmlInput: { min: 0, max, step: "any" } }}
+          error={!!errors[name]}
+          helperText={errors[name]?.message ?? `0 to ${max}`}
+        />
+      )}
+    />
+  );
+
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">
+    <Dialog open={!!open} onClose={handleClose} fullWidth maxWidth="xs">
       <CustomDialogTitle title="Add Record" onClose={handleClose} />
       <DialogContent>
-        <Formik
-          initialValues={data?.course}
-          validationSchema={addExamsScoreValidationSchema(
-            classScorePreference,
-            examsScorePreference
-          )}
-          onSubmit={onSubmit}
-        >
-          {({ values, errors, isValid, dirty, handleChange, handleSubmit }) => {
-            return (
-              <>
-                <Stack spacing={2} paddingY={2}>
-                  <TextField
-                    label="Subject"
-                    size="small"
-                    value={values.subject}
-                    onChange={handleChange("subject")}
-                    error={Boolean(errors.subject)}
-                    helperText={errors.subject}
-                    disabled
-                  />
-
-                  <TextField
-                    type="number"
-                    label="Class Score"
-                    size="small"
-                    value={values.classScore}
-                    onChange={handleChange("classScore")}
-                    error={Boolean(errors.classScore)}
-                    helperText={errors.classScore}
-                  />
-                  <TextField
-                    type="number"
-                    label="Exams Score"
-                    size="small"
-                    value={values.examsScore}
-                    onChange={handleChange("examsScore")}
-                    error={Boolean(errors.examsScore)}
-                    helperText={errors.examsScore}
-                  />
-
-                  <Button
-                    loading={isPending}
-                    variant="contained"
-                    onClick={handleSubmit}
-                    disabled={!isValid || !dirty}
-                  >
-                    Save Record
-                  </Button>
-                </Stack>
-              </>
-            );
-          }}
-        </Formik>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <Stack spacing={2} paddingY={2}>
+            {errors.root?.server && (
+              <Alert severity="error">{errors.root.server.message}</Alert>
+            )}
+            <Controller
+              name="subject"
+              control={control}
+              render={({ field }) => (
+                <TextField {...field} label="Subject" size="small" disabled />
+              )}
+            />
+            {scoreField("classScore", "Class Score", classScorePreference)}
+            {scoreField("examsScore", "Exams Score", examsScorePreference)}
+            <Button
+              type="submit"
+              loading={isPending}
+              variant="contained"
+              disabled={!isDirty}
+            >
+              Save Record
+            </Button>
+          </Stack>
+        </form>
       </DialogContent>
-      {isPending && <LoadingSpinner value="Saving Record..." />}
     </Dialog>
   );
 }

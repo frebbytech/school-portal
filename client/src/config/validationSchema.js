@@ -1,7 +1,7 @@
 import dayjs from "@/lib/dates";
 import { object, number, mixed, string, array, ref } from "yup";
 
-const phoneRegex = /^(\+\d{1,3})?\(?\d{3}\)?\d{3}\d{4}$/;
+export const phoneRegex = /^(\+\d{1,3})?\(?\d{3}\)?\d{3}\d{4}$/;
 
 export const findSchoolValidationSchema = object().shape({
   code: string()
@@ -264,10 +264,12 @@ export const examsScoreValidationSchema = (c, e) =>
       name: string().required("Required*"),
     }),
     classScore: number()
+      .typeError("Enter the class score")
       .required("Class Score is Required*")
       .min(0, `Class Score should be from 0 - ${c}`)
       .max(c || 50, `Class Score should be from 0 - ${c}`),
     examsScore: number()
+      .typeError("Enter the exams score")
       .required("Exams Score is Required*")
       .min(0, `Exams Score should be from 0 - ${e}`)
       .max(e || 50, `Exams Score should be from 0 - ${e}`),
