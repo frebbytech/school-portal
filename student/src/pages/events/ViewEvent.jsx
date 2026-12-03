@@ -15,6 +15,7 @@ import { EMPTY_IMAGES } from "../../config/images";
 import { getEvent } from "../../api/eventAPI";
 import moment from "moment";
 import CustomTitle from "@/components/custom/CustomTitle";
+import QueryError from "@/components/QueryError";
 
 function ViewEvent() {
   const queryClient = useQueryClient();
@@ -40,6 +41,10 @@ function ViewEvent() {
         showBack={true}
         to={searchParams.get("redirect_to") || "/"}
       />
+
+      {event.isError && (
+        <QueryError error={event.error} onRetry={event.refetch} what="this event" />
+      )}
 
       {/* Hero Section */}
       <Box

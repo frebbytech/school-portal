@@ -1,3 +1,4 @@
+import { normalizeApiError } from "./apiError";
 
 import api from './customAxios';
 
@@ -11,7 +12,7 @@ export const getAllParents = async () => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };
 
@@ -27,7 +28,7 @@ export const getParentByStudentId = async (id) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };
 export const getParent = async (id) => {
@@ -39,6 +40,6 @@ export const getParent = async (id) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };

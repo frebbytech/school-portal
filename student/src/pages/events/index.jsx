@@ -26,6 +26,7 @@ import { RefreshRounded } from "@mui/icons-material";
 import { AnimatePresence, motion } from "framer-motion";
 import EventSkeleton from "@/components/skeleton/EventSkeleton";
 import EmptyDataContainer from "@/components/EmptyDataContainer";
+import QueryError from "@/components/QueryError";
 
 const pageSize = 10;
 const Events = () => {
@@ -35,16 +36,16 @@ const Events = () => {
   const navigate = useNavigate();
 
   const {
-    data: events,
+    data,
     refetch,
     isPending,
-    isLoading,
-    onError,
+    isError,
+    error,
   } = useQuery({
     queryKey: ["events"],
     queryFn: () => getAllEvents(),
-    initialData: [],
   });
+  const events = Array.isArray(data) ? data : [];
 
   const handleViewEvent = (id) => {
     navigate(`/events/${id}?redirect_to=/events`, {
@@ -88,8 +89,8 @@ const Events = () => {
   // Apply both search and date filters
   const filteredEvents = filterEventsByDate().filter(
     (event) =>
-      event.title.toLowerCase().includes(searchTerm) ||
-      event.date.includes(searchTerm)
+      (event.title ?? "").toLowerCase().includes(searchTerm) ||
+      String(event.date ?? "").includes(searchTerm)
   );
 
   // Pagination Logic
@@ -107,15 +108,15 @@ const Events = () => {
         img={subject_ico}
         color="primary.main"
         right={
-          <IconButton onClick={refetch}>
+          <IconButton aria-label="Refresh events" onClick={() => refetch()}>
             <RefreshRounded />
           </IconButton>
         }
       />
-      {isPending || isLoading ? (
+      {isPending ? (
         <EventSkeleton />
-      ) : onError ? (
-        <p>Error</p>
+      ) : isError ? (
+        <QueryError error={error} onRetry={refetch} what="the events" />
       ) : (
         <>
           {/* MUI Select for Filtering */}

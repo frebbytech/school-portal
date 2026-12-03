@@ -77,7 +77,7 @@ export const getAllStudentsBySession = async (session) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -95,7 +95,7 @@ export const getSubjectsForLevel = async (levelId) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -122,6 +122,6 @@ export const getDashboardInfo = async (info) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };

@@ -27,15 +27,13 @@ function CustomEvent() {
   const events = useQuery({
     queryKey: ["events"],
     queryFn: () => getAllEvents(),
-    initialData: [],
   });
 
   const holidays = useQuery({
     queryKey: ["holidays"],
     queryFn: () => getAllHolidays(""),
-    initialData: [],
     select: (holidays) => {
-      return holidays.map((holiday) => {
+      return (Array.isArray(holidays) ? holidays : []).map((holiday) => {
         return {
           title: holiday.name,
           start: holiday.date,
@@ -64,7 +62,7 @@ function CustomEvent() {
   //   setSelectedEvent(null);
   // };
 
-  const eventDetails = _.union(events?.data, holidays.data, [
+  const eventDetails = _.union(Array.isArray(events.data) ? events.data : [], holidays.data ?? [], [
     {
       _id: "1",
       title: `Start of ${session?.core?.term} (${session?.core?.academicYear})`,

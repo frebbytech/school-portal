@@ -11,7 +11,7 @@ export const getAllAttendances = async () => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -29,7 +29,7 @@ export const getAttendance = async (id, { date, session, term }) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -44,7 +44,7 @@ export const getAttendanceHistory = async ({ id, session, term }) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 

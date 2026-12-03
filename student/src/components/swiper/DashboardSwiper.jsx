@@ -27,9 +27,10 @@ function DashboardSwiper() {
   const events = useQuery({
     queryKey: ["events"],
     queryFn: () => getAllEvents(),
-    initialData: [],
     enabled: !!user?.id,
   });
+  // a failed or still-loading list shows the welcome slide only
+  const eventList = Array.isArray(events.data) ? events.data : [];
 
   return (
     <Swiper
@@ -39,7 +40,7 @@ function DashboardSwiper() {
       speed={2000}
       spaceBetween={30}
       centeredSlides={true}
-      loop={events?.data?.length > 0}
+      loop={eventList.length > 0}
       autoplay={{
         delay: 5000,
         // disableOnInteraction: false,
@@ -56,7 +57,7 @@ function DashboardSwiper() {
           content={school_info?.motto}
         />
       </SwiperSlide>
-      {events?.data?.map((event) => {
+      {eventList.map((event) => {
         return (
           <SwiperSlide className="swiper-slide" key={event?._id}>
             <DashboardSwiperContent

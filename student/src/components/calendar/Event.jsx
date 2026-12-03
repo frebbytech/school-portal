@@ -6,19 +6,24 @@ import { getAllEvents } from "@/api/eventAPI";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { EventRounded  } from "@mui/icons-material";
+import QueryError from "@/components/QueryError";
+import EventSkeleton from "@/components/skeleton/EventSkeleton";
 
 const Event = () => {
   const navigate = useNavigate();
 
-  const { data: events } = useQuery({
+  const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["events"],
     queryFn: () => getAllEvents(),
-    initialData: [],
   });
+  const events = Array.isArray(data) ? data : [];
 
   const handleOpenModal = (id) => {
     navigate(`/events/${id}`);
   };
+
+  if (isPending) return <EventSkeleton />;
+  if (isError) return <QueryError error={error} onRetry={refetch} what="the events" />;
 
   return (
     <Box>

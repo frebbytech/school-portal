@@ -14,6 +14,7 @@ import FeeReportTemplate from "@/components/fees/FeeReportTemplate";
 import { STUDENT_FEES_HISTORY } from "@/columns";
 import { useAuth } from "@/context/AuthProvider";
 import Back from "@/components/Back";
+import QueryError from "@/components/QueryError";
 
 const Report = () => {
   const { user: student } = useAuth();
@@ -34,6 +35,15 @@ const Report = () => {
 
   if (studentFee.isPending) {
     return <DataSkeleton />;
+  }
+
+  if (studentFee.isError) {
+    return (
+      <Container>
+        <Back to={state?.prevPath} color="primary.main" />
+        <QueryError error={studentFee.error} onRetry={studentFee.refetch} what="the fee history" />
+      </Container>
+    );
   }
 
   return (
