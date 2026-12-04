@@ -1,0 +1,34 @@
+import { summarizeAttendance } from "./attendanceSummary";
+
+const reg = (date, ...entries) => ({ date, status: entries.map(([_id, status]) => ({ _id, status })) });
+
+describe("summarizeAttendance", () => {
+  const registers = [
+    reg("2026-09-02", ["me", "Present"], ["you", "Absent"]),
+    reg("2026-09-03", ["me", "Absent"]),
+    reg("2026-10-01", ["me", "Present"]),
+    reg("2026-10-02", ["me", "Present"]),
+    reg("2026-10-03", ["me", ""]), // not marked: counts as nothing
+    reg("2026-10-04", ["you", "Present"]), // I am not in this register
+  ];
+
+  it("counts only this student's marked days", () => {
+    const s = summarizeAttendance(registers, "me");
+    expect(s).toMatchObject({ recorded: 4, present: 3, absent: 1, percent: 75, streak: 2 });
+  });
+
+  it("groups by month and lists recent absences newest first", () => {
+    const s = summarizeAttendance(registers, "me");
+    expect(s.months.map((m) => [m.label, m.present, m.total, m.percent])).toEqual([
+      ["Sep 2026", 1, 2, 50],
+      ["Oct 2026", 2, 2, 100],
+    ]);
+    expect(s.recentAbsences.map((d) => d.format("YYYY-MM-DD"))).toEqual(["2026-09-03"]);
+  });
+
+  it("has no percentage when nothing is recorded, and tolerates bad input", () => {
+    expect(summarizeAttendance([], "me").percent).toBeNull();
+    expect(summarizeAttendance(null, "me").recorded).toBe(0);
+    expect(summarizeAttendance([{ date: "nope", status: [{ _id: "me", status: "Present" }] }, {}], "me").recorded).toBe(0);
+  });
+});

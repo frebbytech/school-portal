@@ -8,3 +8,7 @@ See row U5v in `ui-refactor-plan.md`. Client only, branch `ui/u5v-remaining-form
 ## 5ai. Student API errors (2026-12-03)
 
 See row U6a in `ui-refactor-plan.md`. Student app only, branch `ui/u6a-student-api`. Ten API modules returned the server's error as data; they now throw, and the screens that depended on fake defaults (fees showing GHS 0, empty event lists, zero scores) show a retry message instead. Open: the attendance dashboard is still hard-coded; the rest of U6 (mobile-first, MUI 7, `moment`). Written, not run.
+
+## 5aj. Student attendance dashboard (2026-12-04)
+
+See row U6b in `ui-refactor-plan.md`. Student app only, branch `ui/u6b-attendance-dashboard`. The dashboard showed invented figures and ignored the loaded record; it now computes the student's real rate, months and absences. Open: the History tab is a placeholder; rest of U6. Written, not run.
