@@ -197,6 +197,25 @@ describe("exam scores and attendance correctness (Stage 9)", () => {
       expect((await save("", { date: "2026-10-15", status: [{ _id: String(s1._id), status: "x".repeat(50) }] })).status).toBe(400);
     });
 
+    it("keeps the reason for an absence, and only for an absence", async () => {
+      const res = await save("", {
+        date: "2026-10-16",
+        status: [
+          { _id: String(s1._id), status: "Absent", reason: "  Malaria  " },
+          { _id: String(s2._id), status: "Present", reason: "ignored" },
+        ],
+      });
+      expect(res.status).toBe(201);
+      const [reg] = await registers("2026-10-16");
+      const byId = Object.fromEntries(reg.status.map((e) => [String(e._id), e.reason]));
+      expect(byId[String(s1._id)]).toBe("Malaria");
+      expect(byId[String(s2._id)]).toBe("");
+      const long = await save("", { date: "2026-10-17", status: [{ _id: String(s1._id), status: "Absent", reason: "x".repeat(201) }] });
+      expect(long.status).toBe(400);
+      const bad = await save("", { date: "2026-10-17", status: [{ _id: String(s1._id), status: "Absent", reason: { a: 1 } }] });
+      expect(bad.status).toBe(400);
+    });
+
     it("refuses future dates and terms or sessions of another school", async () => {
       const future = new Date(Date.now() + 5 * 86400000).toISOString();
       expect((await save("", { date: future, status: [] })).status).toBe(400);

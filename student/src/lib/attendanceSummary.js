@@ -10,7 +10,7 @@ export const summarizeAttendance = (registers, studentId) => {
     const date = dayjs(register?.date);
     if (!entry || !date.isValid()) continue;
     if (entry.status !== "Present" && entry.status !== "Absent") continue;
-    days.push({ date, present: entry.status === "Present" });
+    days.push({ date, present: entry.status === "Present", reason: typeof entry.reason === "string" ? entry.reason.trim() : "" });
   }
   days.sort((a, b) => a.date.valueOf() - b.date.valueOf());
 
@@ -35,7 +35,7 @@ export const summarizeAttendance = (registers, studentId) => {
     absent,
     percent: days.length ? Math.round((present / days.length) * 1000) / 10 : null,
     months: [...months.values()].map((m) => ({ ...m, percent: Math.round((m.present / m.total) * 1000) / 10 })),
-    recentAbsences: days.filter((d) => !d.present).slice(-8).reverse().map((d) => d.date),
+    recentAbsences: days.filter((d) => !d.present).slice(-8).reverse().map((d) => ({ date: d.date, reason: d.reason })),
     streak,
   };
 };

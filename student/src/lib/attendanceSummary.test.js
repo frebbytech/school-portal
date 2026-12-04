@@ -5,7 +5,7 @@ const reg = (date, ...entries) => ({ date, status: entries.map(([_id, status]) =
 describe("summarizeAttendance", () => {
   const registers = [
     reg("2026-09-02", ["me", "Present"], ["you", "Absent"]),
-    reg("2026-09-03", ["me", "Absent"]),
+    { date: "2026-09-03", status: [{ _id: "me", status: "Absent", reason: " Malaria " }] },
     reg("2026-10-01", ["me", "Present"]),
     reg("2026-10-02", ["me", "Present"]),
     reg("2026-10-03", ["me", ""]), // not marked: counts as nothing
@@ -23,7 +23,7 @@ describe("summarizeAttendance", () => {
       ["Sep 2026", 1, 2, 50],
       ["Oct 2026", 2, 2, 100],
     ]);
-    expect(s.recentAbsences.map((d) => d.format("YYYY-MM-DD"))).toEqual(["2026-09-03"]);
+    expect(s.recentAbsences.map((a) => [a.date.format("YYYY-MM-DD"), a.reason])).toEqual([["2026-09-03", "Malaria"]]);
   });
 
   it("has no percentage when nothing is recorded, and tolerates bad input", () => {

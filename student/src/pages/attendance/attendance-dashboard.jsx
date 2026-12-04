@@ -135,12 +135,14 @@ const AttendanceDashboard = () => {
                 <TableHead>
                   <TableRow>
                     <TableCell>Date</TableCell>
+                    <TableCell>Reason</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {summary.recentAbsences.map((d) => (
-                    <TableRow key={d.valueOf()}>
-                      <TableCell>{d.format("dddd, D MMMM YYYY")}</TableCell>
+                  {summary.recentAbsences.map(({ date, reason }) => (
+                    <TableRow key={date.valueOf()}>
+                      <TableCell>{date.format("dddd, D MMMM YYYY")}</TableCell>
+                      <TableCell>{reason || "No reason given"}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
