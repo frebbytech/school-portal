@@ -24,3 +24,7 @@ See row U6d in `ui-refactor-plan.md`. Branch `ui/u6d-mui7`. Old Grid props that 
 ## 5am. Student app: plain tables (2026-12-04)
 
 See row U6e in `ui-refactor-plan.md`. Branch `ui/u6e-plain-tables`. `@material-table/core` replaced by a small MUI table on the two screens that used it. Open: `npm uninstall @material-table/core`. Written, not run.
+
+## 5an. Student result page and report card (2026-12-04)
+
+See row U6f in `ui-refactor-plan.md`. Branch `ui/u6f-results`. Student wording, server totals, no NaN or undefined, retry on failure, and the A4 print fix for the report card. Open: a print check by eye; phone layout of the card. Written, not run.
