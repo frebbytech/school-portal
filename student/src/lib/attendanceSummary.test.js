@@ -17,6 +17,16 @@ describe("summarizeAttendance", () => {
     expect(s).toMatchObject({ recorded: 4, present: 3, absent: 1, percent: 75, streak: 2 });
   });
 
+  it("lists every marked day, oldest first, with the reason", () => {
+    const s = summarizeAttendance(registers, "me");
+    expect(s.days.map((d) => [d.date.format("YYYY-MM-DD"), d.present, d.reason])).toEqual([
+      ["2026-09-02", true, ""],
+      ["2026-09-03", false, "Malaria"],
+      ["2026-10-01", true, ""],
+      ["2026-10-02", true, ""],
+    ]);
+  });
+
   it("groups by month and lists recent absences newest first", () => {
     const s = summarizeAttendance(registers, "me");
     expect(s.months.map((m) => [m.label, m.present, m.total, m.percent])).toEqual([

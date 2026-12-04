@@ -30,6 +30,8 @@ export const summarizeAttendance = (registers, studentId) => {
   for (let i = days.length - 1; i >= 0 && days[i].present; i--) streak += 1;
 
   return {
+    // every marked day, oldest first (the History tab lists these)
+    days: days.map((d) => ({ date: d.date, present: d.present, reason: d.reason })),
     recorded: days.length,
     present,
     absent,

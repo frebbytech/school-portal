@@ -10,8 +10,8 @@ const Attendance = () => {
   return (
     <Container fullWidth>
       <CustomTitle
-        title="Attendance History"
-        subtitle="View and manage your attendance records"
+        title="Attendance"
+        subtitle="See how often you were present this term"
         img={attendance_ico}
       />
       <AttendanceNav />
