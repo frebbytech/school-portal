@@ -9,7 +9,7 @@ const rules = [
   [/\bGrid2\b/, "Grid2 (it is `Grid` in MUI 7)"],
   [/\b(InputProps|inputProps|InputLabelProps|TransitionComponent)=/, "deprecated prop (use `slotProps` / `slots`)"],
   [/\brenderInput=/, "renderInput (removed from the date pickers)"],
-  [/from\s+["'](@mui\/styles|@material-ui\/[^"']*|material-table)["']/, "legacy styling or table library"],
+  [/from\s+["'](@mui\/styles|@material-ui\/[^"']*|material-table|@material-table/[^"']*)["']/, "legacy styling or table library"],
 ];
 
 describe("MUI 7", () => {
