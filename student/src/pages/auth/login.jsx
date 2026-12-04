@@ -140,14 +140,14 @@ const Login = () => {
               margin="normal"
               error={!!errors.studentId}
               helperText={errors.studentId?.message}
-              InputProps={{
+              slotProps={{ input: {
                 sx: { borderRadius: 2 },
                 startAdornment: (
                   <InputAdornment position="start">
                     <Person sx={{ color: "action.active" }} />
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <TextField
@@ -158,7 +158,7 @@ const Login = () => {
               margin="normal"
               error={!!errors.password}
               helperText={errors.password?.message}
-              InputProps={{
+              slotProps={{ input: {
                 sx: { borderRadius: 2 },
                 startAdornment: (
                   <InputAdornment position="start">
@@ -176,7 +176,7 @@ const Login = () => {
                     </IconButton>
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <Box

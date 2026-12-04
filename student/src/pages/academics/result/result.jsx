@@ -6,7 +6,7 @@ import {
   CardContent,
   CircularProgress,
   Divider,
-  Grid as Grid2,
+  Grid,
   IconButton,
   LinearProgress,
   Stack,
@@ -224,8 +224,8 @@ function Result() {
                 <Divider sx={{ my: 2 }} />
 
                 {/* Statistics Section */}
-                <Grid2 container spacing={2}>
-                  <Grid2 size={{ xs: 12, md: 4 }}>
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <Box textAlign="center">
                       <GroupIcon color="info" />
                       <Typography variant="body1" color="info.main">
@@ -235,8 +235,8 @@ function Result() {
                         Total Score
                       </Typography>
                     </Box>
-                  </Grid2>
-                  <Grid2 size={{ xs: 6, md: 4 }}>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 4 }}>
                     <Box textAlign="center">
                       <GroupIcon color="success" />
                       <Typography variant="body1" color="success">
@@ -247,8 +247,8 @@ function Result() {
                         Best Scoring Subject
                       </Typography>
                     </Box>
-                  </Grid2>
-                  <Grid2 size={{ xs: 6, md: 4 }}>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 4 }}>
                     <Box textAlign="center">
                       <AssignmentTurnedInIcon color="error" />
                       <Typography variant="body1" color="error">
@@ -259,8 +259,8 @@ function Result() {
                         Least Scoring Subject
                       </Typography>
                     </Box>
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
                 <Divider sx={{ my: 2 }} />
 
                 <Box py={2} display="flex" justifyContent="flex-end">

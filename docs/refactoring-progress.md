@@ -16,3 +16,7 @@ See row U6b in `ui-refactor-plan.md`. Student app only, branch `ui/u6b-attendanc
 ## 5ak. Student app: moment removed (2026-12-04)
 
 See row U6c in `ui-refactor-plan.md`. Branch `ui/u6c-student-dates`. One date helper, no `moment`, invented fee due dates removed. Open: `npm uninstall moment`, then the rest of U6. Written, not run.
+
+## 5al. Student app: MUI 7 clean-up (2026-12-04)
+
+See row U6d in `ui-refactor-plan.md`. Branch `ui/u6d-mui7`. Old Grid props that MUI 7 silently ignores (forgot-password layout among them) and deprecated input props are fixed; a test guards them. Open: replace `@material-table/core`; `npm uninstall @mui/styles @material-ui/core material-table`. Written, not run.

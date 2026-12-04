@@ -253,7 +253,7 @@ export default function ConfirmCode() {
                   sx={{ mb: 4 }}
                 >
                   {otp.map((digit, index) => (
-                    <Grid item key={index}>
+                    <Grid key={index}>
                       <TextField
                         inputRef={(el) => (inputRefs.current[index] = el)}
                         value={digit}
@@ -261,11 +261,11 @@ export default function ConfirmCode() {
                         onKeyDown={(e) => handleKeyDown(index, e)}
                         onPaste={handlePaste}
                         onFocus={() => setActiveIndex(index)}
-                        inputProps={{
+                        slotProps={{ htmlInput: {
                           maxLength: 1,
                           "aria-label": `Digit ${index + 1} of 6`,
                           style: { textAlign: "center" },
-                        }}
+                        } }}
                         sx={{
                           width: 56,
                           "& .MuiInputBase-root": {

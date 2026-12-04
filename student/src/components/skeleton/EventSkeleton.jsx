@@ -47,7 +47,7 @@ export default function EventSkeleton() {
       {/* Event Cards Skeleton */}
       <Grid container spacing={2}>
         {[1, 2, 3, 4, 5].map((index) => (
-          <Grid item xs={12} key={index}>
+          <Grid size={12} key={index}>
             <Card>
               <CardContent>
                 <Skeleton variant="text" width="40%" height={25} />

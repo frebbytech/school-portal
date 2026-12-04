@@ -232,7 +232,6 @@ const FeesDashboard = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {stats.map((stat, index) => (
           <Grid
-            item
             size={{
               xs: 12,
               sm: 6,
@@ -450,13 +449,13 @@ const FeesDashboard = () => {
             placeholder="Search payments..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <SearchIcon />
                 </InputAdornment>
               ),
-            }}
+            } }}
             // sx={{ width: isTablet ? "100%" : 300, mt: isTablet ? 2 : 0 }}
           />
         </Box>

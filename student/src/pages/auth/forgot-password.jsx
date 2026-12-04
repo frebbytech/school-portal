@@ -75,8 +75,7 @@ export default function ForgotPassword() {
           >
             {!isMobile && (
               <Grid
-                item
-                md={6}
+                size={6}
                 sx={{
                   background:
                     "linear-gradient(135deg, var(--primary) 0%, #003037 100%)",
@@ -99,9 +98,7 @@ export default function ForgotPassword() {
             )}
 
             <Grid
-              item
-              xs={12}
-              md={6}
+              size={{ xs: 12, md: 6 }}
               sx={{
                 display: "flex",
                 flexDirection: "column",
@@ -168,12 +165,12 @@ export default function ForgotPassword() {
                     {...register("studentId")}
                     error={!!errors.studentId}
                     helperText={errors.studentId?.message}
-                    InputProps={{
+                    slotProps={{ input: {
                       sx: {
                         borderRadius: 2,
                         backgroundColor: "background.paper",
                       },
-                    }}
+                    } }}
                     autoFocus
                   />
 

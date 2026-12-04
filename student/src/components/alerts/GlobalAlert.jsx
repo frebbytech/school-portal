@@ -28,7 +28,7 @@ const GlobalAlert = () => {
       open={alertData?.message ? true : false}
       autoHideDuration={5000}
       onClose={handleClose}
-      TransitionComponent={Transition}
+      slots={{ transition: Transition }}
     >
       <Alert
         icon={
