@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import dayjs from "@/lib/dates";
 
 // A student's attendance for the term, worked out from the class registers the server
 // returns (one register per school day, each holding entries { _id, status }).

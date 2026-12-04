@@ -4,7 +4,7 @@ import LocalLibraryOutlinedIcon from "@mui/icons-material/LocalLibraryOutlined";
 import { Divider, IconButton, Stack, Typography, Tooltip } from "@mui/material";
 import React from "react";
 import { motion } from "framer-motion";
-import moment from "moment";
+import { formatDate } from "@/lib/dates";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useDeleteNotification, useMarkAsRead } from "@/hooks/useNotifications";
@@ -117,7 +117,7 @@ function CustomNotificationItem({
           color="primary"
           fontWeight="bold"
         >
-          {moment(new Date(createdAt)).format("LLL")}
+          {formatDate(createdAt, "LLL")}
         </Typography>
         <Stack direction="row">
           {active ? (

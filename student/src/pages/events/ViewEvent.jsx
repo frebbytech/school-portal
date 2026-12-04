@@ -13,7 +13,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import React from "react";
 import { EMPTY_IMAGES } from "../../config/images";
 import { getEvent } from "../../api/eventAPI";
-import moment from "moment";
+import { formatDate } from "@/lib/dates";
 import CustomTitle from "@/components/custom/CustomTitle";
 import QueryError from "@/components/QueryError";
 
@@ -109,7 +109,7 @@ function ViewEvent() {
               {data?.createdBy?.fullname}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {moment(data?.createdAt).format("MMMM D, YYYY • h:mm A")}
+              {formatDate(data?.createdAt, "MMMM D, YYYY • h:mm A")}
             </Typography>
           </Box>
         </Stack>

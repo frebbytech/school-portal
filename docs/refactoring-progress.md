@@ -12,3 +12,7 @@ See row U6a in `ui-refactor-plan.md`. Student app only, branch `ui/u6a-student-a
 ## 5aj. Student attendance dashboard (2026-12-04)
 
 See row U6b in `ui-refactor-plan.md`. Student app only, branch `ui/u6b-attendance-dashboard`. The dashboard showed invented figures and ignored the loaded record; it now computes the student's real rate, months and absences. Open: the History tab is a placeholder; rest of U6. Written, not run.
+
+## 5ak. Student app: moment removed (2026-12-04)
+
+See row U6c in `ui-refactor-plan.md`. Branch `ui/u6c-student-dates`. One date helper, no `moment`, invented fee due dates removed. Open: `npm uninstall moment`, then the rest of U6. Written, not run.

@@ -15,13 +15,12 @@ import {
   Stack,
   Container,
 } from "@mui/material";
-import dayjs from "dayjs";
+import dayjs, { formatDate } from "@/lib/dates";
 import CustomTitle from "@/components/custom/CustomTitle";
 import subject_ico from "../../assets/images/header/subject.svg";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllEvents } from "@/api/eventAPI";
-import moment from "moment";
 import { RefreshRounded } from "@mui/icons-material";
 import { AnimatePresence, motion } from "framer-motion";
 import EventSkeleton from "@/components/skeleton/EventSkeleton";
@@ -209,7 +208,7 @@ const Events = () => {
                             color="textSecondary"
                             fontSize="12px"
                           >
-                            {moment(event?.createdAt)?.format("LLL")}
+                            {formatDate(event?.createdAt, "LLL")}
                           </Typography>
                         </CardContent>
                       </Card>

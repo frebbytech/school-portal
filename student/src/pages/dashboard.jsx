@@ -25,7 +25,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getExamsDashboardAnalytics } from "@/api/ExaminationAPI";
 import { getFeeDashboardInfo } from "@/api/currentFeeAPI";
 import { currencyFormatter } from "@/config/currencyFormatter";
-import moment from "moment";
 
 
 import birthday_ico from "@/assets/images/header/bd1.svg";
@@ -356,12 +355,6 @@ const Dashboard = () => {
                       },
                     }}
                   />
-                  <Typography variant="caption" color="rgba(255,255,255,0.8)">
-                    Due:{" "}
-                    {moment(feesRecord?.data?.lastFeePaid?.createdAt)
-                      .add(2, "week")
-                      .format("LL")}
-                  </Typography>
                 </Stack>
               </CustomCard>
             </Grid>

@@ -19,7 +19,7 @@ import {
   IconButton,
 } from "@mui/material";
 
-import dayjs from "dayjs";
+import dayjs from "@/lib/dates";
 import { AnimatePresence, motion } from "framer-motion";
 import CustomTitle from "@/components/custom/CustomTitle";
 import { useQuery } from "@tanstack/react-query";

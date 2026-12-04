@@ -35,7 +35,7 @@ import { getFeeDashboardInfo } from "@/api/currentFeeAPI";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthProvider";
 import { currencyFormatter } from "@/config/currencyFormatter";
-import moment from "moment";
+import { formatDate } from "@/lib/dates";
 import FeeDashboardSkeleton from "@/components/skeleton/FeeDashboardSkeleton";
 import QueryError from "@/components/QueryError";
 
@@ -55,7 +55,7 @@ const FeesDashboard = () => {
     enabled: !!user?._id,
   });
   const lastPaidDate = feesRecord.data?.lastFeePaid
-    ? moment(feesRecord.data?.lastFeePaid?.createdAt).format("LL")
+    ? formatDate(feesRecord.data?.lastFeePaid?.createdAt, "LL")
     : "";
 
   if (feesRecord.isPending) {
@@ -498,7 +498,7 @@ const FeesDashboard = () => {
                     }}
                   >
                     <TableCell>
-                      {moment(payment.createdAt)?.format("LL")}
+                      {formatDate(payment.createdAt, "LL")}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -576,11 +576,8 @@ const FeesDashboard = () => {
         >
           <CheckCircleIcon sx={{ color: theme.palette.success.main, mr: 1 }} />
           <Typography variant="body2">
-            Your next payment of{" "}
-            {currencyFormatter(feesRecord?.data?.totalArrears)} is due on{" "}
-            {moment(feesRecord?.data?.lastFeePaid?.createdAt)
-              .add(2, "week")
-              .format("LL")}
+            Your outstanding balance is{" "}
+            {currencyFormatter(feesRecord?.data?.totalArrears)}
           </Typography>
         </Box>
       )}
