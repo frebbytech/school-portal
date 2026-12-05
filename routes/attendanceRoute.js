@@ -10,6 +10,7 @@ const {
   Types: { ObjectId },
 } = require("mongoose");
 const { isWeekend } = require("../config/helper");
+const { normalizeReason } = require("../common/attendanceReasons");
 const {
   requireStaff,
   getPrincipal,
@@ -162,7 +163,6 @@ const findRegister = (level, range) =>
   Attendance.findOne({ level, date: { $gte: range.start, $lt: range.end } });
 
 const MAX_STATUS_LENGTH = 20;
-const MAX_REASON_LENGTH = 200;
 
 // Entries must be students of this class; their names come from the server, not the client.
 const cleanEntries = async (levelId, entries) => {
@@ -177,18 +177,17 @@ const cleanEntries = async (levelId, entries) => {
     const student = roster.get(String(entry?._id));
     const status = entry?.status ?? "";
     if (!student || typeof status !== "string" || status.length > MAX_STATUS_LENGTH) return null;
-    // The reason for an absence is kept (it used to be dropped, so it vanished after a
-    // save). Only an Absent entry has one; anything else is stored as no reason.
-    const rawReason = entry?.reason ?? "";
-    if (typeof rawReason !== "string") return null;
-    const reason = status === "Absent" ? rawReason.trim() : "";
-    if (reason.length > MAX_REASON_LENGTH) return null;
+    // The reason for an absence (a code from the fixed list plus a note) is kept; only an
+    // Absent entry has one.
+    const why = normalizeReason({ status, reasonCode: entry?.reasonCode, reason: entry?.reason });
+    if (!why) return null;
     clean.push({
       _id: student._id,
       fullName: student.fullName,
       gender: student.gender,
       status,
-      reason,
+      reasonCode: why.reasonCode,
+      reason: why.reason,
     });
   }
   return clean;
@@ -218,7 +217,7 @@ const saveRegister = (merge) =>
       return res.status(403).json("You do not have permission to perform this action.");
     }
     const entries = await cleanEntries(level, status);
-    if (!entries) return res.status(400).json("Attendance entries must be students of this class, with a reason of at most 200 characters.");
+    if (!entries) return res.status(400).json("Attendance entries must be students of this class, with a reason from the list (a note of at most 200 characters, required for Other).");
 
     const existing = await findRegister(level, range);
     if (!existing) {
@@ -315,7 +314,7 @@ router.put(
     const changes = pickFields(req.body, ["status", "active"]);
     if ("status" in changes) {
       const entries = await cleanEntries(req.attendance.level, changes.status);
-      if (!entries) return res.status(400).json("Attendance entries must be students of this class, with a reason of at most 200 characters.");
+      if (!entries) return res.status(400).json("Attendance entries must be students of this class, with a reason from the list (a note of at most 200 characters, required for Other).");
       changes.status = entries;
     }
     if ("active" in changes && typeof changes.active !== "boolean") {

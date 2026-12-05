@@ -25,6 +25,8 @@ describe("attendance rules", () => {
   it("drops the reason unless absent, and keeps it for absent", () => {
     expect(entryOf({ _id: "a", fullName: "A", gender: "male", status: "Present", reason: "old" }).reason).toBe("");
     expect(entryOf({ _id: "a", fullName: "A", gender: "male", status: "Absent", reason: "Sick" }).reason).toBe("Sick");
+    expect(entryOf({ _id: "a", fullName: "A", gender: "male", status: "Absent", reasonCode: "sick" }).reasonCode).toBe("sick");
+    expect(entryOf({ _id: "a", fullName: "A", gender: "male", status: "Present", reasonCode: "sick" }).reasonCode).toBe("");
     expect(entryOf({ _id: "a" }).status).toBe("");
   });
 });

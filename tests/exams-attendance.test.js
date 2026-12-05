@@ -197,23 +197,44 @@ describe("exam scores and attendance correctness (Stage 9)", () => {
       expect((await save("", { date: "2026-10-15", status: [{ _id: String(s1._id), status: "x".repeat(50) }] })).status).toBe(400);
     });
 
-    it("keeps the reason for an absence, and only for an absence", async () => {
+    it("keeps a reason code and note for an absence, and only for an absence", async () => {
       const res = await save("", {
         date: "2026-10-16",
         status: [
-          { _id: String(s1._id), status: "Absent", reason: "  Malaria  " },
-          { _id: String(s2._id), status: "Present", reason: "ignored" },
+          { _id: String(s1._id), status: "Absent", reasonCode: "sick", reason: "  Malaria  " },
+          { _id: String(s2._id), status: "Present", reasonCode: "sick", reason: "ignored" },
         ],
       });
       expect(res.status).toBe(201);
       const [reg] = await registers("2026-10-16");
-      const byId = Object.fromEntries(reg.status.map((e) => [String(e._id), e.reason]));
-      expect(byId[String(s1._id)]).toBe("Malaria");
-      expect(byId[String(s2._id)]).toBe("");
-      const long = await save("", { date: "2026-10-17", status: [{ _id: String(s1._id), status: "Absent", reason: "x".repeat(201) }] });
-      expect(long.status).toBe(400);
-      const bad = await save("", { date: "2026-10-17", status: [{ _id: String(s1._id), status: "Absent", reason: { a: 1 } }] });
-      expect(bad.status).toBe(400);
+      const byId = Object.fromEntries(reg.status.map((e) => [String(e._id), e]));
+      expect(byId[String(s1._id)]).toMatchObject({ reasonCode: "sick", reason: "Malaria" });
+      expect(byId[String(s2._id)]).toMatchObject({ reasonCode: "", reason: "" });
+    });
+
+    it("refuses an unknown code, Other without a note, a long note and non-text", async () => {
+      const bad = async (entry) =>
+        (await save("", { date: "2026-10-17", status: [{ _id: String(s1._id), status: "Absent", ...entry }] })).status;
+      expect(await bad({ reasonCode: "holiday" })).toBe(400);
+      expect(await bad({ reasonCode: "other", reason: "   " })).toBe(400);
+      expect(await bad({ reasonCode: "sick", reason: "x".repeat(201) })).toBe(400);
+      expect(await bad({ reasonCode: { a: 1 } })).toBe(400);
+      expect(await bad({ reason: { a: 1 } })).toBe(400);
+    });
+
+    it("keeps older text-only reasons as Other, and allows no reason at all", async () => {
+      const res = await save("", {
+        date: "2026-10-20",
+        status: [
+          { _id: String(s1._id), status: "Absent", reason: "Funeral" },
+          { _id: String(s2._id), status: "Absent" },
+        ],
+      });
+      expect(res.status).toBe(201);
+      const [reg] = await registers("2026-10-20");
+      const byId = Object.fromEntries(reg.status.map((e) => [String(e._id), e]));
+      expect(byId[String(s1._id)]).toMatchObject({ reasonCode: "other", reason: "Funeral" });
+      expect(byId[String(s2._id)]).toMatchObject({ reasonCode: "", reason: "" });
     });
 
     it("refuses future dates and terms or sessions of another school", async () => {

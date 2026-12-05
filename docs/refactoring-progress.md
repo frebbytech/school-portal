@@ -28,3 +28,7 @@ See row U6e in `ui-refactor-plan.md`. Branch `ui/u6e-plain-tables`. `@material-t
 ## 5an. Student result page and report card (2026-12-04)
 
 See row U6f in `ui-refactor-plan.md`. Branch `ui/u6f-results`. Student wording, server totals, no NaN or undefined, retry on failure, and the A4 print fix for the report card. Open: a print check by eye; phone layout of the card. Written, not run.
+
+## 5ao. Absence reasons: a fixed list (2026-12-05)
+
+See row U6g in `ui-refactor-plan.md`. Branch `ui/u6g-absence-reasons`. Reason code plus note per absence, validated by the server, a dropdown on the teacher screen, shown to students. Open: the wording of the list; an absences-by-reason report. Server rules run in Node; tests not run.

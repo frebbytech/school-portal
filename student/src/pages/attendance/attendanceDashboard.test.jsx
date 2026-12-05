@@ -22,7 +22,7 @@ describe("student attendance dashboard", () => {
       http.get(`${base}/attendances/level/me`, () =>
         HttpResponse.json([
           { date: "2026-10-01", status: [{ _id: "me", status: "Present" }] },
-          { date: "2026-10-02", status: [{ _id: "me", status: "Absent", reason: "Family event" }] },
+          { date: "2026-10-02", status: [{ _id: "me", status: "Absent", reasonCode: "family", reason: "Cousin's wedding" }] },
         ])
       )
     );
@@ -30,7 +30,7 @@ describe("student attendance dashboard", () => {
     expect(await screen.findByText("50%")).toBeInTheDocument();
     expect(screen.getByText("2 days recorded")).toBeInTheDocument();
     expect(screen.getByText(/Friday, 2 October 2026/)).toBeInTheDocument();
-    expect(screen.getByText("Family event")).toBeInTheDocument();
+    expect(screen.getByText("Family matter: Cousin's wedding")).toBeInTheDocument();
   });
 
   it("says so when nothing is recorded, instead of showing made-up numbers", async () => {
