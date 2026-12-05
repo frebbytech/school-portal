@@ -189,6 +189,7 @@ Common behaviour:
 | POST | `/api/frebbys/v1/notes` | staff or student |
 | PUT | `/api/frebbys/v1/notes/:id` | staff or student |
 | DELETE | `/api/frebbys/v1/notes/:id` | staff or student |
+| PUT | `/api/frebbys/v1/notes/order` | staff or student |
 
 ## notification
 
@@ -337,4 +338,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_202 endpoints._
+_203 endpoints._

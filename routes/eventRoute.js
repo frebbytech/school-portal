@@ -110,7 +110,7 @@ router.post(
       term: newEvent?.term,
       type: 'Event',
       title: newEvent?.title,
-      description: truncateWords(newEvent?.caption, 20),
+      description: truncateWords(newEvent?.caption || newEvent?.description, 20),
       album: null,
       link: `/events/${event._id}`,
       createdBy: principal.id,

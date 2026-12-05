@@ -12,8 +12,8 @@ const NOTE_FIELDS = ["title", "content", "color", "position"];
 
 router.use(requireMember);
 
-// Notes appear in the order the person arranged them (position.x); notes that were never
-// moved all have 0 and keep the old newest-first order.
+// Notes appear in the order the person arranged them (position.x, counted from 1); notes
+// that were never moved have 0, so they come first and keep the newest-first order.
 router.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -41,7 +41,7 @@ router.put(
 
     await Note.bulkWrite(
       ids.map((id, index) => ({
-        updateOne: { filter: { _id: id, user }, update: { $set: { "position.x": index } } },
+        updateOne: { filter: { _id: id, user }, update: { $set: { "position.x": index + 1 } } },
       }))
     );
     res.json({ message: "Order saved" });

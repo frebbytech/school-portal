@@ -701,15 +701,23 @@ describe("remaining routers: roles, school scope and allow-lists (Stage 4d)", ()
       const ids = [c, a, b].map((n) => String(n._id));
       expect((await as(request(app).put(`${base}/notes/order`).send({ ids }), teacherTok)).status).toBe(200);
       const list = await as(request(app).get(`${base}/notes`), teacherTok);
-      expect(list.body.map((n) => String(n._id))).toEqual(ids);
+      const mine = (res) => res.body.map((n) => String(n._id)).filter((id) => ids.includes(id));
+      expect(mine(list)).toEqual(ids);
 
       // someone else's note, a repeat, a bad id: refused, and the saved order is untouched
       expect((await as(request(app).put(`${base}/notes/order`).send({ ids: [String(theirs._id), ids[0]] }), teacherTok)).status).toBe(404);
       expect((await as(request(app).put(`${base}/notes/order`).send({ ids: [ids[0], ids[0]] }), teacherTok)).status).toBe(400);
       expect((await as(request(app).put(`${base}/notes/order`).send({ ids: ["nope"] }), teacherTok)).status).toBe(400);
       const again = await as(request(app).get(`${base}/notes`), teacherTok);
-      expect(again.body.map((n) => String(n._id))).toEqual(ids);
+      expect(mine(again)).toEqual(ids);
       expect((await Note.findById(theirs._id)).position.x).toBe(0);
+
+      // a note that was never moved is not slotted into the arranged ones
+      const fresh = await mk("Fresh");
+      const afterFresh = await as(request(app).get(`${base}/notes`), teacherTok);
+      const order = afterFresh.body.map((n) => String(n._id));
+      expect(order.indexOf(String(fresh._id))).toBeLessThan(order.indexOf(ids[0]));
+      expect(mine(afterFresh)).toEqual(ids);
     });
 
     it("a refused note edit says why in `message`", async () => {
