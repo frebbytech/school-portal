@@ -19,6 +19,7 @@ import {
   useMediaQuery,
   IconButton,
   Tooltip,
+  MenuItem,
 } from "@mui/material";
 import { SchoolRounded, SaveAsRounded } from "@mui/icons-material";
 import SaveAltRounded from "@mui/icons-material/SaveAltRounded";
@@ -37,6 +38,7 @@ import {
 } from "@/api/attendanceAPI";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { UserContext } from "@/context/providers/UserProvider";
+import { ABSENCE_REASONS, reasonProblem, reasonText } from "@/lib/absenceReasons";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
 import useLevelById from "@/components/hooks/useLevelById";
 import PropTypes from "prop-types";
@@ -71,6 +73,7 @@ function NewAttendance({ to }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [reason, setReason] = useState("");
+  const [reasonCode, setReasonCode] = useState("");
 
   // Fetch Attendance
   const attendance = useQuery({
@@ -139,6 +142,7 @@ function NewAttendance({ to }) {
   const openReason = (student, target) => {
     setSelectedStudent(student);
     setReason(student.reason || "");
+    setReasonCode(student.reasonCode || "");
     setAnchorEl(target);
   };
 
@@ -147,17 +151,21 @@ function NewAttendance({ to }) {
       // Ask for the reason; the mark is only made when the reason box is saved.
       openReason(student, eventTarget);
     } else {
-      setMark(student._id, { status: value, reason: "" });
+      setMark(student._id, { status: value, reasonCode: "", reason: "" });
     }
   };
 
+  const reasonError = reasonProblem({ reasonCode, reason });
+
   const handleReasonSubmit = () => {
+    if (reasonError) return;
     if (selectedStudent) {
-      setMark(selectedStudent._id, { status: "Absent", reason: reason.trim() });
+      setMark(selectedStudent._id, { status: "Absent", reasonCode, reason: reason.trim() });
     }
     setAnchorEl(null);
     setSelectedStudent(null);
     setReason("");
+    setReasonCode("");
   };
 
   const navigateToHistory = () => {
@@ -275,9 +283,9 @@ function NewAttendance({ to }) {
                     <Typography variant="body2" fontWeight="bold">
                       Reason:
                     </Typography>
-                    <Typography variant="body2">{rowData?.reason || "none given"}</Typography>
+                    <Typography variant="body2">{reasonText(rowData) || "none given"}</Typography>
                     <Button size="small" onClick={(e) => openReason(rowData, e.currentTarget)}>
-                      {rowData?.reason ? "Edit" : "Add"}
+                      {reasonText(rowData) ? "Edit" : "Add"}
                     </Button>
                   </Stack>
                 )}
@@ -359,14 +367,33 @@ function NewAttendance({ to }) {
         <Box p={2} display="flex" flexDirection="column" gap={2}>
           <Typography variant="subtitle1">Reason for Absence</Typography>
           <TextField
+            select
             size="small"
+            label="Reason"
+            value={reasonCode}
+            onChange={(e) => setReasonCode(e.target.value)}
+            fullWidth
+            sx={{ minWidth: 240 }}
+          >
+            <MenuItem value="">No reason given</MenuItem>
+            {ABSENCE_REASONS.map((r) => (
+              <MenuItem key={r.code} value={r.code}>
+                {r.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            size="small"
+            label={reasonCode === "other" ? "Explain (required)" : "Note (optional)"}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="Enter reason"
+            error={Boolean(reasonError)}
+            helperText={reasonError || `${reason.length}/200`}
+            slotProps={{ htmlInput: { maxLength: 200 } }}
             fullWidth
             multiline
           />
-          <Button variant="contained" size="small" onClick={handleReasonSubmit}>
+          <Button variant="contained" size="small" onClick={handleReasonSubmit} disabled={Boolean(reasonError)}>
             Save Reason
           </Button>
         </Box>

@@ -13,7 +13,7 @@ export const latestWeekday = (from = dayjs()) => {
 
 /**
  * The server's register with the teacher's unsaved marks laid over it.
- * `marks` is { [studentId]: { status, reason } } and only holds what was changed.
+ * `marks` is { [studentId]: { status, reasonCode, reason } } and only holds what was changed.
  */
 export const mergeMarks = (students = [], marks = {}) =>
   students.map((s) => (marks[s._id] ? { ...s, ...marks[s._id] } : s));
@@ -27,5 +27,6 @@ export const entryOf = (s) => ({
   fullName: s.fullName,
   gender: s.gender,
   status: s.status || "",
+  reasonCode: s.status === "Absent" ? s.reasonCode || "" : "",
   reason: s.status === "Absent" ? s.reason || "" : "",
 });

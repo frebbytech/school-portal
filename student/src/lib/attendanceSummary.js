@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { reasonText } from "@/lib/absenceReasons";
 
 // A student's attendance for the term, worked out from the class registers the server
 // returns (one register per school day, each holding entries { _id, status }).
@@ -10,7 +11,7 @@ export const summarizeAttendance = (registers, studentId) => {
     const date = dayjs(register?.date);
     if (!entry || !date.isValid()) continue;
     if (entry.status !== "Present" && entry.status !== "Absent") continue;
-    days.push({ date, present: entry.status === "Present", reason: typeof entry.reason === "string" ? entry.reason.trim() : "" });
+    days.push({ date, present: entry.status === "Present", reason: reasonText(entry) });
   }
   days.sort((a, b) => a.date.valueOf() - b.date.valueOf());
 

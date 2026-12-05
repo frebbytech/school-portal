@@ -12,3 +12,7 @@ See row U6a in `ui-refactor-plan.md`. Student app only, branch `ui/u6a-student-a
 ## 5aj. Student attendance dashboard (2026-12-04)
 
 See row U6b in `ui-refactor-plan.md`. Student app only, branch `ui/u6b-attendance-dashboard`. The dashboard showed invented figures and ignored the loaded record; it now computes the student's real rate, months and absences. Open: the History tab is a placeholder; rest of U6. Written, not run.
+
+## 5ao. Absence reasons: a fixed list (2026-12-05)
+
+See row U6g in `ui-refactor-plan.md`. Branch `ui/u6g-absence-reasons`. Reason code plus note per absence, validated by the server, a dropdown on the teacher screen, shown to students. Open: the wording of the list; an absences-by-reason report. Server rules run in Node; tests not run.
