@@ -36,3 +36,7 @@ See row U6g in `ui-refactor-plan.md`. Branch `ui/u6g-absence-reasons`. Reason co
 ## 5ap. Student app: phone fixes, first pass (2026-12-05)
 
 See row U6h in `ui-refactor-plan.md`. Branch `ui/u6h-mobile`. Viewport-height units, report card fit-to-width, full-screen dialogs on phones, a dead sample-data table removed. Not seen on a screen: screenshots from a phone are needed for the rest. Written, not run.
+
+## 5aq. Absences by reason: admin report (2026-12-05)
+
+See row U6i in `ui-refactor-plan.md`. Branch `ui/u6i-absence-report`. New server report route and an admin page counting absences by reason, class and student. Open: class filter, CSV. Written, not run.

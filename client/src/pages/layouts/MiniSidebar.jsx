@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import EventBusyRounded from "@mui/icons-material/EventBusyRounded";
 import { Avatar, Divider, Drawer, IconButton, Stack } from "@mui/material";
 import {
   AddCircleRounded,
@@ -111,6 +112,12 @@ const MiniSidebar = ({ open, setOpen }) => {
               title="Levels"
               to="/level"
               icon={<ListAltSharp />}
+              handleClose={handleClose}
+            />
+            <MiniDrawerItem
+              title="Absence Reasons"
+              to="/attendance-report"
+              icon={<EventBusyRounded />}
               handleClose={handleClose}
             />
             <MiniDrawerItem

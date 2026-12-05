@@ -212,6 +212,35 @@ describe("exam scores and attendance correctness (Stage 9)", () => {
       expect(byId[String(s2._id)]).toMatchObject({ reasonCode: "", reason: "" });
     });
 
+    it("reports absences by reason for a period, and refuses bad periods and classes outside the school", async () => {
+      await save("", {
+        date: "2026-10-21",
+        status: [
+          { _id: String(s1._id), status: "Absent", reasonCode: "sick" },
+          { _id: String(s2._id), status: "Absent" },
+        ],
+      });
+      await save("", {
+        date: "2026-10-22",
+        status: [{ _id: String(s1._id), status: "Absent", reasonCode: "other", reason: "Funeral" }, { _id: String(s2._id), status: "Present" }],
+      });
+      const report = (q) => as(request(app).get(`${base}/attendances/reasons-report?${q}`), adminTok);
+
+      const res = await report(`from=2026-10-21&to=2026-10-22&level=${level._id}`);
+      expect(res.status).toBe(200);
+      expect(res.body.totals).toMatchObject({ days: 2, marked: 4, present: 1, absent: 3, withReason: 2, noReason: 1 });
+      const count = (code) => res.body.byReason.find((r) => r.code === code).count;
+      expect([count("sick"), count("other"), count("")]).toEqual([1, 1, 1]);
+      expect(res.body.byLevel).toHaveLength(1);
+      expect(res.body.byLevel[0].absent).toBe(3);
+      expect(res.body.topStudents[0].absent).toBeGreaterThanOrEqual(2);
+
+      expect((await report("from=nope")).status).toBe(400);
+      expect((await report("from=2026-10-22&to=2026-10-21")).status).toBe(400);
+      expect((await report("from=2024-01-01&to=2026-10-21")).status).toBe(400);
+      expect((await report(`from=2026-10-21&to=2026-10-22&level=${new (require("mongoose").Types.ObjectId)()}`)).status).toBe(403);
+    });
+
     it("refuses an unknown code, Other without a note, a long note and non-text", async () => {
       const bad = async (entry) =>
         (await save("", { date: "2026-10-17", status: [{ _id: String(s1._id), status: "Absent", ...entry }] })).status;

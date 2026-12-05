@@ -11,6 +11,7 @@ const {
 } = require("mongoose");
 const { isWeekend } = require("../config/helper");
 const { normalizeReason } = require("../common/attendanceReasons");
+const { summarizeAbsences } = require("../common/absenceReport");
 const {
   requireStaff,
   getPrincipal,
@@ -51,6 +52,54 @@ router.get(
     }
 
     res.status(200).json(attendance);
+  })
+);
+
+//@GET Absences counted by reason, for the classes the caller may see.
+// ?from=&to= (dates, default: the current term), ?level= (one class). An administrator sees
+// the whole school, a teacher only their own classes.
+router.get(
+  "/reasons-report",
+  requireStaff,
+  asyncHandler(async (req, res) => {
+    const principal = getPrincipal(req);
+    const term = await Term.findOne({ school: principal.schoolId, active: true }).select(["from", "to", "term"]);
+
+    const parse = (value, fallback) => {
+      if (value === undefined || value === "") return fallback ? new Date(fallback) : null;
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? undefined : d;
+    };
+    const from = parse(req.query.from, term?.from);
+    const to = parse(req.query.to, term?.to);
+    if (from === undefined || to === undefined) return res.status(400).json("from and to must be valid dates.");
+    if (!from || !to) return res.status(200).json({ range: null, ...summarizeAbsences([]) });
+    to.setUTCHours(23, 59, 59, 999);
+    if (from > to) return res.status(400).json("from must not be after to.");
+    if (to - from > 366 * 24 * 3600 * 1000) return res.status(400).json("Choose a period of at most one year.");
+
+    let levels = await accessibleLevelIds(req);
+    if (req.query.level) {
+      if (!isValidObjectId(req.query.level) || !levels.some((id) => String(id) === String(req.query.level))) {
+        return res.status(403).json("You do not have permission to perform this action.");
+      }
+      levels = [req.query.level];
+    }
+
+    const [registers, levelDocs] = await Promise.all([
+      Attendance.find({ date: { $gte: from, $lte: to }, level: { $in: levels }, active: true })
+        .select("level status")
+        .lean(),
+      Level.find({ _id: { $in: levels } }).select("level").lean(),
+    ]);
+    const levelNames = Object.fromEntries(
+      levelDocs.map((l) => [String(l._id), `${l.level?.name || ""}${l.level?.type || ""}`])
+    );
+
+    res.status(200).json({
+      range: { from, to },
+      ...summarizeAbsences(registers, levelNames),
+    });
   })
 );
 

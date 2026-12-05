@@ -32,6 +32,7 @@ Common behaviour:
 | DELETE | `/api/frebbys/v1/attendances/:id` | staff + class access (via record) |
 | GET | `/api/frebbys/v1/attendances/history/:id` | staff + class access |
 | GET | `/api/frebbys/v1/attendances/level/:id` | signed in (checks inside) |
+| GET | `/api/frebbys/v1/attendances/reasons-report` | staff |
 | POST | `/api/frebbys/v1/attendances/student` | staff + class access |
 
 ## course
@@ -338,4 +339,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_203 endpoints._
+_204 endpoints._

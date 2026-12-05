@@ -104,3 +104,18 @@ export const getAttendanceHistory = async ({ id, session, term }) => {
     throw normalizeApiError(error);
   }
 };
+
+// Absences counted by reason (current term unless from/to are given)
+export const getAbsenceReasonReport = async ({ from, to } = {}) => {
+  try {
+    const res = await api({
+      method: 'GET',
+      url: '/attendances/reasons-report',
+      params: { from: from || undefined, to: to || undefined },
+    });
+
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
