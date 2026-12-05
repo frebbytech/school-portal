@@ -32,3 +32,7 @@ See row U6f in `ui-refactor-plan.md`. Branch `ui/u6f-results`. Student wording, 
 ## 5ao. Absence reasons: a fixed list (2026-12-05)
 
 See row U6g in `ui-refactor-plan.md`. Branch `ui/u6g-absence-reasons`. Reason code plus note per absence, validated by the server, a dropdown on the teacher screen, shown to students. Open: the wording of the list; an absences-by-reason report. Server rules run in Node; tests not run.
+
+## 5ap. Student app: phone fixes, first pass (2026-12-05)
+
+See row U6h in `ui-refactor-plan.md`. Branch `ui/u6h-mobile`. Viewport-height units, report card fit-to-width, full-screen dialogs on phones, a dead sample-data table removed. Not seen on a screen: screenshots from a phone are needed for the rest. Written, not run.

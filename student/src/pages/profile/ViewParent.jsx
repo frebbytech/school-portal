@@ -9,8 +9,10 @@ import ProfileItem from "@/components/typo/ProfileItem";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
 
 import { Typography } from "@mui/material";
+import useIsPhone from "@/hooks/useIsPhone";
 
 const ViewParent = ({ open, setOpen, parents }) => {
+  const isPhone = useIsPhone();
   //CLOSE view User Info
   const handleClose = () => setOpen(false);
 
@@ -18,7 +20,7 @@ const ViewParent = ({ open, setOpen, parents }) => {
 
   return (
     <>
-      <Dialog open={open} maxWidth="md" fullWidth onClose={handleClose}>
+      <Dialog open={open} maxWidth="md" fullWidth fullScreen={isPhone} onClose={handleClose}>
         <CustomDialogTitle
           title="Parent Information"
           subtitle="View your parent/guardian information below."

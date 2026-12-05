@@ -45,7 +45,7 @@ const NotificationDrawer = ({ open, setOpen }) => {
     >
       <Stack
         sx={{
-          minHeight: "100vh",
+          minHeight: "100svh",
           width: "100%",
           minWidth: { xs: 300, md: 500 },
           display: "grid",

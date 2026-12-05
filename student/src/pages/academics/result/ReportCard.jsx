@@ -1,10 +1,11 @@
 import React, { useRef } from "react";
-import { Stack, Button, Box } from "@mui/material";
+import { Stack, Button } from "@mui/material";
 import { PrintRounded } from "@mui/icons-material";
 import { useReactToPrint } from "react-to-print";
 import { useAuth } from "@/context/AuthProvider";
 import TerminalReport2 from "@/components/reportcards/report-card-2";
 import TerminalReport1 from "@/components/reportcards/report-card-1";
+import FitToWidth from "@/components/FitToWidth";
 import { REPORT_CARD_PAGE_STYLE } from "@/lib/reportCardPrint";
 import { scoreLimits } from "@/lib/resultView";
 
@@ -21,7 +22,7 @@ function ReportCard({ student, style }) {
     pageStyle: REPORT_CARD_PAGE_STYLE,
   });
   return (
-    <Box sx={{ overflowX: "auto" }}>
+    <FitToWidth naturalWidth={830}>
       <Stack
         className="report-card"
         ref={componentRef}
@@ -76,7 +77,7 @@ function ReportCard({ student, style }) {
           />
         )}
       </Stack>
-    </Box>
+    </FitToWidth>
   );
 }
 

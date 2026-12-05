@@ -68,7 +68,7 @@ const Login = () => {
     <Box
       sx={{
         display: "flex",
-        minHeight: "100vh",
+        minHeight: "100svh",
         alignItems: "center",
         justifyContent: "center",
         background: "linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%)",

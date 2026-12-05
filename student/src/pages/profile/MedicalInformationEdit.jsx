@@ -3,12 +3,14 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { Dialog, DialogContent, TextField } from "@mui/material";
+import useIsPhone from "@/hooks/useIsPhone";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
 import CustomFormControl from "@/components/inputs/CustomFormControl";
 import MedicalAllergy from "@/components/items/MedicalAllergy";
 import { useSearchParams } from "react-router-dom";
 
 const MedicalInformationEdit = ({ medical }) => {
+  const isPhone = useIsPhone();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const handleClose = () =>
@@ -23,6 +25,7 @@ const MedicalInformationEdit = ({ medical }) => {
       open={searchParams.get("mi") === "true"}
       maxWidth="md"
       fullWidth
+      fullScreen={isPhone}
       onClose={handleClose}
     >
       <CustomDialogTitle

@@ -144,7 +144,7 @@ export default function ConfirmCode() {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
+        minHeight: "100svh",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

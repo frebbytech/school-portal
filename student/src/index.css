@@ -29,7 +29,8 @@ html {
 
 body {
   display: flex;
-  height: 100vh;
+  min-height: 100vh; /* older browsers */
+  min-height: 100svh; /* phones: the visible height, not the height with the address bar hidden */
   flex-direction: column;
   font-family: "Inter", sans-serif;
   font-optical-sizing: auto;
