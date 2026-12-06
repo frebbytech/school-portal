@@ -22,6 +22,9 @@ const { notifyUser } = require("../common/notify");
 const { LEVEL_OPTIONS } = require("../config/helper");
 const { isValidObjectId } = require("mongoose");
 const Grade = require("../models/gradeModel");
+const { withPagination } = require("../common/pagination");
+const { searchFilter } = require("../common/studentSearch");
+const { accessibleLevelIds } = require("../middlewares/access");
 const {
   requireStaff,
   requireMember,
@@ -397,6 +400,67 @@ router.get(
 );
 
 //@GET all current level by current school session
+//@GET One page of the current term's students (the student list screen).
+// ?session=&term= (required), ?level= (one class), ?search= (words), ?page=&limit=
+// (default page 1, 25 a page, at most 100). Only active students, ordered by surname.
+// An administrator sees every class, a teacher only their own.
+router.get(
+  "/students/page",
+  requireStaff,
+  asyncHandler(async (req, res) => {
+    const { session, term, level, search } = req.query;
+    if (!(await sessionTermOk(req, session, term))) return res.status(200).json([]);
+
+    // Ask for a page even when the caller did not
+    if (req.query.page === undefined && req.query.limit === undefined) req.query.page = "1";
+    if (req.query.limit === undefined) req.query.limit = "25";
+
+    let allowed = await accessibleLevelIds(req);
+    if (level) {
+      if (!isValidObjectId(level) || !allowed.some((id) => String(id) === String(level))) {
+        return res.status(403).json(FORBIDDEN);
+      }
+      allowed = [level];
+    }
+
+    const levels = await Level.find({
+      school: schoolOf(req),
+      session: new ObjectId(session),
+      term: new ObjectId(term),
+      _id: { $in: allowed },
+    }).select("students level");
+
+    const levelOf = new Map();
+    for (const l of levels) {
+      for (const id of l.students || []) if (!levelOf.has(String(id))) levelOf.set(String(id), l);
+    }
+
+    const filter = { _id: { $in: [...levelOf.keys()] }, school: schoolOf(req), active: true };
+    const text = searchFilter(search);
+    if (text) Object.assign(filter, text);
+
+    const students = await withPagination(
+      req,
+      res,
+      Student.find(filter).sort({ surname: 1, firstname: 1, _id: 1 }),
+      () => Student.countDocuments(filter),
+      { maxLimit: 100, defaultLimit: 25 }
+    );
+
+    res.status(200).json(
+      students.map((student) => {
+        const l = levelOf.get(String(student._id));
+        return {
+          ...student._doc,
+          fullName: student.fullName,
+          levelId: l?._id,
+          levelName: `${l?.level?.name || ""}${l?.level?.type || ""}`,
+        };
+      })
+    );
+  })
+);
+
 router.get(
   "/:id",
   requireStaff,

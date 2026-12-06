@@ -168,6 +168,7 @@ Common behaviour:
 | GET | `/api/frebbys/v1/levels/recent/birthday` | staff or student |
 | GET | `/api/frebbys/v1/levels/session` | staff |
 | POST | `/api/frebbys/v1/levels/students/all` | staff |
+| GET | `/api/frebbys/v1/levels/students/page` | staff |
 | GET | `/api/frebbys/v1/levels/subject` | staff |
 | PUT | `/api/frebbys/v1/levels/subject` | administrator |
 | PUT | `/api/frebbys/v1/levels/unassign-teacher` | administrator |
@@ -339,4 +340,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_204 endpoints._
+_205 endpoints._

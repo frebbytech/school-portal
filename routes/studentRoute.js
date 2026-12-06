@@ -699,6 +699,28 @@ router.put(
         return res.status(403).json(FORBIDDEN);
       }
       const before = await Student.findOne(scope).select("level");
+      const moving = before && String(before.level) !== String(modifiedStudent?.level);
+
+      // A transfer stays inside one term: the old and new class must belong to the same
+      // session and term, so scores, fees and registers of that term are not split
+      // across terms. (Moving to the next session is a promotion, done when that term
+      // is set up.)
+      if (moving && before.level) {
+        const [from, to] = await Promise.all([
+          Level.findOne({ _id: before.level, school: req.user.school }).select("session term"),
+          Level.findOne({ _id: modifiedStudent.level, school: req.user.school }).select("session term"),
+        ]);
+        if (
+          from &&
+          to &&
+          (String(from.session) !== String(to.session) || String(from.term) !== String(to.term))
+        ) {
+          return res
+            .status(400)
+            .json("A student can only be moved to another class of the same term.");
+        }
+      }
+
       updatedStudent = await Student.findOneAndUpdate(
         scope,
         {
@@ -710,13 +732,20 @@ router.put(
         { new: true }
       );
 
-      if (updatedStudent && String(before?.level) !== String(modifiedStudent?.level)) {
-        await Level.findOneAndUpdate(
-          { _id: modifiedStudent?.level, school: req.user.school },
-          { $addToSet: { students: id } },
-          { new: true }
+      if (updatedStudent && moving) {
+        // On exactly one class list at a time: off the old, onto the new.
+        if (before.level) {
+          await Level.updateOne(
+            { _id: before.level, school: req.user.school },
+            { $pull: { students: updatedStudent._id } }
+          );
+        }
+        await Level.updateOne(
+          { _id: modifiedStudent.level, school: req.user.school },
+          { $addToSet: { students: updatedStudent._id } }
         );
       }
+
     } else {
       updatedStudent = await Student.findOneAndUpdate(
         scope,

@@ -194,6 +194,29 @@ export const getAllStudentsBySession = async (session) => {
 
 
 
+// One page of the term's students. Returns { rows, total }; the server counts the total.
+export const getStudentsPage = async ({ sessionId, termId, level, search, page = 1, limit = 25 }) => {
+  try {
+    const res = await api({
+      method: "GET",
+      url: "/levels/students/page",
+      params: {
+        session: sessionId,
+        term: termId,
+        level: level || undefined,
+        search: search || undefined,
+        page,
+        limit,
+      },
+    });
+
+    const total = Number(res.headers?.["x-total-count"]);
+    return { rows: Array.isArray(res.data) ? res.data : [], total: Number.isFinite(total) ? total : res.data?.length || 0 };
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
 //////////-------------SUBJECTS----------//////////
 
 export const getSubjectsForLevel = async (levelId) => {
