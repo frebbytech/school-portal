@@ -29,8 +29,7 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      unique: true, // Ensures uniqueness
-      index: true, // Optimized for lookups
+      unique: true, // Ensures uniqueness (and indexes the field)
     },
     dateofbirth: {
       type: String,
@@ -53,14 +52,13 @@ const UserSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, // Basic email validation
-      index: true, // Optimized for queries
     },
     role: {
       type: String,
       required: true,
       lowercase: true,
       trim: true,
-      enum: ["administrator", "teacher", "student", "parent"], // Predefined roles
+      enum: ["administrator", "teacher", "student", "parent", "platform_admin"], // Predefined roles ("platform_admin" has no school)
       index: true,
     },
     permissions: {
@@ -89,6 +87,9 @@ const UserSchema = new mongoose.Schema(
       required: true,
       minlength: 6, // Enforce password security
     },
+    // True while the password is a system-generated default or was set by an
+    // administrator. Informational; cleared when the user changes it themselves.
+    mustChangePassword: { type: Boolean, default: false },
     active: {
       type: Boolean,
       default: true,

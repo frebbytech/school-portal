@@ -20,7 +20,7 @@ const MiniSidebar = ({ open, setOpen }) => {
     <Drawer open={open} onClose={handleClose} sx={{ zIndex: 9999 }}>
       <Stack
         sx={{
-          minHeight: "100vh",
+          minHeight: "100svh",
           width: "100%",
           minWidth: 300,
           px: 1,

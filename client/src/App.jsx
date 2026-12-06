@@ -3,6 +3,7 @@ import Scrollbars from "react-custom-scrollbars";
 import { Chart, registerables } from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import StudentProvider from "./context/providers/StudentProvider";
+import RealtimeProvider from "./realtime/RealtimeProvider";
 import {
   QueryClient,
   QueryClientProvider,
@@ -18,17 +19,20 @@ import Error from "./pages/Error";
 Chart.register(...registerables);
 Chart.register(ChartDataLabels);
 
-function App() {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      mutations: {
-        networkMode: "offlineFirst",
-      },
-      queries: {
-        networkMode: "offlineFirst",
-      },
+// Created once for the whole app. Creating it inside App() made a new, empty cache every
+// time App re-rendered.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    mutations: {
+      networkMode: "offlineFirst",
     },
-  });
+    queries: {
+      networkMode: "offlineFirst",
+    },
+  },
+});
+
+function App() {
   const { reset } = useQueryErrorResetBoundary();
 
   return (
@@ -38,10 +42,12 @@ function App() {
           <ThemeProvider>
             <SchoolSessionProvider>
               <StudentProvider>
-                <Scrollbars>
-                  {/* <PageTitle /> */}
-                  <Root />
-                </Scrollbars>
+                <RealtimeProvider>
+                  <Scrollbars>
+                    {/* <PageTitle /> */}
+                    <Root />
+                  </Scrollbars>
+                </RealtimeProvider>
               </StudentProvider>
             </SchoolSessionProvider>
           </ThemeProvider>

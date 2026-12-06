@@ -18,6 +18,7 @@ import {  RefreshRounded } from "@mui/icons-material";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { useParams } from "react-router-dom";
+import QueryError from "@/components/QueryError";
 import LoadingSpinner from "@/components/spinners/LoadingSpinner";
 
 function TeacherCourses() {
@@ -39,7 +40,7 @@ function TeacherCourses() {
   });
 
   //Delete Course
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: deleteCourse,
   });
 
@@ -51,9 +52,9 @@ function TeacherCourses() {
       backdrop:false
     }).then((data) => {
       if (data.isConfirmed) {
-        mutateAsync(_id, {
+        mutate(_id, {
           onSettled: () => {
-            queryClient.invalidateQueries(["courses", id]);
+            queryClient.invalidateQueries({ queryKey: ["courses", id] });
           },
           onSuccess: (data) => {
             schoolSessionDispatch(alertSuccess(data));
@@ -75,6 +76,9 @@ function TeacherCourses() {
 
   return (
     <>
+      {courses.isError && (
+        <QueryError what="the courses" error={courses.error} onRetry={() => courses.refetch()} />
+      )}
       <List
         subheader={
           <ListSubheader

@@ -1,4 +1,5 @@
 import React, { useContext, useEffect } from "react";
+import { thrownMessage } from "@/lib/formErrors";
 import { useForm } from "react-hook-form";
 import _ from "lodash";
 import {
@@ -18,7 +19,7 @@ import Core from "./form/Core";
 import { sessionDefaultValues } from "@/config/initialValues";
 import Confirm from "./form/Confirm";
 import { yupResolver } from "@hookform/resolvers/yup";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postTerm } from "@/api/termAPI";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
@@ -123,7 +124,7 @@ function SessionForm() {
   const { isPending, mutateAsync } = useMutation({
     mutationFn: () =>
       getValidTerm({
-        academicYear: `${moment(watchedValues?.core?.from).year()}/${moment(
+        academicYear: `${dayjs(watchedValues?.core?.from).year()}/${dayjs(
           watchedValues?.core?.to
         ).year()}`,
         term: watchedValues?.core?.term,
@@ -139,7 +140,7 @@ function SessionForm() {
         if (isValid) setActiveStep((prev) => prev + 1);
       } catch (error) {
         setError("core.term", {
-          message: error,
+          message: thrownMessage(error),
           type: "custom",
         });
       }

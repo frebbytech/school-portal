@@ -26,6 +26,7 @@ import { useSearchParams } from "react-router-dom";
 import { gradeColor } from "@/config/gradeColor";
 import { useAuth } from "@/hooks/useAuth";
 import PropTypes from "prop-types";
+import QueryError from "@/components/QueryError";
 
 const ExamsItem = ({ item }) => (
   <TableRow>
@@ -58,11 +59,12 @@ const ViewExamsRecord = () => {
   const componentRef = useRef();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { data: student } = useQuery({
+  const { data: student, isPending, isError, error, refetch } = useQuery({
     queryKey: ["student-exams-records", searchParams.get("report")],
     queryFn: () => getExam(searchParams.get("report")),
     enabled: !!searchParams.get("report"),
   });
+  const loading = isPending && !!searchParams.get("report");
 
   const scorePreference = session?.exams?.scorePreference?.split("/");
   const classScorePreference = !_.isUndefined(scorePreference)
@@ -94,18 +96,22 @@ const ViewExamsRecord = () => {
         fullWidth
       >
         <CustomDialogTitle
-          title={`${student?.level}-${student?.term}`}
+          title={student ? `${student.level}-${student.term}` : "Report"}
           onClose={handleClose}
         />
         <DialogActions>
-          <Button variant="contained" onClick={() => reactToPrintFn()}>
+          <Button variant="contained" disabled={!student} onClick={() => reactToPrintFn()}>
             Print Report
           </Button>
         </DialogActions>
         <DialogContent>
+          {isError && (
+            <QueryError error={error} onRetry={refetch} what="this report" />
+          )}
+          {loading && <Typography role="status">Loading report…</Typography>}
           <Stack>
             <Typography variant="h5">
-              TOTAL SCORE - {student?.overallScore}
+              TOTAL SCORE - {student?.overallScore ?? "—"}
             </Typography>
           </Stack>
 
@@ -122,7 +128,7 @@ const ViewExamsRecord = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {student?.scores !== undefined ? (
+                {isError || loading ? null : student?.scores !== undefined ? (
                   student.scores.length !== 0 ? (
                     student.scores.map((item) => (
                       <ExamsItem key={item.subject} item={item} />
@@ -151,7 +157,7 @@ const ViewExamsRecord = () => {
         </DialogContent>
       </Dialog>
       <div className="print-container" ref={componentRef}>
-        <ReportCard student={student} />
+        {student && <ReportCard student={student} />}
       </div>
     </>
   );

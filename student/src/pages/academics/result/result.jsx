@@ -6,13 +6,12 @@ import {
   CardContent,
   CircularProgress,
   Divider,
-  Grid as Grid2,
+  Grid,
   IconButton,
   LinearProgress,
   Stack,
   Typography,
 } from "@mui/material";
-import _ from "lodash";
 import React, { useState } from "react";
 
 import ExamsReport from "./ExamsReport";
@@ -29,6 +28,8 @@ import { gradeColor } from "@/config/gradeColor";
 import RecordSkeleton from "@/components/skeleton/RecordSkeleton";
 import { useAuth } from "@/context/AuthProvider";
 import ExamsScoreList from "./ExamsScoreList";
+import QueryError from "@/components/QueryError";
+import { barValue, percentText, subjectText } from "@/lib/resultView";
 
 function Result() {
   const { session } = useAuth();
@@ -54,14 +55,15 @@ function Result() {
         {exams.isPending ? (
           <RecordSkeleton />
         ) : exams?.isError ? (
-          <Stack justifyContent="center" alignItems="center">
-            <Typography>An error has occurred!</Typography>
+          <Stack spacing={2}>
+            <CustomTitle title="My Result" subtitle="Your scores for this term" color="primary.main" showBack={true} to={state?.prevPath} />
+            <QueryError error={exams.error} onRetry={exams.refetch} what="this result" />
           </Stack>
         ) : (
           <>
             <CustomTitle
-              title="Student Assessment"
-              subtitle="View and manipulate results of student"
+              title="My Result"
+              subtitle="Your scores, grades and positions for this term"
               color="primary.main"
               showBack={true}
               to={state?.prevPath}
@@ -106,7 +108,7 @@ function Result() {
                         />
                         <CircularProgress
                           variant="determinate"
-                          value={exams.data?.scorePercentage ?? 0}
+                          value={barValue(exams.data?.scorePercentage)}
                           size={90}
                           thickness={3}
                           sx={{
@@ -134,7 +136,7 @@ function Result() {
                             component="div"
                             color="text.primary"
                           >
-                            {exams?.data?.scorePercentage}%
+                            {percentText(exams?.data?.scorePercentage)}
                           </Typography>
                         </Box>
                       </Box>
@@ -177,13 +179,11 @@ function Result() {
                 {/* Progress Section */}
                 <Box mt={2}>
                   <Typography variant="body2" color="text.secondary">
-                    Gain insights into students&apos; academic progress and
-                    achievements. Below is the state of {exams?.data?.fullName}{" "}
-                    results in the {session?.academicYear} ,{session?.term}.
+                    Your results for {session?.academicYear}, {session?.term}.
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Only {exams.data?.scores?.length} results have been
-                    approved.
+                    Results are available for {exams.data?.entry?.completed ?? 0} of{" "}
+                    {exams.data?.entry?.total ?? 0} subjects so far.
                   </Typography>
                   <Box mt={2} display="flex" alignItems="center" gap={1}>
                     <Typography
@@ -191,15 +191,13 @@ function Result() {
                       fontWeight="bold"
                       color="primary"
                     >
-                      Result Entry Progress
+                      Subjects with results
                     </Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"
-                    value={exams?.data?.entry?.percent}
-                    color={
-                      gradeColor(exams?.data?.entry?.percent).bg?.split(".")[0]
-                    }
+                    value={barValue(exams?.data?.entry?.percent)}
+                    color="primary"
                     sx={{
                       height: 8,
                       borderRadius: 1,
@@ -212,11 +210,11 @@ function Result() {
                     alignItems="center"
                   >
                     <Typography variant="body2" color="text.secondary" mt={0.5}>
-                      Progress: {exams?.data?.entry?.percent}%
+                      {percentText(exams?.data?.entry?.percent)}
                     </Typography>
                     <Typography textAlign="center" fontSize={11}>
-                      {exams?.data?.entry?.completed}/
-                      {exams?.data?.entry?.total} completed
+                      {exams?.data?.entry?.completed ?? 0}/
+                      {exams?.data?.entry?.total ?? 0} subjects
                     </Typography>
                   </Box>
                 </Box>
@@ -224,43 +222,41 @@ function Result() {
                 <Divider sx={{ my: 2 }} />
 
                 {/* Statistics Section */}
-                <Grid2 container spacing={2}>
-                  <Grid2 size={{ xs: 12, md: 4 }}>
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <Box textAlign="center">
                       <GroupIcon color="info" />
                       <Typography variant="body1" color="info.main">
-                        {_.sumBy(exams?.data?.scores, "totalScore") ?? 0}
+                        {exams?.data?.overallScore ?? 0}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         Total Score
                       </Typography>
                     </Box>
-                  </Grid2>
-                  <Grid2 size={{ xs: 6, md: 4 }}>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 4 }}>
                     <Box textAlign="center">
                       <GroupIcon color="success" />
                       <Typography variant="body1" color="success">
-                        {exams.data.entry?.bestScoreSubject?.subject}(
-                        {exams.data.entry?.bestScoreSubject?.totalScore})
+                        {subjectText(exams.data?.entry?.bestScoreSubject)}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         Best Scoring Subject
                       </Typography>
                     </Box>
-                  </Grid2>
-                  <Grid2 size={{ xs: 6, md: 4 }}>
+                  </Grid>
+                  <Grid size={{ xs: 6, md: 4 }}>
                     <Box textAlign="center">
                       <AssignmentTurnedInIcon color="error" />
                       <Typography variant="body1" color="error">
-                        {exams.data.entry?.worstScoreSubject?.subject}(
-                        {exams.data.entry?.worstScoreSubject?.totalScore})
+                        {subjectText(exams.data?.entry?.worstScoreSubject)}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         Least Scoring Subject
                       </Typography>
                     </Box>
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
                 <Divider sx={{ my: 2 }} />
 
                 <Box py={2} display="flex" justifyContent="flex-end">

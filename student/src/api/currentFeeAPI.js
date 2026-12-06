@@ -1,3 +1,4 @@
+import { normalizeApiError } from "./apiError";
 import api from "./customAxios";
 
 //Get all Students
@@ -10,7 +11,7 @@ export const getAllCurrentFees = async () => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -25,7 +26,7 @@ export const getAllCurrentFeesPaymentHistoryByDate = async (data) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -40,7 +41,7 @@ export const getAllCurrentFeesSummary = async (sessionInfo) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -57,7 +58,7 @@ export const getCurrentFee = async (session, level) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -71,7 +72,7 @@ export const getCurrentFeeForStudent = async (info) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -84,7 +85,7 @@ export const getStudentFeeHistory = async (studentId) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -97,6 +98,6 @@ export const getFeeDashboardInfo = async (id) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };

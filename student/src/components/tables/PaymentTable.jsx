@@ -8,7 +8,7 @@ import {
   TableRow,
   Paper,
 } from "@mui/material";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/dates";
 import { currencyFormatter } from "@/config/currencyFormatter";
 
 const PaymentTable = ({ payments = [] }) => {
@@ -28,10 +28,7 @@ const PaymentTable = ({ payments = [] }) => {
           {payments.map((payment, index) => (
             <TableRow key={index}>
               <TableCell>
-                {format(
-                  new Date(payment?.date || payment?.createdAt),
-                  "do MMM, yyyy HH:mm a"
-                )}
+                {formatDate(payment?.date || payment?.createdAt, "Do MMM, YYYY h:mm A")}
               </TableCell>
               <TableCell>{currencyFormatter(payment?.paid)}</TableCell>
               <TableCell>

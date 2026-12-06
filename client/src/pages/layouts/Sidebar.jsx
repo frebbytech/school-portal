@@ -10,6 +10,8 @@ import {
 } from "@mui/material";
 
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
+import EventBusyRounded from "@mui/icons-material/EventBusyRounded";
+import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
 import LocalLibraryRounded from "@mui/icons-material/LocalLibraryRounded";
@@ -156,6 +158,16 @@ const Sidebar = () => {
                 title={toggleWidth ? "" : "Levels "}
                 icon={<ListAltSharp />}
                 to="/level"
+              />
+              <DrawerItem
+                title={toggleWidth ? "" : "Promotion"}
+                icon={<TrendingUpRounded />}
+                to="/promotion"
+              />
+              <DrawerItem
+                title={toggleWidth ? "" : "Absence Reasons"}
+                icon={<EventBusyRounded />}
+                to="/attendance-report"
               />
               <DrawerItem
                 title={toggleWidth ? "" : "Subjects & Grades"}

@@ -35,8 +35,9 @@ import { getFeeDashboardInfo } from "@/api/currentFeeAPI";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthProvider";
 import { currencyFormatter } from "@/config/currencyFormatter";
-import moment from "moment";
+import { formatDate } from "@/lib/dates";
 import FeeDashboardSkeleton from "@/components/skeleton/FeeDashboardSkeleton";
+import QueryError from "@/components/QueryError";
 
 const FeesDashboard = () => {
   const { user } = useAuth();
@@ -52,33 +53,22 @@ const FeesDashboard = () => {
     refetchOnWindowFocus: false,
     // retry: 1,
     enabled: !!user?._id,
-    initialData: {
-      totalFees: 0,
-      totalPaid: 0,
-      lastFeePaid: {
-        paid: 0,
-        outstanding: 0,
-        paymentMethod: "",
-        payer: { name: "", phonenumber: "" },
-        createdAt: new Date(),
-        issuerID: "",
-        issuerName: "",
-        id: "",
-        term: "",
-        level: "",
-      },
-      totalArrears: 0,
-      feePaymentTrend: { labels: [""], dataset: [0] },
-      topFeePayments: [],
-      activeLevel: null,
-    },
   });
   const lastPaidDate = feesRecord.data?.lastFeePaid
-    ? moment(feesRecord.data?.lastFeePaid?.createdAt).format("LL")
+    ? formatDate(feesRecord.data?.lastFeePaid?.createdAt, "LL")
     : "";
 
   if (feesRecord.isPending) {
     return <FeeDashboardSkeleton />;
+  }
+
+  // never show GHS 0 owed when the truth is that the figures could not be loaded
+  if (feesRecord.isError) {
+    return (
+      <Container>
+        <QueryError error={feesRecord.error} onRetry={feesRecord.refetch} what="your fees" />
+      </Container>
+    );
   }
 
   // Stat Cards Data
@@ -145,7 +135,7 @@ const FeesDashboard = () => {
     setPage(0);
   };
 
-  const filteredPayments = feesRecord.data.topFeePayments.filter(
+  const filteredPayments = (feesRecord.data?.topFeePayments ?? []).filter(
     (payment) =>
       payment.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       payment.paymentMethod.toLowerCase().includes(searchTerm.toLowerCase())
@@ -242,7 +232,6 @@ const FeesDashboard = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {stats.map((stat, index) => (
           <Grid
-            item
             size={{
               xs: 12,
               sm: 6,
@@ -460,13 +449,13 @@ const FeesDashboard = () => {
             placeholder="Search payments..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <SearchIcon />
                 </InputAdornment>
               ),
-            }}
+            } }}
             // sx={{ width: isTablet ? "100%" : 300, mt: isTablet ? 2 : 0 }}
           />
         </Box>
@@ -508,7 +497,7 @@ const FeesDashboard = () => {
                     }}
                   >
                     <TableCell>
-                      {moment(payment.createdAt)?.format("LL")}
+                      {formatDate(payment.createdAt, "LL")}
                     </TableCell>
                     <TableCell
                       sx={{
@@ -586,11 +575,8 @@ const FeesDashboard = () => {
         >
           <CheckCircleIcon sx={{ color: theme.palette.success.main, mr: 1 }} />
           <Typography variant="body2">
-            Your next payment of{" "}
-            {currencyFormatter(feesRecord?.data?.totalArrears)} is due on{" "}
-            {moment(feesRecord?.data?.lastFeePaid?.createdAt)
-              .add(2, "week")
-              .format("LL")}
+            Your outstanding balance is{" "}
+            {currencyFormatter(feesRecord?.data?.totalArrears)}
           </Typography>
         </Box>
       )}

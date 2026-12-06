@@ -1,0 +1,50 @@
+
+
+## 5ah. Remaining Formik screens (2026-12-02)
+
+See row U5v in `ui-refactor-plan.md`. Client only, branch `ui/u5v-remaining-formik`. No Formik import is left in either app (guarded by `noFormik.test.js`). Real bugs found while moving the forms: *Edit my account* sent the whole sign-in token with every save; the grade forms allowed overlapping mark ranges and Edit merged rows that shared a remark (dropping grades); bulk photo uploads built no request. Open: `npm uninstall formik` after a good build. Written, not run. Next: transfers/promotion, student list paging, then U6.
+
+
+## 5ai. Student API errors (2026-12-03)
+
+See row U6a in `ui-refactor-plan.md`. Student app only, branch `ui/u6a-student-api`. Ten API modules returned the server's error as data; they now throw, and the screens that depended on fake defaults (fees showing GHS 0, empty event lists, zero scores) show a retry message instead. Open: the attendance dashboard is still hard-coded; the rest of U6 (mobile-first, MUI 7, `moment`). Written, not run.
+
+## 5aj. Student attendance dashboard (2026-12-04)
+
+See row U6b in `ui-refactor-plan.md`. Student app only, branch `ui/u6b-attendance-dashboard`. The dashboard showed invented figures and ignored the loaded record; it now computes the student's real rate, months and absences. Open: the History tab is a placeholder; rest of U6. Written, not run.
+
+## 5ak. Student app: moment removed (2026-12-04)
+
+See row U6c in `ui-refactor-plan.md`. Branch `ui/u6c-student-dates`. One date helper, no `moment`, invented fee due dates removed. Open: `npm uninstall moment`, then the rest of U6. Written, not run.
+
+## 5al. Student app: MUI 7 clean-up (2026-12-04)
+
+See row U6d in `ui-refactor-plan.md`. Branch `ui/u6d-mui7`. Old Grid props that MUI 7 silently ignores (forgot-password layout among them) and deprecated input props are fixed; a test guards them. Open: replace `@material-table/core`; `npm uninstall @mui/styles @material-ui/core material-table`. Written, not run.
+
+## 5am. Student app: plain tables (2026-12-04)
+
+See row U6e in `ui-refactor-plan.md`. Branch `ui/u6e-plain-tables`. `@material-table/core` replaced by a small MUI table on the two screens that used it. Open: `npm uninstall @material-table/core`. Written, not run.
+
+## 5an. Student result page and report card (2026-12-04)
+
+See row U6f in `ui-refactor-plan.md`. Branch `ui/u6f-results`. Student wording, server totals, no NaN or undefined, retry on failure, and the A4 print fix for the report card. Open: a print check by eye; phone layout of the card. Written, not run.
+
+## 5ao. Absence reasons: a fixed list (2026-12-05)
+
+See row U6g in `ui-refactor-plan.md`. Branch `ui/u6g-absence-reasons`. Reason code plus note per absence, validated by the server, a dropdown on the teacher screen, shown to students. Open: the wording of the list; an absences-by-reason report. Server rules run in Node; tests not run.
+
+## 5ap. Student app: phone fixes, first pass (2026-12-05)
+
+See row U6h in `ui-refactor-plan.md`. Branch `ui/u6h-mobile`. Viewport-height units, report card fit-to-width, full-screen dialogs on phones, a dead sample-data table removed. Not seen on a screen: screenshots from a phone are needed for the rest. Written, not run.
+
+## 5aq. Absences by reason: admin report (2026-12-05)
+
+See row U6i in `ui-refactor-plan.md`. Branch `ui/u6i-absence-report`. New server report route and an admin page counting absences by reason, class and student. Open: class filter, CSV. Written, not run.
+
+## 5ar. Student list paging and class moves (2026-12-06)
+
+See row U7a in `ui-refactor-plan.md`. Branch `ui/u7a-student-paging-transfers`. The student list loads one page at a time from the server with search and class filter; moving a student to another class now removes them from the old class list and is limited to the same term. Open: promotion to the next session (needs an owner decision on fees); bulk moves. Written, not run.
+
+## 5as. Promotion at the end of the year (2026-12-06)
+
+See row U7b in `ui-refactor-plan.md`. Branch `ui/u7b-promotion`. The school sets the order classes move up in; an administrator previews a promotion between two terms, chooses promote, repeat or graduate per student, and confirms. The server decides every destination and changes nothing if any choice is wrong. Open: fees are not carried or checked beyond arrears staying on old records. Written, not run.

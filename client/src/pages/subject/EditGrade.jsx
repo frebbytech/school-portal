@@ -1,26 +1,24 @@
 import {
-  Autocomplete,
   Button,
   Chip,
   Dialog,
   DialogActions,
   DialogContent,
   Divider,
+  FormHelperText,
   Stack,
   TextField,
 } from "@mui/material";
-import _ from "lodash";
-import { v4 as uuid } from "uuid";
 import React, { useContext, useEffect, useState } from "react";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
-import { Formik } from "formik";
-import { gradesValidationSchema } from "@/config/validationSchema";
-import { GRADES, REMARKS } from "@/mockup/columns/sessionColumns";
+import GradeRatingForm from "@/components/forms/GradeRatingForm";
+import { upsertRating } from "@/lib/gradeRatings";
+import { thrownMessage } from "@/lib/formErrors";
+import QueryError from "@/components/QueryError";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getGrade, putGrade } from "@/api/gradeAPI";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import LoadingSpinner from "@/components/spinners/LoadingSpinner";
 import GradeTable from "@/components/tables/GradeTable";
 
 function EditGrade() {
@@ -34,54 +32,46 @@ function EditGrade() {
   const queryClient = useQueryClient();
   const [grades, setGrades] = useState([]);
   const [name, setName] = useState("");
-  const initialValues = {
-    lowestMark: 0,
-    highestMark: 0,
-    grade: "",
-    remarks: "",
-  };
+  const [saveError, setSaveError] = useState("");
 
   const grade = useQuery({
     queryKey: ["grade", data?._id],
     queryFn: () => getGrade(data?._id),
     enabled: !!data?._id,
-    initialData: data,
+    // the row from the list opens the dialog at once; the saved record replaces it
+    placeholderData: data,
   });
 
   useEffect(() => {
-    setName(grade?.data?.name);
-    setGrades(grade?.data?.ratings);
+    setName(grade?.data?.name ?? "");
+    setGrades(grade?.data?.ratings ?? []);
+    setSaveError("");
   }, [grade.data]);
 
-  const onSubmit = (values, option) => {
-    values.id = uuid();
-
-    const newGrades = _.values(
-      _.merge(_.keyBy([...grades, values], "remarks"))
-    );
-    setGrades(newGrades);
-    option.resetForm();
-  };
+  // a row with the same grade letter replaces the old one (they used to be merged by remark,
+  // which dropped a grade whenever two shared a remark)
+  const addRating = (rating) => setGrades((prev) => upsertRating(prev, rating));
 
   const handleRemoveGrade = (gradeId) => {
     const filteredGrades = grades.filter(({ id }) => id !== gradeId);
     setGrades(filteredGrades);
   };
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: putGrade,
   });
 
   const saveGrades = () => {
+    setSaveError("");
     const values = {
       _id: data?._id,
       name,
       ratings: grades,
     };
 
-    mutateAsync(values, {
+    mutate(values, {
       onSettled: () => {
-        queryClient.invalidateQueries(["grades"]);
+        queryClient.invalidateQueries({ queryKey: ["grades"] });
       },
       onSuccess: (data) => {
         schoolSessionDispatch(alertSuccess(data));
@@ -89,6 +79,7 @@ function EditGrade() {
         handleCloseDialog();
       },
       onError: (error) => {
+        setSaveError(thrownMessage(error));
         schoolSessionDispatch(alertError(error));
       },
     });
@@ -102,14 +93,17 @@ function EditGrade() {
   };
 
   return (
-    <Dialog open={open}>
+    <Dialog open={!!open} onClose={handleCloseDialog}>
       <CustomDialogTitle
         title="Edit Grading System"
         subtitle="Make changes to grades and remarks"
         onClose={handleCloseDialog}
       />
 
-      <DialogContent >
+      <DialogContent>
+        {grade.isError && (
+          <QueryError error={grade.error} onRetry={grade.refetch} what="this grading system" />
+        )}
         <Stack spacing={3} py={2}>
           <TextField
             label="Name of Grading System"
@@ -118,97 +112,18 @@ function EditGrade() {
             onChange={(e) => setName(e.target.value)}
           />
 
-          <Formik
-            initialValues={initialValues}
-            validationSchema={gradesValidationSchema}
-            onSubmit={onSubmit}
-          >
-            {({
-              values,
-              errors,
-              touched,
-              isValid,
-              dirty,
-              setFieldValue,
-              handleChange,
-              handleSubmit,
-            }) => {
-              return (
-                <Stack direction={{ xs: "column", md: "row" }} spacing={1}>
-                  <TextField
-                    label="Lowest Mark"
-                    type="number"
-                    inputMode="numeric"
-                    size="small"
-                    value={values.lowestMark}
-                    onChange={handleChange("lowestMark")}
-                    error={Boolean(touched.lowestMark && errors.lowestMark)}
-                    helperText={errors.lowestMark}
-                  />
-                  <TextField
-                    label="Highest Mark"
-                    type="number"
-                    inputMode="numeric"
-                    size="small"
-                    value={values.highestMark}
-                    onChange={handleChange("highestMark")}
-                    error={Boolean(touched.highestMark && errors.highestMark)}
-                    helperText={errors.highestMark}
-                  />
-
-                  <Autocomplete
-                    freeSolo
-                    options={GRADES}
-                    getOptionLabel={(option) => option || ""}
-                    defaultValue={values.grade}
-                    value={values.grade}
-                    onChange={(e, value) => setFieldValue("grade", value)}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Grade"
-                        size="small"
-                        error={Boolean(touched.grade && errors.grade)}
-                        helperText={touched.grade && errors.grade}
-                      />
-                    )}
-                  />
-                  <Autocomplete
-                    freeSolo
-                    fullWidth
-                    options={REMARKS}
-                    getOptionLabel={(option) => option || ""}
-                    defaultValue={values.remarks}
-                    value={values.remarks}
-                    onChange={(e, value) => setFieldValue("remarks", value)}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Remarks"
-                        size="small"
-                        error={Boolean(touched.remarks && errors.remarks)}
-                        helperText={touched.remarks && errors.remarks}
-                      />
-                    )}
-                  />
-                  <Button
-                    size="small"
-                    variant="contained"
-                    onClick={handleSubmit}
-                    disabled={!isValid || !dirty}
-                  >
-                    Add
-                  </Button>
-                </Stack>
-              );
-            }}
-          </Formik>
+          <GradeRatingForm existing={grades} onAdd={addRating} />
           <Divider>
             <Chip label="Grades" />
           </Divider>
         </Stack>
 
         <GradeTable data={grades} removeGrade={handleRemoveGrade} />
+        {saveError && (
+          <FormHelperText error sx={{ mt: 1 }}>
+            {saveError}
+          </FormHelperText>
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={handleCloseDialog}>Cancel</Button>
@@ -221,7 +136,6 @@ function EditGrade() {
           Save Changes
         </Button>
       </DialogActions>
-      {isPending && <LoadingSpinner value="Saving Changes. Please Wait.." />}
     </Dialog>
   );
 }

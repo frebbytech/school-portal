@@ -1,3 +1,4 @@
+import { normalizeApiError } from "./apiError";
 import axios from "axios";
 import api from "./customAxios";
 
@@ -11,7 +12,7 @@ export const getAllUsers = async () => {
 
     return res.data;
   } catch (error) {
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -25,7 +26,7 @@ export const getUserAuth = async (userInfo) => {
 
     return res.data;
   } catch (error) {
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -56,14 +57,14 @@ export const getUser = async (id) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
 export const postUser = async (user) => {
   const formData = new FormData();
   //User
-  formData.append("profile", user.profile);
+  if (user.profile instanceof Blob) formData.append("profile", user.profile);
   formData.append("firstname", user.firstname);
   formData.append("lastname", user.lastname);
   formData.append("fullname", user.fullname);
@@ -83,14 +84,11 @@ export const postUser = async (user) => {
       method: "POST",
       url: `/users`,
       data: formData,
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
     });
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -105,14 +103,11 @@ export const updateUserProfileImage = async ({ _id, profile }) => {
       method: "PUT",
       url: `/users/profile`,
       data: formData,
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
     });
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -126,7 +121,7 @@ export const updateUserPassword = async (passwordInfo) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -140,7 +135,21 @@ export const putUser = async (updatedUser) => {
 
     return res.data;
   } catch (error) {
-    return error?.response?.data;
+    throw normalizeApiError(error);
+  }
+};
+
+// A signed-in user changes their own password (needs the current one).
+export const changePassword = async ({ id, oldPassword, newPassword }) => {
+  try {
+    const res = await api({
+      method: "PUT",
+      url: `/users/reset`,
+      data: { id, oldPassword, newPassword },
+    });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
   }
 };
 
@@ -153,7 +162,7 @@ export const logOut = async () => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -167,7 +176,7 @@ export const enableOrDisableAccount = async (info) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -180,7 +189,7 @@ export const deleteUser = async (id) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -202,10 +211,34 @@ export const downloadTemplate = async (templateName) => {
 
     document.body.appendChild(link);
     link.click();
+    link.remove();
 
-    window.URL.revokeObjectURL(url);
+    // revoking at once can cancel the download in some browsers
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     return true;
   } catch (error) {
-    console.log(error);
+    // a failed blob request holds the server's message inside the blob: read it
+    const blob = error?.response?.data;
+    if (typeof Blob !== "undefined" && blob instanceof Blob) {
+      try {
+        const text =
+          typeof blob.text === "function"
+            ? await blob.text()
+            : await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result));
+                reader.onerror = reject;
+                reader.readAsText(blob);
+              });
+        try {
+          error.response.data = JSON.parse(text);
+        } catch {
+          error.response.data = text;
+        }
+      } catch {
+        // keep the generic message
+      }
+    }
+    throw normalizeApiError(error);
   }
 };

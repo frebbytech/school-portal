@@ -23,8 +23,8 @@ import Swal from "sweetalert2";
 import { useReactToPrint } from "react-to-print";
 import { FixedSizeList } from "react-window";
 import { useParams } from "react-router-dom";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { generateReports, publishReports } from "@/api/ExaminationAPI";
+import { useQuery } from "@tanstack/react-query";
+import { generateReports } from "@/api/ExaminationAPI";
 import { UserContext } from "@/context/providers/UserProvider";
 import ViewScoreSheet from "./ViewScoreSheet";
 import {
@@ -35,23 +35,25 @@ import {
 } from "@mui/icons-material";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import ViewListIcon from "@mui/icons-material/ViewList";
-import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import CustomTitle from "@/components/custom/CustomTitle";
 import ReportCard from "./ReportCard";
+import { REPORT_CARD_PAGE_STYLE } from "./reportCardPrint";
 import LoadingSpinner from "@/components/spinners/LoadingSpinner";
+import QueryError from "@/components/QueryError";
 import { StudentContext } from "@/context/providers/StudentProvider";
 import PublishResultOption from "@/components/modals/PublishResultOption";
+import { publishConfirmText } from "./publishOutcome";
+import { usePublishing } from "./usePublishing";
+import PublishStatus from "./PublishStatus";
 import { debounce } from "lodash";
 
 const ViewExamsReports = () => {
   const [openPublishOption, setOpenPublishOption] = useState(false);
   const [value, setValue] = useState("sms");
   const [viewMode, setViewMode] = useState("list");
-  const [uploadProgress, setUploadProgress] = useState(0);
   const { session } = use(UserContext);
   const [isPending, startTransition] = useTransition();
   const { studentDispatch } = use(StudentContext);
-  const { schoolSessionDispatch } = use(SchoolSessionContext);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [openScoreSheet, setOpenScoreSheet] = useState(false);
@@ -59,79 +61,43 @@ const ViewExamsReports = () => {
   const componentRef = useRef();
 
   const reports = useQuery({
-    queryKey: ["exams-reports", levelId, session.sessionId, session.termId],
+    queryKey: ["exams-reports", levelId, session?.sessionId, session?.termId],
     queryFn: () =>
       generateReports({
         sessionId: session.sessionId,
         termId: session.termId,
         levelId,
       }),
-    enabled: !!levelId && !!session.sessionId && !!session.termId,
-    initialData: [],
+    enabled: !!levelId && !!session?.sessionId && !!session?.termId,
   });
 
   useEffect(() => {
-    studentDispatch({ type: "getReportDetails", payload: reports?.data });
-    setFilteredData(reports?.data?.results);
+    if (!reports.data) return;
+    studentDispatch({ type: "getReportDetails", payload: reports.data });
+    setFilteredData(reports.data.results ?? []);
   }, [reports.data]);
 
-  const { mutateAsync, isPending: publishIsPending } = useMutation({
-    mutationFn: publishReports,
+  // Sending runs in the background; this screen is never blocked while it does
+  const { publication, active, starting, start } = usePublishing({
+    levelId,
+    termId: session?.termId,
+    sessionId: session?.sessionId,
   });
+  const publishIsPending = starting || active;
+
   const handlePublishReports = () => {
     Swal.fire({
       title: "Publishing Reports",
-      text: `You are about to publish the report of ${
-        reports?.data?.results?.length || "all"
-      } students.Do you wish to continue?`,
+      text: publishConfirmText(
+        value,
+        reports?.data?.results?.length ? `${reports.data.results.length} students` : "all students"
+      ),
       showCancelButton: true,
       backdrop: false,
     }).then(({ isConfirmed }) => {
-      if (isConfirmed) {
-        schoolSessionDispatch({
-          type: "openGeneralAlert",
-          payload: {
-            message: `Publishing reports.This might take a while please wait....${uploadProgress}%`,
-            severity: "info",
-          },
-        });
-        const reportInfo = {
-          sessionId: session.sessionId,
-          termId: session.termId,
-          levelId,
-          value,
-          onProgress: setUploadProgress,
-        };
-
-        mutateAsync(reportInfo, {
-          onSettled: () => {
-            schoolSessionDispatch({
-              type: "closeGeneralAlert",
-            });
-          },
-          onSuccess: () => {
-            setUploadProgress(0);
-            schoolSessionDispatch({
-              type: "openGeneralAlert",
-              payload: {
-                message: "Results published Successfully!!!",
-                severity: "success",
-              },
-            });
-            handleCloseOption();
-          },
-          onError: () => {
-            schoolSessionDispatch({
-              type: "openGeneralAlert",
-              payload: {
-                message:
-                  "An error has occured.Couldn't Generate Reports.Try again later",
-                severity: "error",
-              },
-            });
-          },
-        });
-      }
+      if (!isConfirmed) return;
+      start(value);
+      handleCloseOption();
     });
   };
 
@@ -152,6 +118,7 @@ const ViewExamsReports = () => {
   const reactToPrintFn = useReactToPrint({
     documentTitle: "Student Report",
     contentRef: componentRef,
+    pageStyle: REPORT_CARD_PAGE_STYLE,
   });
 
   // ✅ Optimized search with debounce
@@ -244,7 +211,7 @@ const ViewExamsReports = () => {
             </Button>
 
             <Button
-              disabled={publishIsPending}
+              disabled={publishIsPending || !filteredData?.length}
               onClick={() => reactToPrintFn()}
             >
               Print Reports
@@ -257,9 +224,10 @@ const ViewExamsReports = () => {
               onClick={() => setOpenPublishOption(true)}
               color="success"
             >
-              {publishIsPending ? "Please Wait" : "Publish Reports"}
+              {publishIsPending ? "Publishing..." : "Publish Reports"}
             </Button>
           </ButtonGroup>
+          <PublishStatus publication={publication} />
           <TextField
             placeholder="Search for Report"
             value={searchTerm}
@@ -283,10 +251,16 @@ const ViewExamsReports = () => {
       </Container>
 
       {reports.isError && (
-        <Typography>Error loading report info.....</Typography>
+        <Container maxWidth="lg">
+          <QueryError error={reports.error} onRetry={reports.refetch} what="the reports" />
+        </Container>
       )}
-      {filteredData && filteredData?.length === 0 && (
-        <Typography>No Report Available.....</Typography>
+      {reports.isSuccess && filteredData?.length === 0 && (
+        <Typography role="status" sx={{ textAlign: "center", py: 2 }}>
+          {searchTerm
+            ? "No report matches your search."
+            : "No reports are available for this class yet."}
+        </Typography>
       )}
 
       {viewMode === "list" ? (
@@ -294,7 +268,7 @@ const ViewExamsReports = () => {
           height={1096}
           width={"215mm"}
           itemSize={1200}
-          itemCount={filteredData?.length}
+          itemCount={filteredData?.length ?? 0}
           itemData={filteredData}
           style={{
             marginInline: "auto",
@@ -353,15 +327,6 @@ const ViewExamsReports = () => {
         <LoadingSpinner value="Loading Reports.Please Wait..." />
       )}
 
-      {publishIsPending && (
-        <LoadingSpinner
-          value={
-            publishIsPending
-              ? `Publishing..${uploadProgress}%`
-              : "Please Wait.."
-          }
-        />
-      )}
 
       <IconButton onClick={handleScrollToTop} className="scroll-to-top-button">
         <ArrowUpwardSharp />

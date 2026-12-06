@@ -19,7 +19,7 @@ import {
   IconButton,
 } from "@mui/material";
 
-import dayjs from "dayjs";
+import dayjs from "@/lib/dates";
 import { AnimatePresence, motion } from "framer-motion";
 import CustomTitle from "@/components/custom/CustomTitle";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +27,7 @@ import { getAllAnnouncements } from "@/api/announcementAPI";
 import { useSearchParams } from "react-router-dom";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useAuth } from "@/context/AuthProvider";
+import QueryError from "@/components/QueryError";
 import EmptyDataContainer from "@/components/EmptyDataContainer";
 import announcement_ico from "../../assets/images/header/sms_ico.svg";
 import { RefreshRounded } from "@mui/icons-material";
@@ -50,35 +51,23 @@ const Announcements = () => {
   const [selectedAnnouncements, setSelectedAnnouncements] = useState([]);
 
   const {
-    data: announcements,
+    data: announcementData,
     refetch,
     isPending,
+    isError,
+    error,
   } = useQuery({
     queryKey: ["announcements", user?._id],
     queryFn: getAllAnnouncements,
-    initialData: () => [],
     enabled: !!user?._id,
   });
+  const announcements = Array.isArray(announcementData) ? announcementData : [];
 
   const handleCloseModal = () => setSelectedAnnouncement(null);
   const handleFilterChange = (event) => setFilter(event.target.value);
   const handleSearchChange = (event) =>
     setSearchTerm(event.target.value.toLowerCase());
   const handlePageChange = (_, value) => setPage(value);
-
-  if (isPending) {
-    return (
-      <Container maxWidth="lg">
-        <CustomTitle
-          title="Announcements"
-          subtitle="Organize and oversee exams, schedule, and results to ensure a fair and efficient examination process."
-          img={announcement_ico}
-          color="primary.main"
-        />
-        <EventSkeleton />
-      </Container>
-    );
-  }
 
   const sortedAnnouncement = useMemo(() => {
     const filterAnnouncementsByDate = () => {
@@ -116,8 +105,8 @@ const Announcements = () => {
     // Apply both search and date filters
     const filteredAnnouncements = filterAnnouncementsByDate().filter(
       (announcement) =>
-        announcement.title.toLowerCase().includes(searchTerm) ||
-        announcement.createdAt.includes(searchTerm)
+        (announcement.title ?? "").toLowerCase().includes(searchTerm) ||
+        String(announcement.createdAt ?? "").includes(searchTerm)
     );
 
     // Pagination Logic
@@ -134,6 +123,25 @@ const Announcements = () => {
       totalPages,
     };
   }, [announcements, searchTerm, filter, page]);
+
+  if (isPending || isError) {
+    return (
+      <Container maxWidth="lg">
+        <CustomTitle
+          title="Announcements"
+          subtitle="Organize and oversee exams, schedule, and results to ensure a fair and efficient examination process."
+          img={announcement_ico}
+          color="primary.main"
+        />
+        {isError ? (
+          <QueryError error={error} onRetry={refetch} what="the announcements" />
+        ) : (
+          <EventSkeleton />
+        )}
+      </Container>
+    );
+  }
+
   // Filter announcements based on date
 
   // Toggle checkbox selection

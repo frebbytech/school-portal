@@ -13,20 +13,22 @@ import _ from "lodash";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllAnnouncements } from "@/api/announcementAPI";
-import dayjs from "dayjs";
+import dayjs from "@/lib/dates";
 import { useAuth } from "@/context/AuthProvider";
 import { AnnouncementRounded } from "@mui/icons-material";
+import QueryError from "@/components/QueryError";
+import EventSkeleton from "@/components/skeleton/EventSkeleton";
 
 const Announcement = () => {
   const { user } = useAuth();
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
 
-  const { data: announcements } = useQuery({
+  const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["announcements", user?._id],
     queryFn: getAllAnnouncements,
-    initialData: () => [],
     enabled: !!user?._id,
   });
+  const announcements = Array.isArray(data) ? data : [];
 
   const handleOpenModal = (announcement) => {
     setSelectedAnnouncement(announcement);
@@ -35,6 +37,9 @@ const Announcement = () => {
   const handleCloseModal = () => {
     setSelectedAnnouncement(null);
   };
+
+  if (isPending) return <EventSkeleton />;
+  if (isError) return <QueryError error={error} onRetry={refetch} what="the announcements" />;
 
   return (
     <Box>

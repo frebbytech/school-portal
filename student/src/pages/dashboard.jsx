@@ -1,3 +1,4 @@
+import QueryError from "@/components/QueryError";
 import React from "react";
 // import Calendar from "react-calendar";
 import {
@@ -24,7 +25,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getExamsDashboardAnalytics } from "@/api/ExaminationAPI";
 import { getFeeDashboardInfo } from "@/api/currentFeeAPI";
 import { currencyFormatter } from "@/config/currencyFormatter";
-import moment from "moment";
 
 
 import birthday_ico from "@/assets/images/header/bd1.svg";
@@ -97,31 +97,30 @@ const Dashboard = () => {
     queryKey: ["dashboard-analytics", user?._id],
     queryFn: () => getExamsDashboardAnalytics(user?._id),
     enabled: !!user?._id,
-    initialData: {
-      averageIndex: 0,
-      chartData: {
-        labels: [""],
-        datasets: [],
-      },
-      trend: "Not enough data",
-    },
   });
 
   const feesRecord = useQuery({
     queryKey: ["feesRecord", user?._id],
     queryFn: () => getFeeDashboardInfo(user?._id),
     enabled: !!user?._id,
-    initialData: {
-      totalFees: 0,
-      totalPaid: 0,
-      totalArrears: 0,
-    },
   });
+
+  const loadFailed = analytics.isError || feesRecord.isError;
 
   // const feeProgress = feesRecord?.data?.totalPaid / feesRecord?.data?.totalFees;
 
   return (
     <>
+      {loadFailed && (
+        <QueryError
+          error={analytics.error || feesRecord.error}
+          onRetry={() => {
+            if (analytics.isError) analytics.refetch();
+            if (feesRecord.isError) feesRecord.refetch();
+          }}
+          what="your dashboard figures"
+        />
+      )}
       <Box
         sx={{
           width: "100%",
@@ -356,12 +355,6 @@ const Dashboard = () => {
                       },
                     }}
                   />
-                  <Typography variant="caption" color="rgba(255,255,255,0.8)">
-                    Due:{" "}
-                    {moment(feesRecord?.data?.lastFeePaid?.createdAt)
-                      .add(2, "week")
-                      .format("LL")}
-                  </Typography>
                 </Stack>
               </CustomCard>
             </Grid>

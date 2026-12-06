@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/safeHtml";
 import {
   Container,
   Box,
@@ -12,8 +13,9 @@ import { useParams, useSearchParams } from "react-router-dom";
 import React from "react";
 import { EMPTY_IMAGES } from "../../config/images";
 import { getEvent } from "../../api/eventAPI";
-import moment from "moment";
+import { formatDate } from "@/lib/dates";
 import CustomTitle from "@/components/custom/CustomTitle";
+import QueryError from "@/components/QueryError";
 
 function ViewEvent() {
   const queryClient = useQueryClient();
@@ -39,6 +41,10 @@ function ViewEvent() {
         showBack={true}
         to={searchParams.get("redirect_to") || "/"}
       />
+
+      {event.isError && (
+        <QueryError error={event.error} onRetry={event.refetch} what="this event" />
+      )}
 
       {/* Hero Section */}
       <Box
@@ -103,7 +109,7 @@ function ViewEvent() {
               {data?.createdBy?.fullname}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {moment(data?.createdAt).format("MMMM D, YYYY • h:mm A")}
+              {formatDate(data?.createdAt, "MMMM D, YYYY • h:mm A")}
             </Typography>
           </Box>
         </Stack>
@@ -138,7 +144,7 @@ function ViewEvent() {
             mb: 2,
           },
         }}
-        dangerouslySetInnerHTML={{ __html: data?.description }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(data?.description) }}
       />
     </Container>
   );

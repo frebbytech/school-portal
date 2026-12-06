@@ -7,12 +7,13 @@ import { getAllCurrentFeesSummary } from "@/api/currentFeeAPI";
 import { UserContext } from "@/context/providers/UserProvider";
 import { EMPTY_IMAGES } from "@/config/images";
 import teacher_icon from "@/assets/images/header/teacher_ico.svg";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import CustomTitle from "@/components/custom/CustomTitle";
 import { useNavigate } from "react-router-dom";
 import MonthlyFeePaymentChart from "@/components/charts/MonthlyFeePaymentChart";
 import WeeklyFeePaymentChart from "@/components/charts/WeeklyFeePaymentChart";
 import { Refresh } from "@mui/icons-material";
+import QueryError from "@/components/QueryError";
 const FeeHome = () => {
   const {
     session: { sessionId, termId, from, to },
@@ -53,11 +54,14 @@ const FeeHome = () => {
         img={teacher_icon}
         color="primary.main"
         right={
-          <IconButton onClick={feeSummary.refetch}>
+          <IconButton aria-label="Refresh" onClick={() => feeSummary.refetch()}>
             <Refresh sx={{ width: 36, height: 36 }} />
           </IconButton>
         }
       />
+      {feeSummary.isError && (
+        <QueryError what="the fees summary (the figures below are not real)" error={feeSummary.error} onRetry={feeSummary.refetch} />
+      )}
 
       <Box
         sx={{
@@ -99,8 +103,8 @@ const FeeHome = () => {
             type: "date",
             render: ({ date }) => (
               <ListItemText
-                primary={moment(date).format("ddd,LL")}
-                secondary={moment(date).format("hh:mm a")}
+                primary={dayjs(date).format("ddd,LL")}
+                secondary={dayjs(date).format("hh:mm a")}
                 slotProps={{
                   secondary: {
                     color: "secondary.main",

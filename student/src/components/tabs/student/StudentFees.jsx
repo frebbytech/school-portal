@@ -12,19 +12,17 @@ import EmptyDataContainer from "@/components/EmptyDataContainer";
 import { getStudent } from "@/api/studentAPI";
 import { useAuth } from "@/context/AuthProvider";
 import { useQuery } from "@tanstack/react-query";
+import QueryError from "@/components/QueryError";
 import ListItemSkeleton from "@/components/skeleton/ListItemSkeleton";
 const StudentFees = () => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { data: fees, isPending } = useQuery({
+  const { data: fees, isPending, isError, error, refetch } = useQuery({
     queryKey: ["student-profile", user?._id],
     queryFn: () => getStudent(user?._id),
     enabled: !!user?._id,
-    initialData: {
-      fees: [],
-    },
-    select: (data) => data.fees,
+    select: (data) => data?.fees ?? [],
   });
 
   if (isPending) {
@@ -34,6 +32,10 @@ const StudentFees = () => {
         subtitle="  View your fees history, payments, and outstanding balances below."
       />
     );
+  }
+
+  if (isError) {
+    return <QueryError error={error} onRetry={refetch} what="your payments" />;
   }
 
   const handleSearchChange = (event) => {

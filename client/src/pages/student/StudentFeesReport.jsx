@@ -14,6 +14,7 @@ import PaymentTable from "@/components/tables/PaymentTable";
 import DataSkeleton from "@/components/skeleton/DataSkeleton";
 import { getStudent } from "@/api/studentAPI";
 import FeeReportTemplate from "../fees/layout/FeeReportTemplate";
+import QueryError from "@/components/QueryError";
 
 const StudentFeesReport = () => {
   const queryClient = useQueryClient();
@@ -27,17 +28,16 @@ const StudentFeesReport = () => {
     enabled: !!studentId,
   });
 
-  const { data: student, isPending } = useQuery({
+  const { data: student, isPending, isError: studentError } = useQuery({
     queryKey: ["student-profile", studentId],
     queryFn: () => getStudent(studentId),
     enabled: !!studentId,
-    initialData: {
-      profile: queryClient
+    // the list we already have lets the page open at once; the request still runs
+    placeholderData: () => {
+      const known = queryClient
         .getQueryData(["all-students"])
-        ?.find((student) => student?._id === studentId),
-      fees: [],
-      exams: [],
-      parents: [],
+        ?.find((s) => s?._id === studentId);
+      return known ? { profile: known } : undefined;
     },
     select: (data) => ({
       ...data.profile,
@@ -52,6 +52,20 @@ const StudentFeesReport = () => {
 
   if (isPending || studentFee.isPending) {
     return <DataSkeleton />;
+  }
+
+  if (studentFee.isError || studentError) {
+    return (
+      <Container maxWidth="xl">
+        <QueryError
+          error={studentFee.error}
+          onRetry={() => {
+            studentFee.refetch();
+          }}
+          what="this student's fee history"
+        />
+      </Container>
+    );
   }
 
   return (
@@ -87,6 +101,7 @@ const StudentFeesReport = () => {
               <Button
                 startIcon={<PrintRounded />}
                 variant="contained"
+                disabled={!studentFee.data?.length}
                 onClick={() => reactToPrintFn()}
               >
                 Print Report
@@ -107,7 +122,6 @@ const StudentFeesReport = () => {
         </>
       </Box>
       <div ref={componentRef} className="print-container">
-        {/* <FeeReport student={studentFee?.data} /> */}
         {studentFee?.data?.map((data, index) => {
           return (
             <FeeReportTemplate

@@ -1,3 +1,4 @@
+import QueryError from "@/components/QueryError";
 import { getStudent } from "@/api/studentAPI";
 import CustomTitle from "@/components/custom/CustomTitle";
 import ProfileSkeleton from "@/components/skeleton/ProfileSkeleton";
@@ -15,17 +16,25 @@ const Profile = () => {
     data: student,
     isPending,
     isLoading,
+    isError,
+    error,
+    refetch,
   } = useQuery({
     queryKey: ["student-profile", user?._id],
     queryFn: () => getStudent(user?._id),
     enabled: !!user?._id,
-    initialData: {
-      profile: user,
-    },
   });
 
   if (isPending || isLoading) {
     return <ProfileSkeleton />;
+  }
+
+  if (isError) {
+    return (
+      <Container sx={{ p: 0 }}>
+        <QueryError error={error} onRetry={refetch} what="your profile" />
+      </Container>
+    );
   }
 
   return (

@@ -109,7 +109,7 @@ export default function ResetPassword() {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
+        minHeight: "100svh",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -225,7 +225,7 @@ export default function ResetPassword() {
                     {...register("password")}
                     error={!!errors.password || isError}
                     helperText={errors.password?.message}
-                    InputProps={{
+                    slotProps={{ input: {
                       sx: { borderRadius: 2 },
                       startAdornment: (
                         <InputAdornment position="start">
@@ -249,7 +249,7 @@ export default function ResetPassword() {
                           </IconButton>
                         </InputAdornment>
                       ),
-                    }}
+                    } }}
                     sx={{
                       animation: isError ? `${shake} 0.5s ease` : "none",
                     }}
@@ -311,7 +311,7 @@ export default function ResetPassword() {
                       errors.confirmPassword?.message ||
                       (isError ? "Passwords do not match" : "")
                     }
-                    InputProps={{
+                    slotProps={{ input: {
                       sx: { borderRadius: 2 },
                       startAdornment: (
                         <InputAdornment position="start">
@@ -335,7 +335,7 @@ export default function ResetPassword() {
                           </IconButton>
                         </InputAdornment>
                       ),
-                    }}
+                    } }}
                     sx={{
                       animation: isError ? `${shake} 0.5s ease` : "none",
                     }}

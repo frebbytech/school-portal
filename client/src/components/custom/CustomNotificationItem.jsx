@@ -4,7 +4,7 @@ import LocalLibraryOutlinedIcon from "@mui/icons-material/LocalLibraryOutlined";
 import { Divider, IconButton, Stack, Typography, Tooltip } from "@mui/material";
 import React from "react";
 import { motion } from "framer-motion";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
 
@@ -106,25 +106,25 @@ function CustomNotificationItem({
           color="primary"
           fontWeight="bold"
         >
-          {moment(new Date(createdAt)).format("LLL")}
+          {dayjs(new Date(createdAt)).format("LLL")}
         </Typography>
         <Stack direction="row">
           {active ? (
-            <Tooltip title="Mark as unread">
-              <IconButton onClick={handleMarkAsRead}>
+            <Tooltip title="Mark as read">
+              <IconButton onClick={handleMarkAsRead} aria-label="Mark as read">
                 <LocalLibraryRoundedIcon />
               </IconButton>
             </Tooltip>
           ) : (
-            <Tooltip title="Mark as read">
-              <IconButton>
+            <Tooltip title="Read">
+              <IconButton aria-label="Already read" disableRipple>
                 <LocalLibraryOutlinedIcon />
               </IconButton>
             </Tooltip>
           )}
 
           <Tooltip title="Remove">
-            <IconButton onClick={handleRemove}>
+            <IconButton onClick={handleRemove} aria-label="Remove notification">
               <DeleteRounded />
             </IconButton>
           </Tooltip>

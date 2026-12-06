@@ -1,25 +1,37 @@
 const express = require("express");
 const router = express.Router();
-const { body, validationResult } = require("express-validator");
+const { holidayRules, holidayYear } = require("../common/settingsRules");
 const Holiday = require("../models/holidayModel");
 const asyncHandler = require("express-async-handler");
+const { isValidObjectId } = require("mongoose");
+const {
+  requireMember,
+  requireRoleEnforced,
+  getPrincipal,
+  pickFields,
+} = require("../middlewares/authorize");
+
+const adminOnly = requireRoleEnforced("administrator");
+const HOLIDAY_FIELDS = ["name", "date", "recurring", "description"];
 
 // Get all holidays
 router.get(
   "/",
+  requireMember,
+  holidayYear,
   asyncHandler(async (req, res) => {
+    // `?year=2026` limits the list to that calendar year (UTC); without it, all holidays.
     const year = req.query?.year || "";
-    let query = {};
+    const query = { school: getPrincipal(req).schoolId };
 
     if (year) {
-      const startDate = new Date(`${year}-01-01`);
-      const endDate = new Date(`${year}-12-31`);
-      query.date = { $gte: startDate, $lte: endDate };
+      query.date = {
+        $gte: new Date(`${year}-01-01T00:00:00.000Z`),
+        $lte: new Date(`${year}-12-31T23:59:59.999Z`),
+      };
     }
 
-    const holidays = await Holiday.find({
-      school: req.user.school,
-    }).sort({ date: 1 });
+    const holidays = await Holiday.find(query).sort({ date: 1 });
 
     res.json(holidays);
   })
@@ -28,8 +40,12 @@ router.get(
 // Get single holiday
 router.get(
   "/:id",
+  requireMember,
   asyncHandler(async (req, res) => {
-    const holiday = await Holiday.findById(req.params.id);
+    const { id } = req.params;
+    const holiday = isValidObjectId(id)
+      ? await Holiday.findOne({ _id: id, school: getPrincipal(req).schoolId })
+      : null;
     if (!holiday) {
       return res.status(404).json({ message: "Holiday not found" });
     }
@@ -40,18 +56,11 @@ router.get(
 // Create holiday
 router.post(
   "/",
-  [
-    body("name").notEmpty().withMessage("Name is required"),
-    body("date").isISO8601().withMessage("Invalid date format"),
-  ],
+  adminOnly,
+  holidayRules(),
   asyncHandler(async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
     const holiday = new Holiday({
-      school: req.user.school,
+      school: getPrincipal(req).schoolId,
       name: req.body.name,
       date: req.body.date,
       recurring: req.body.recurring || false,
@@ -70,17 +79,17 @@ router.post(
 // Update holiday
 router.put(
   "/",
+  adminOnly,
+  holidayRules({ optional: true }),
   asyncHandler(async (req, res) => {
-    const holiday = await Holiday.findByIdAndUpdate(
-      req.body._id,
-      {
-        name: req.body.name,
-        date: req.body.date,
-        recurring: req.body.recurring,
-        description: req.body.description,
-      },
-      { new: true, runValidators: true }
-    );
+    const { _id } = req.body || {};
+    const holiday = isValidObjectId(_id)
+      ? await Holiday.findOneAndUpdate(
+          { _id, school: getPrincipal(req).schoolId },
+          { $set: pickFields(req.body, HOLIDAY_FIELDS) },
+          { new: true, runValidators: true }
+        )
+      : null;
 
     if (!holiday) {
       return res.status(404).json({ message: "Holiday not found" });
@@ -108,8 +117,12 @@ router.put(
  */
 router.delete(
   "/:id",
+  adminOnly,
   asyncHandler(async (req, res) => {
-    const holiday = await Holiday.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+    const holiday = isValidObjectId(id)
+      ? await Holiday.findOneAndDelete({ _id: id, school: getPrincipal(req).schoolId })
+      : null;
     if (!holiday) {
       return res.status(404).json({ message: "Holiday not found" });
     }

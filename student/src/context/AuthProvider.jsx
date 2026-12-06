@@ -7,10 +7,12 @@ import {
   getUser,
   parseJwt,
   saveUser,
+  purgeSavedPassword,
 } from "@/config/sessionHandler";
 
 import { createContext, useState, useContext, useRef, useEffect } from "react";
 import axios from "axios";
+import { refreshOnce, registerRefreshHandler } from "@/api/authRetry";
 import GlobalSpinner from "@/components/spinners/GlobalSpinner";
 import useLocalStorage from "@/hooks/useLocalStorage";
 
@@ -26,10 +28,21 @@ export const AuthProvider = ({ children }) => {
     null
   );
   const [loading, setLoading] = useState(true);
+  // True while the password is still the one the school set (phone / index number).
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const refreshTimeoutRef = useRef(null);
+
+  // Lets the API client renew the token and retry when a request meets an expired session
+  // (for example after a phone sat in the background past the token's expiry).
+  const refreshRef = useRef(null);
+  useEffect(() => {
+    registerRefreshHandler(() => refreshRef.current?.());
+    return () => registerRefreshHandler(null);
+  }, []);
 
   // Only runs once on mount
   useEffect(() => {
+    purgeSavedPassword();
     const tryInitialRefresh = async () => {
       setLoading(true);
 
@@ -71,14 +84,13 @@ export const AuthProvider = ({ children }) => {
     }
     if (delay > 0) {
       refreshTimeoutRef.current = setTimeout(() => {
-        refreshAccessToken();
+        refreshOnce();
       }, delay);
     }
   };
 
   const refreshAccessToken = async () => {
     try {
-      setLoading(true);
       const res = await api.post(
         "/student-auth/refresh",
         {},
@@ -86,6 +98,7 @@ export const AuthProvider = ({ children }) => {
       );
 
       const token = res.data.token;
+      setMustChangePassword(res.data.mustChangePassword === true);
       const { student, school, session } = res.data.data;
       if (token) {
         api.defaults.headers.Authorization = `Bearer ${token}`;
@@ -103,17 +116,21 @@ export const AuthProvider = ({ children }) => {
 
         setAccessToken(token);
         scheduleRefresh(token);
+        return token;
       }
+      return null;
     } catch (err) {
       console.error("Error refreshing access token:", err);
       handleAuthError();
-    } finally {
-      setLoading(false);
+      return null;
     }
   };
 
+  refreshRef.current = refreshAccessToken;
+
   const handleAuthError = () => {
     deleteUser();
+    setMustChangePassword(false);
     setUser(null);
     setAccessToken(null);
 
@@ -131,8 +148,9 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
-  const login = (token, details) => {
+  const login = (token, details, { mustChangePassword: mustChange = false } = {}) => {
     const parsed = parseJwt(token);
+    setMustChangePassword(mustChange === true);
 
     setUser(details?.student);
     setSession(details?.session);
@@ -151,6 +169,7 @@ export const AuthProvider = ({ children }) => {
       await api.post("/student-auth/logout");
     } finally {
       deleteUser();
+      setMustChangePassword(false);
       setUser(null);
       setAccessToken(null);
 
@@ -170,6 +189,8 @@ export const AuthProvider = ({ children }) => {
         session: session,
         accessToken,
         loading,
+        mustChangePassword,
+        passwordChanged: () => setMustChangePassword(false),
         login,
         logout,
       }}

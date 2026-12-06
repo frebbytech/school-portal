@@ -26,7 +26,7 @@ import { EMPTY_IMAGES, IMAGES } from "@/config/images";
 import { UserContext } from "@/context/providers/UserProvider";
 import CustomTitle from "@/components/custom/CustomTitle";
 import LoadingSpinner from "@/components/spinners/LoadingSpinner";
-import { Formik } from "formik";
+import { thrownMessage } from "@/lib/formErrors";
 import CustomFormControl from "@/components/inputs/CustomFormControl";
 import { downloadTemplate } from "@/api/userAPI";
 import { switchColumns } from "@/config/columns";
@@ -74,6 +74,20 @@ const Uploads = () => {
           },
     maxSize: 200000,
     multiple: true,
+    onDropRejected: (rejections) => {
+      const code = rejections[0]?.errors?.[0]?.code;
+      setMainError(
+        code === "file-too-large"
+          ? "That file is too large. Each file must be under 200 KB."
+          : code === "file-invalid-type"
+          ? dataType === "personal-data"
+            ? "Choose an Excel (.xlsx, .xls) or CSV file."
+            : "Choose PNG, JPG or WEBP photos."
+          : code === "too-many-files"
+          ? "You can upload up to 10 files at a time."
+          : "That file could not be used."
+      );
+    },
     onDrop: (acceptedFiles) => {
       if (!_.isEmpty(acceptedFiles)) {
         if (dataType === "personal-data") {
@@ -91,13 +105,8 @@ const Uploads = () => {
 
   const fileType = acceptedFiles[0]?.type;
 
-  const initialValues = {
-    dataCategory,
-    dataType,
-    levelValue,
-    data: bulkData,
-    gradeName,
-  };
+  // what is missing before an import can start (shown under the fields, not as a toast)
+  const [fieldErrors, setFieldErrors] = useState({});
 
   //LOAD Results from file excel,csv
   async function handleLoadFile(files) {
@@ -134,8 +143,11 @@ const Uploads = () => {
     try {
       const reader = new FileReader();
 
+      reader.onerror = () => {
+        setMainError("The file could not be read.");
+        setIsLoading(false);
+      };
       reader.onload = async function (event) {
-        // setLoadingData(true);
         const binaryStr = event.target?.result;
         if (binaryStr) {
           const workbook = XLSX.read(binaryStr, { type: "binary" });
@@ -150,6 +162,11 @@ const Uploads = () => {
             )
           );
 
+          if (filteredData.length < 2) {
+            setMainError("The file has no rows below the headers.");
+            setIsLoading(false);
+            return;
+          }
           const headers = filteredData[0].map((header) => _.camelCase(header));
           const rows = filteredData.slice(1);
 
@@ -171,6 +188,7 @@ const Uploads = () => {
             });
 
             setBulkData(modifiedResults);
+            setIsLoading(false);
             return;
           }
           if (dataCategory === "subjects") {
@@ -183,15 +201,16 @@ const Uploads = () => {
               };
             });
             setBulkData(modifiedResults);
+            setIsLoading(false);
             return;
           }
           setBulkData(results);
+          setIsLoading(false);
         }
       };
       reader.readAsBinaryString(files);
     } catch (error) {
-      setMainError(error);
-    } finally {
+      setMainError(thrownMessage(error));
       setIsLoading(false);
     }
   }
@@ -201,48 +220,35 @@ const Uploads = () => {
 
     setBulkData([]);
     setBulkData(files);
-
-    // const imagePromises = files.map(async (file) => {
-    //   const src = () =>
-    //     new Promise((resolve, reject) => {
-    //       const reader = new FileReader();
-
-    //       reader.onload = (event) => {
-    //         resolve(event.target.result);
-    //       };
-
-    //       reader.onerror = (error) => {
-    //         reject(error);
-    //       };
-
-    //       reader.readAsDataURL(file);
-    //     });
-    //   const imageSrc = await src();
-
-    //   return {
-    //     id: file.name?.split(".")[0],
-    //     src: imageSrc,
-    //   };
-    // });
-
-    // Promise.all(imagePromises)
-    //   .then((imagesDataUrls) => {
-    //     setBulkData([]);
-    //     setBulkData(imagesDataUrls);
-    //   })
-    //   .catch((error) => {
-    //     console.error("Error reading files: ", error);
-    //   })
-    //   .finally(() => {
-    //     // setLoadingData(false);
-    //   });
   }
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: putBulkData,
   });
 
-  const onSubmit = () => {
+  const missingBeforeImport = () => {
+    const missing = {};
+    if (dataCategory === "students" && !levelValue?._id) {
+      missing.levelValue = "Choose the class the students belong to.";
+    }
+    if (dataCategory === "grades" && !gradeName.trim()) {
+      missing.gradeName = "Enter a name for the grading system.";
+    }
+    if (!session?.sessionId || !session?.termId) {
+      missing.session = "Choose the current term first.";
+    }
+    if (bulkData.length === 0) {
+      missing.file = "Choose a file first.";
+    }
+    return missing;
+  };
+
+  const onSubmit = (event) => {
+    event?.preventDefault();
+    const missing = missingBeforeImport();
+    setFieldErrors(missing);
+    if (Object.keys(missing).length) return;
+
     Swal.fire({
       title: "Importing results",
       text: `You are about to import ${dataCategory} data.Proceed with import?`,
@@ -252,7 +258,10 @@ const Uploads = () => {
       if (isConfirmed) {
         let payload;
 
-        if (["students", "teachers"].includes(dataCategory)) {
+        if (dataType === "photos") {
+          // photos for students or teachers: the files are matched to people by file name
+          payload = { dataCategory, dataType, data: { students: bulkData } };
+        } else if (["students", "teachers"].includes(dataCategory)) {
           payload = {
             dataCategory,
             dataType,
@@ -266,9 +275,7 @@ const Uploads = () => {
               type: "file",
             },
           };
-        }
-
-        if (dataCategory === "grades") {
+        } else if (dataCategory === "grades") {
           payload = {
             dataCategory,
             dataType,
@@ -279,8 +286,7 @@ const Uploads = () => {
               ratings: bulkData,
             },
           };
-        }
-        if (dataCategory === "subjects") {
+        } else if (dataCategory === "subjects") {
           payload = {
             dataCategory,
             dataType,
@@ -292,7 +298,7 @@ const Uploads = () => {
           };
         }
 
-        mutateAsync(
+        mutate(
           {
             ...payload,
             onProgress: setUploadProgress,
@@ -302,9 +308,10 @@ const Uploads = () => {
               setUploadProgress(0);
               schoolSessionDispatch(alertSuccess(data));
               setBulkData([]);
-              navigate(state?.prevPath);
+              if (state?.prevPath) navigate(state.prevPath);
             },
             onError: (error) => {
+              setUploadProgress(0);
               if (error?.isDuplicateError) {
                 Swal.fire({
                   title: error?.isTeacher
@@ -328,7 +335,11 @@ const Uploads = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    await downloadTemplate(dataCategory);
+    try {
+      await downloadTemplate(dataCategory);
+    } catch (error) {
+      schoolSessionDispatch(alertError(error));
+    }
   };
 
   //CLOSE File Dialog
@@ -359,21 +370,7 @@ const Uploads = () => {
         color="primary.main"
       />
 
-      <Formik
-        initialValues={initialValues}
-        onSubmit={onSubmit}
-        enableReinitialize={true}
-        // validationSchema={eventValidationSchema}
-      >
-        {({ errors, touched, handleSubmit }) => {
-          return (
-            <>
-              {/* {uploadProgress !== null && (
-                <div>
-                  <progress value={uploadProgress} max="100"></progress>
-                  <p>{uploadProgress}% uploaded</p>
-                </div>
-              )} */}
+      <form onSubmit={onSubmit} noValidate>
               <Stack
                 spacing={2}
                 py={4}
@@ -403,12 +400,6 @@ const Uploads = () => {
                             setDataCategory(e.target.value);
                             setBulkData([]);
                           }}
-                          error={Boolean(
-                            touched.dataCategory && errors.dataCategory
-                          )}
-                          helperText={
-                            touched.dataCategory && errors.dataCategory
-                          }
                         >
                           <MenuItem value="students">Students</MenuItem>
                           <MenuItem value="teachers">Teachers</MenuItem>
@@ -429,21 +420,18 @@ const Uploads = () => {
                             value._id === option._id
                           }
                           value={levelValue}
-                          onChange={(e, value) => setLevelValue(value)}
+                          onChange={(e, value) => {
+                            setLevelValue(value ?? { _id: "", type: "" });
+                            setFieldErrors((prev) => ({ ...prev, levelValue: undefined }));
+                          }}
                           renderInput={(params) => (
                             <TextField
                               fullWidth
                               {...params}
                               label="Select Level"
                               size="small"
-                              error={Boolean(
-                                touched.levelValue?._id &&
-                                  errors.levelValue?._id
-                              )}
-                              helperText={
-                                touched.levelValue?._id &&
-                                errors.levelValue?._id
-                              }
+                              error={!!fieldErrors.levelValue}
+                              helperText={fieldErrors.levelValue}
                               required
                               FormHelperTextProps={{
                                 sx: {
@@ -463,8 +451,6 @@ const Uploads = () => {
                           size="small"
                           value={dataType}
                           onChange={(e) => setDataType(e.target.value)}
-                          error={Boolean(touched.dataType && errors.dataType)}
-                          helperText={touched.dataType && errors.dataType}
                         >
                           <MenuItem value="personal-data">
                             Personal Data
@@ -479,8 +465,8 @@ const Uploads = () => {
                           size="small"
                           value={gradeName}
                           onChange={(e) => setGradeName(e.target.value)}
-                          error={Boolean(touched.gradeName && errors.gradeName)}
-                          helperText={touched.gradeName && errors.gradeName}
+                          error={!!fieldErrors.gradeName}
+                          helperText={fieldErrors.gradeName}
                         />
                       )}
                     </CustomFormControl>
@@ -553,15 +539,6 @@ const Uploads = () => {
                         {dataType === "personal-data" ? "File" : "Photos"}
                       </Button>
                     </Stack>
-                    {/* {touched.album && errors.album && (
-                  <FormHelperText
-                    sx={{
-                      color: "#B72136",
-                    }}
-                  >
-                    {errors.album}
-                  </FormHelperText>
-                )} */}
                   </Box>
                 </>
               </Stack>
@@ -573,19 +550,23 @@ const Uploads = () => {
                   gap={2}
                 >
                   <Button onClick={handleCancelUploads}>Cancel</Button>
-                  <Button variant="contained" onClick={handleSubmit}>
+                  <Button variant="contained" type="submit" loading={isPending}>
                     Import {dataCategory || "Data"}
                   </Button>
                 </Stack>
               )}
-            </>
-          );
-        }}
-      </Formik>
+      </form>
 
       <>
         {mainError && (
-          <FormHelperText sx={{ color: "red" }}>{mainError}</FormHelperText>
+          <FormHelperText error role="alert">
+            {mainError}
+          </FormHelperText>
+        )}
+        {(fieldErrors.file || fieldErrors.session) && (
+          <FormHelperText error role="alert">
+            {fieldErrors.file || fieldErrors.session}
+          </FormHelperText>
         )}
 
         {dataType === "personal-data" ? (

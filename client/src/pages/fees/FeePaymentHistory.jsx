@@ -2,19 +2,23 @@ import React, { useContext, useMemo, useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import PropTypes from "prop-types";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import Button from "@mui/material/Button";
 import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
 import { getAllCurrentFeesPaymentHistoryByDate } from "@/api/currentFeeAPI";
 import CustomDatePicker from "@/components/inputs/CustomDatePicker";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import _ from "lodash";
 import { currencyFormatter } from "@/config/currencyFormatter";
 import { UserContext } from "@/context/providers/UserProvider";
 import fee_icon from "@/assets/images/header/fee_ico.svg";
 import CustomTitle from "@/components/custom/CustomTitle";
+import QueryError from "@/components/QueryError";
 
 function FeePaymentHistory() {
   const { session } = useContext(UserContext);
-  const [date, setDate] = useState(moment());
+  const navigate = useNavigate();
+  const [date, setDate] = useState(dayjs());
 
   const fees = useQuery({
     queryKey: ["fees-for-day", date],
@@ -24,13 +28,13 @@ function FeePaymentHistory() {
         term: session?.termId,
         date: date.toDate(),
       }),
-    initialData: [],
     enabled: !!session?.sessionId && !!session?.termId && !!date,
   });
 
   const totalAmount = useMemo(() => {
-    if (fees?.data?.length === 0) return 0;
-    return _.sumBy(fees?.data, ({ payment }) => Number(payment?.paid));
+    if (!fees?.data?.length) return 0;
+    // Sum in pesewas so the total never shows rounding noise.
+    return _.sumBy(fees.data, ({ payment }) => Math.round(Number(payment?.paid) * 100) || 0) / 100;
   }, [fees?.data]);
 
   return (
@@ -56,7 +60,7 @@ function FeePaymentHistory() {
           <CustomDatePicker
             label="Date Of Payment"
             date={date}
-            setDate={setDate}
+            setDate={(d) => d && dayjs(d).isValid() && setDate(dayjs(d))}
             style={{
               width: 300,
             }}
@@ -70,6 +74,7 @@ function FeePaymentHistory() {
           </Stack>
         </Box>
 
+        {fees.isError && <QueryError what="these payments" error={fees.error} onRetry={fees.refetch} />}
         <CustomizedMaterialTable
           isPending={fees.isPending || fees.isLoading}
           icon={fee_icon}
@@ -77,12 +82,12 @@ function FeePaymentHistory() {
           addButtonImg={fee_icon}
           addButtonMessage="Payment not available"
           search
-          handleRefresh={fees.refetch}
+          handleRefresh={() => fees.refetch()}
           columns={[
             {
               title: "Paid On",
               field: "payment.createdAt",
-              render: ({ payment }) => moment(payment?.createdAt).format("LLL"),
+              render: ({ payment }) => dayjs(payment?.createdAt).format("LLL"),
             },
             {
               title: "Student",
@@ -106,8 +111,18 @@ function FeePaymentHistory() {
               title: "Completed By",
               field: "payment.issuerName",
             },
+            {
+              title: "Receipt",
+              sorting: false,
+              render: ({ payment }) =>
+                payment?.id ? (
+                  <Button size="small" onClick={() => navigate(`/fee/receipt/${encodeURIComponent(payment.id)}`)}>
+                    View
+                  </Button>
+                ) : null,
+            },
           ]}
-          data={fees?.data}
+          data={fees?.data || []}
           actions={[]}
         />
       </>

@@ -4,26 +4,136 @@ const rateLimit = require("express-rate-limit");
 const _ = require("lodash");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const multer = require("multer");
-const { randomUUID } = require("crypto");
+const { createImageUpload } = require("../middlewares/upload");
+const { validate, text, objectId } = require("../common/validation");
 const { verifyJWT, verifyRefreshJWT } = require("../middlewares/verifyJWT");
+const {
+  requireRole,
+  isSameSchool,
+  requireStaff,
+  requireMember,
+  requireRoleEnforced,
+  isSelf,
+  getPrincipal,
+  pickFields,
+} = require("../middlewares/authorize");
 const User = require("../models/userModel");
 const Teacher = require("../models/teacherModel");
 const School = require("../models/schoolModel");
 const { isValidObjectId } = require("mongoose");
+const { releaseTeacherWork } = require("../common/teacherWork");
+const { refreshCookieOptions, clearCookieOptions } = require("../common/cookies");
+
+const USER_REFRESH_PATH = "/api/frebbys/v1/users/verify";
 const { uploadFile } = require("../config/uploadFile");
 
-const Storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "./images/users/");
-  },
-  filename: function (req, file, cb) {
-    const ext = file?.originalname?.split(".")[1];
+const upload = createImageUpload("users");
 
-    cb(null, `${randomUUID()}.${ext}`);
-  },
-});
-const upload = multer({ storage: Storage });
+// Fields a user may change on their own record, and the extra ones only an
+// administrator of the same school may change (finding C-5: mass assignment).
+const SELF_EDITABLE_FIELDS = [
+  "profile",
+  "firstname",
+  "lastname",
+  "username",
+  "dateofbirth",
+  "gender",
+  "email",
+  "phonenumber",
+  "address",
+  "residence",
+  "nationality",
+];
+// A password an administrator sets for someone else: text, at least 8 characters.
+const validNewPassword = (value) => typeof value === "string" && value.length >= 8 && value.length <= 128;
+const ADMIN_EDITABLE_FIELDS = [...SELF_EDITABLE_FIELDS, "role", "permissions", "active"];
+const CREATABLE_FIELDS = [...SELF_EDITABLE_FIELDS, "role", "permissions", "password"];
+const CREATABLE_ROLES = ["administrator", "teacher"];
+
+const SCHOOL_EDITABLE_FIELDS = [
+  "badge",
+  "name",
+  "motto",
+  "address",
+  "location",
+  "district",
+  "region",
+  "email",
+  "website",
+  "phonenumber",
+];
+
+const NOT_ALLOWED = "You do not have permission to perform this action.";
+
+/**
+ * Decide whether the caller may modify user `id`.
+ * - the user themself: profile fields only
+ * - an administrator of the same school: profile fields plus role/permissions/active
+ * Returns { target, isAdmin } or { status, message }. A user of another school is
+ * reported exactly like a missing one so ids cannot be probed.
+ */
+const resolveEditableUser = async (req, id) => {
+  if (!isValidObjectId(id)) return { status: 404, message: "Error updating user info.Try Again Later." };
+  const principal = getPrincipal(req);
+  const target = await User.findById(id).select("school role active");
+  if (!target) return { status: 404, message: "Error updating user info.Try Again Later." };
+
+  const isAdmin = principal.role === "administrator" && isSameSchool(req, target.school);
+  const self = isSelf(req, id) && principal.kind === "staff";
+
+  if (isAdmin || self) return { target, isAdmin };
+  if (principal.role === "administrator") {
+    return { status: 404, message: "Error updating user info.Try Again Later." };
+  }
+  return { status: 403, message: NOT_ALLOWED };
+};
+
+/**
+ * A school must always keep one active administrator, and nobody locks themself out by
+ * disabling or removing their own account. Returns a message when the change is refused.
+ * `leaving` is true when the account stops being an active administrator.
+ */
+const adminSafetyProblem = async (req, target, { removing }) => {
+  if (!removing) return null;
+  if (isSelf(req, String(target._id))) {
+    return "You cannot disable, demote or remove your own account. Ask another administrator.";
+  }
+  const wasActiveAdmin = target.role === "administrator" && target.active !== false;
+  if (!wasActiveAdmin) return null;
+  const others = await User.countDocuments({
+    school: target.school,
+    role: "administrator",
+    active: { $ne: false },
+    _id: { $ne: target._id },
+  });
+  return others === 0 ? "A school must keep at least one active administrator." : null;
+};
+
+const hasPassword = (body) => body.password !== undefined && body.password !== null && body.password !== "";
+const isDisabling = (value) => [false, 0, "0", "false"].includes(value);
+
+// Shared by PUT and PATCH /users: refuse a bad password, or a change that would leave the
+// school without an active administrator. Returns { status, message } or null.
+const userChangeProblem = async (req, access) => {
+  const body = req.body || {};
+  if (hasPassword(body) && !validNewPassword(body.password)) {
+    return { status: 400, message: "Password must be at least 8 characters." };
+  }
+  if (access.isAdmin) {
+    const demoting = body.role !== undefined && body.role !== "administrator";
+    const message = await adminSafetyProblem(req, access.target, {
+      removing: isDisabling(body.active) || demoting,
+    });
+    if (message) return { status: 409, message };
+  }
+  return null;
+};
+
+const buildUserUpdate = async (body, isAdmin) => {
+  const update = pickFields(body, isAdmin ? ADMIN_EDITABLE_FIELDS : SELF_EDITABLE_FIELDS);
+  if (hasPassword(body)) update.password = await bcrypt.hash(body.password, 10);
+  return update;
+};
 
 // Rate limiting
 const apiLimiter = rateLimit({
@@ -46,6 +156,7 @@ const apiLimiter = rateLimit({
 router.get(
   "/",
   verifyJWT,
+  requireStaff,
   asyncHandler(async (req, res) => {
     const users = await User.find({ school: req.user.school })
       .select("-password")
@@ -56,42 +167,16 @@ router.get(
 );
 
 // GET School Information
+// Returns the caller's own school (it used to return the first school in the database
+// to anyone, signed in or not)
 router.get(
   "/school",
+  verifyJWT,
+  requireMember,
   asyncHandler(async (req, res) => {
-    const school = await School.findOne();
+    const school = await School.findById(req.user.school);
 
     res.status(200).json(school);
-  })
-);
-
-//@PUT add new user
-router.get(
-  "/admin/add/:token",
-  asyncHandler(async (req, res) => {
-    const token = req.params.token;
-
-    if (token !== process.env.TOKEN) {
-      return res.sendStatus(403);
-    }
-    const newUser = {
-      fullname: "Nick Test",
-      username: "admin",
-      gender: "male",
-      email: "nicktest701@gmail.com",
-      password: "Akwasi21guy",
-      role: "administrator",
-      phonenumber: "0543772591",
-    };
-
-    const hashedPassword = await bcrypt.hash(newUser.password, 10);
-    newUser.password = hashedPassword;
-    const user = await User.create(newUser);
-    if (!user) {
-      return res.status(404).json("Error Saving user info!");
-    }
-
-    res.json("done");
   })
 );
 
@@ -99,11 +184,17 @@ router.get(
 router.get(
   "/:id",
   verifyJWT,
+  requireStaff,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
-    if (!id) return res.status(404).json("Not Found!");
+    if (!id || !isValidObjectId(id)) return res.status(404).json("Not Found!");
 
     const user = await User.findById(id).select("-password");
+
+    // Users of other schools are reported as missing.
+    if (!user || !isSameSchool(req, user.school)) {
+      return res.status(404).json("Not Found!");
+    }
 
     const loggedInUser = {
       _id: user._id?.toString(),
@@ -133,11 +224,17 @@ router.get(
 router.post(
   "/login",
   apiLimiter,
+  validate(
+    text("body", "username", { max: 100 }),
+    text("body", "password", { max: 200 }),
+    objectId("body", "code", { optional: true })
+  ),
   asyncHandler(async (req, res) => {
     const { username, code, password } = req.body;
     const user = await User.findByUsernameAndSchool({ username, school: code });
 
-    if (_.isEmpty(user)) {
+    // Platform administrators sign in at /platform/login only
+    if (_.isEmpty(user) || user.role === "platform_admin") {
       return res.status(404).json(" Username or Password is incorrect !");
     }
     const isTrue = bcrypt.compareSync(password, user.password);
@@ -188,21 +285,13 @@ router.post(
       }
     );
 
-    res.cookie("refresh_token", refresh_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none", // Cross-site allowed
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      path: "/api/frebbys/v1/users/verify",
-      domain:
-        process.env.NODE_ENV === "production"
-          ? "school-portal-aivn.onrender.com" // Leading dot for subdomains
-          : undefined, // Localhost works without domain
-    });
+    res.cookie("refresh_token", refresh_token, refreshCookieOptions(USER_REFRESH_PATH));
 
     res.status(200).json({
       token,
       school: schoolInfo,
+      // True while the password is one an administrator set; the app asks for a new one.
+      mustChangePassword: user.mustChangePassword === true,
     });
   })
 );
@@ -228,6 +317,7 @@ router.post(
 
     res.status(200).json({
       token,
+      mustChangePassword: req.mustChangePassword === true,
     });
   })
 );
@@ -236,10 +326,19 @@ router.post(
 router.post(
   "/",
   verifyJWT,
+  requireRoleEnforced("administrator"),
   upload.single("profile"),
   asyncHandler(async (req, res) => {
-    const newUser = req.body;
-    const username = req.body.username;
+    // Only listed fields are accepted; the school always comes from the token.
+    const newUser = pickFields(req.body, CREATABLE_FIELDS);
+    const username = newUser.username;
+
+    if (!CREATABLE_ROLES.includes(newUser.role)) {
+      return res.status(400).json("Invalid role");
+    }
+    if (typeof newUser.password !== "string" || newUser.password.length < 6) {
+      return res.status(400).json("Password must be at least 6 characters");
+    }
 
     const itExists = await User.findOne({ username });
 
@@ -261,8 +360,10 @@ router.post(
     }
 
     const user = await User.create({
-      school: req.user.school,
       ...newUser,
+      school: req.user.school,
+      // The administrator chose this password: the person picks their own at first sign-in.
+      mustChangePassword: true,
     });
     // await knex('users').insert(newUser);
 
@@ -279,29 +380,28 @@ router.put(
   "/",
   verifyJWT,
   asyncHandler(async (req, res) => {
-    const { _id, password, isOnlyUpdate, iat, exp, ...rest } = req.body;
+    const { _id, isOnlyUpdate } = req.body;
 
-    if (password) {
-      const hashedPassword = await bcrypt.hash(password, 10);
-      rest.password = hashedPassword;
-    } else {
-      delete req.body.password;
-    }
+    const access = await resolveEditableUser(req, _id);
+    if (!access.target) return res.status(access.status).json(access.message);
+
+    const problem = await userChangeProblem(req, access);
+    if (problem) return res.status(problem.status).json(problem.message);
+
+    const update = await buildUserUpdate(req.body, access.isAdmin);
 
     const updatedUser = await User.findByIdAndUpdate(
       _id,
-      {
-        $set: {
-          ...rest,
-        },
-      },
-      {
-        new: true,
-      }
+      { $set: update },
+      { new: true }
     );
 
     if (_.isEmpty(updatedUser)) {
       return res.status(404).json("Error updating user info.Try Again Later.");
+    }
+
+    if (updatedUser.role === "teacher" && updatedUser.active === false) {
+      await releaseTeacherWork(updatedUser.school, updatedUser._id);
     }
 
     if (isOnlyUpdate) {
@@ -340,6 +440,9 @@ router.put(
   upload.single("profile"),
   asyncHandler(async (req, res) => {
     const { _id, user } = req.body;
+
+    const access = await resolveEditableUser(req, _id);
+    if (!access.target) return res.status(access.status).json(access.message);
 
     if (_.isEmpty(req.file)) {
       return res.status(400).json("Please upload a file");
@@ -403,6 +506,21 @@ router.put(
   verifyJWT,
   asyncHandler(async (req, res) => {
     const { id, oldPassword, newPassword } = req.body;
+
+    // Changing a password with the old one is something a user does for themself.
+    if (!isSelf(req, id)) {
+      return res.status(403).json(NOT_ALLOWED);
+    }
+    if (typeof oldPassword !== "string" || !oldPassword) {
+      return res.status(400).json("Enter your current password");
+    }
+    if (typeof newPassword !== "string" || newPassword.length < 8) {
+      return res.status(400).json("New password must be at least 8 characters");
+    }
+    if (newPassword === oldPassword) {
+      return res.status(400).json("New password must be different from the current one");
+    }
+
     const user = await User.findById(id);
     // const user = await knex('users').where('id', id).first();
 
@@ -417,6 +535,7 @@ router.put(
 
     const updatedUser = await User.findByIdAndUpdate(id, {
       password: hashedPassword,
+      mustChangePassword: false,
     });
 
     if (_.isEmpty(updatedUser)) {
@@ -430,8 +549,17 @@ router.put(
 router.put(
   "/reset-password",
   verifyJWT,
+  requireRoleEnforced("administrator"),
   asyncHandler(async (req, res) => {
     const { id, password } = req.body;
+    if (!validNewPassword(password)) {
+      return res.status(400).json("Password must be at least 8 characters.");
+    }
+
+    const target = isValidObjectId(id) ? await User.findById(id).select("school") : null;
+    if (!target || !isSameSchool(req, target.school)) {
+      return res.status(404).json("Error updating user info.Try Again Later.");
+    }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -439,6 +567,8 @@ router.put(
       id,
       {
         password: hashedPassword,
+        // Someone else chose this password, so they must pick their own at next sign-in.
+        mustChangePassword: true,
       },
       {
         new: true,
@@ -459,16 +589,7 @@ router.put(
   asyncHandler(async (req, res) => {
     // res.clearCookie("refresh_token");
     req.user = null;
-    res.clearCookie("refresh_token", {
-      domain:
-        process.env.NODE_ENV === "production"
-          ? "school-portal-aivn.onrender.com" // Leading dot for subdomains
-          : undefined, // Localhost works without domain
-      path: "/api/frebbys/v1/users/verify",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
-    });
+    res.clearCookie("refresh_token", clearCookieOptions(USER_REFRESH_PATH));
 
     return res.sendStatus(204);
   })
@@ -478,18 +599,23 @@ router.put(
 router.patch(
   "/admin/reset-password",
   verifyJWT,
+  requireRoleEnforced("administrator"),
   asyncHandler(async (req, res) => {
     const { id, password } = req.body;
-    const user = await User.findById(id);
+    if (!validNewPassword(password)) {
+      return res.status(400).json("Password must be at least 8 characters.");
+    }
+    const user = isValidObjectId(id) ? await User.findById(id) : null;
 
-    if (_.isEmpty(user)) {
+    if (_.isEmpty(user) || !isSameSchool(req, user.school)) {
       return res.status(404).json("User does not exist");
     }
 
-    const hashedPassword = await bcrypt.hash(password?.trim(), 10);
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     const updatedUser = await User.findByIdAndUpdate(id, {
       password: hashedPassword,
+      mustChangePassword: true,
     });
 
     if (_.isEmpty(updatedUser)) {
@@ -504,12 +630,26 @@ router.patch(
   "/",
   verifyJWT,
   asyncHandler(async (req, res) => {
-    const updatedUser = await User.findByIdAndUpdate(req.body.id, req.body, {
-      new: true,
-    });
+    const access = await resolveEditableUser(req, req.body.id);
+    if (!access.target) return res.status(access.status).json(access.message);
+
+    const problem = await userChangeProblem(req, access);
+    if (problem) return res.status(problem.status).json(problem.message);
+
+    const update = await buildUserUpdate(req.body, access.isAdmin);
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.body.id,
+      { $set: update },
+      { new: true }
+    );
 
     if (_.isEmpty(updatedUser)) {
       return res.status(404).json("Error updating user info");
+    }
+
+    if (updatedUser.role === "teacher" && updatedUser.active === false) {
+      await releaseTeacherWork(updatedUser.school, updatedUser._id);
     }
 
     res.status(200).json(true);
@@ -520,8 +660,16 @@ router.patch(
 router.put(
   "/account",
   verifyJWT,
+  requireRoleEnforced("administrator"),
   asyncHandler(async (req, res) => {
     const { id, active } = req.body;
+
+    const target = isValidObjectId(id) ? await User.findById(id).select("school role active") : null;
+    if (!target || !isSameSchool(req, target.school)) {
+      return res.status(404).json("Error updating user info");
+    }
+    const refusal = await adminSafetyProblem(req, target, { removing: isDisabling(active) });
+    if (refusal) return res.status(409).json(refusal);
 
     const updatedUser = await User.findByIdAndUpdate(
       id,
@@ -535,6 +683,10 @@ router.put(
       return res.status(404).json("Error updating user info");
     }
 
+    if (updatedUser.role === "teacher" && updatedUser.active === false) {
+      await releaseTeacherWork(updatedUser.school, updatedUser._id);
+    }
+
     res.json(
       updatedUser.active === true
         ? "User account enabled!"
@@ -543,9 +695,11 @@ router.put(
   })
 );
 
-//@DELETE student
+//@DELETE user (administrators only, own school only)
 router.delete(
   "/:id",
+  verifyJWT,
+  requireRole("administrator"),
   asyncHandler(async (req, res) => {
     const id = req.params.id;
 
@@ -553,13 +707,19 @@ router.delete(
       return res.status(401).json("Invalid User information");
     }
 
-    const user = await User.findByIdAndDelete(id, {
-      new: true,
-    });
+    const target = await User.findById(id).select("school role active");
 
-    if (_.isEmpty(user)) {
+    // Same response for "missing" and "other school" so ids of other schools
+    // cannot be probed.
+    if (_.isEmpty(target) || !isSameSchool(req, target.school)) {
       return res.status(403).json("No User with such id");
     }
+    const refusal = await adminSafetyProblem(req, target, { removing: true });
+    if (refusal) return res.status(409).json(refusal);
+
+    await User.findByIdAndDelete(id);
+    if (target.role === "teacher") await releaseTeacherWork(target.school, target._id);
+
     res.status(200).json("User has been removed successfully !!!");
   })
 );
@@ -568,19 +728,16 @@ router.delete(
 router.put(
   "/school",
   verifyJWT,
+  requireRoleEnforced("administrator"),
   asyncHandler(async (req, res) => {
-    const schoolInfo = req.body;
-    const school = await School.findOneAndUpdate(
-      {
-        unique: schoolInfo.unique,
-      },
-
-      schoolInfo,
-
-      {
-        upsert: true,
-        new: true,
-      }
+    // An administrator edits their own school only, and only descriptive fields
+    // (never code, unique or the purchased module permissions). No upsert: this
+    // route can no longer create schools.
+    const schoolInfo = pickFields(req.body, SCHOOL_EDITABLE_FIELDS);
+    const school = await School.findByIdAndUpdate(
+      req.user.school,
+      { $set: schoolInfo },
+      { new: true }
     );
 
     if (_.isEmpty(school)) {

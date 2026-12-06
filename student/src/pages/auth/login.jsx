@@ -45,9 +45,8 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const { studentId, password } = getSavedLoginInfo();
+    const { studentId } = getSavedLoginInfo();
     setValue("studentId", studentId);
-    setValue("password", password);
     setValue("rememberMe", !!studentId);
   }, [setValue]);
 
@@ -55,19 +54,10 @@ const Login = () => {
 
   const onSubmit = async (data) => {
     loginStudent.mutate(data, {
-      onSettled: () => {
-        if (data.rememberMe) {
-          localStorage.setItem("rememberStudentId", data.studentId);
-          localStorage.setItem("rememberPassword", data.password);
-        } else {
-          localStorage.removeItem("rememberStudentId");
-          localStorage.removeItem("rememberPassword");
-        }
-      },
       onSuccess: (res) => {
         if (res.accessToken) {
-          login(res.accessToken, res.data);
-          saveLoginInfo(data.studentId, data.password, data.rememberMe);
+          login(res.accessToken, res.data, { mustChangePassword: res.mustChangePassword });
+          saveLoginInfo(data.studentId, data.rememberMe);
           navigate("/");
         }
       },
@@ -78,7 +68,7 @@ const Login = () => {
     <Box
       sx={{
         display: "flex",
-        minHeight: "100vh",
+        minHeight: "100svh",
         alignItems: "center",
         justifyContent: "center",
         background: "linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%)",
@@ -150,14 +140,14 @@ const Login = () => {
               margin="normal"
               error={!!errors.studentId}
               helperText={errors.studentId?.message}
-              InputProps={{
+              slotProps={{ input: {
                 sx: { borderRadius: 2 },
                 startAdornment: (
                   <InputAdornment position="start">
                     <Person sx={{ color: "action.active" }} />
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <TextField
@@ -168,7 +158,7 @@ const Login = () => {
               margin="normal"
               error={!!errors.password}
               helperText={errors.password?.message}
-              InputProps={{
+              slotProps={{ input: {
                 sx: { borderRadius: 2 },
                 startAdornment: (
                   <InputAdornment position="start">
@@ -186,7 +176,7 @@ const Login = () => {
                     </IconButton>
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <Box
@@ -205,7 +195,7 @@ const Login = () => {
                     size="small"
                   />
                 }
-                label="Remember me"
+                label="Remember my student ID"
                 sx={{ fontSize: "0.875rem" }}
               />
 

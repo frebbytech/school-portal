@@ -1,10 +1,9 @@
 import React from "react";
 import { Button } from "@mui/material";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import SimpleTable from "@/components/tables/SimpleTable";
 
 // import student_icon from "../../assets/images/header/student_ico.svg";
 import { gradeColor } from "@/config/gradeColor";
-import { School } from "@mui/icons-material";
 function ExamsScoreList({ details }) {
   const columns = [
     { field: "subject", title: "Subject" },
@@ -49,19 +48,13 @@ function ExamsScoreList({ details }) {
   ];
 
   return (
-    <CustomizedMaterialTable
-      icon={details?.profile || <School />}
+    <SimpleTable
       title={details?.fullName || "Student"}
       columns={columns}
       data={details?.scores}
-      actions={[]}
       search={false}
       // addButtonImg={student_icon}
       addButtonMessage="No Exams Score available"
-      options={{
-        selection: false,
-        showSelectAllCheckbox: false,
-      }}
     />
   );
 }

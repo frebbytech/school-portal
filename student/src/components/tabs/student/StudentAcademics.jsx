@@ -12,21 +12,19 @@ import EmptyDataContainer from "@/components/EmptyDataContainer";
 import { getStudent } from "@/api/studentAPI";
 import { useAuth } from "@/context/AuthProvider";
 import { useQuery } from "@tanstack/react-query";
+import QueryError from "@/components/QueryError";
 import ListItemSkeleton from "@/components/skeleton/ListItemSkeleton";
 
 const StudentAcademics = () => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { data: exams, isPending } = useQuery({
+  const { data: exams, isPending, isError, error, refetch } = useQuery({
     queryKey: ["student-profile", user?._id],
     queryFn: () => getStudent(user?._id),
     enabled: !!user?._id,
-    initialData: {
-      exams: [],
-    },
     select: (data) => {
-      return data?.exams;
+      return data?.exams ?? [];
     },
   });
 
@@ -38,6 +36,10 @@ const StudentAcademics = () => {
           below."
       />
     );
+  }
+
+  if (isError) {
+    return <QueryError error={error} onRetry={refetch} what="your exam records" />;
   }
 
   const handleSearchChange = (event) => {

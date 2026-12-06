@@ -8,7 +8,7 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { getAllEvents } from "../../api/eventAPI";
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import { useMediaQuery, useTheme } from "@mui/material";
 import { Typography } from "@mui/material";
 import { getAllHolidays } from "@/api/holidayAPI";
@@ -27,15 +27,13 @@ function CustomEvent() {
   const events = useQuery({
     queryKey: ["events"],
     queryFn: () => getAllEvents(),
-    initialData: [],
   });
 
   const holidays = useQuery({
     queryKey: ["holidays"],
     queryFn: () => getAllHolidays(""),
-    initialData: [],
     select: (holidays) => {
-      return holidays.map((holiday) => {
+      return (Array.isArray(holidays) ? holidays : []).map((holiday) => {
         return {
           title: holiday.name,
           start: holiday.date,
@@ -64,20 +62,20 @@ function CustomEvent() {
   //   setSelectedEvent(null);
   // };
 
-  const eventDetails = _.union(events?.data, holidays.data, [
+  const eventDetails = _.union(Array.isArray(events.data) ? events.data : [], holidays.data ?? [], [
     {
       _id: "1",
       title: `Start of ${session?.core?.term} (${session?.core?.academicYear})`,
-      date: moment(new Date(session?.core?.from)).format("YYYY-MM-DD"),
+      date: dayjs(session?.core?.from).format("YYYY-MM-DD"),
       color: theme?.palette?.error?.main,
     },
     {
       _id: "2",
       title: `MidTerm Examination Week`,
-      start: moment(new Date(session?.exams?.midTermExams?.from)).format(
+      start: dayjs(session?.exams?.midTermExams?.from).format(
         "YYYY-MM-DD"
       ),
-      end: moment(new Date(session?.exams?.midTermExams?.to)).format(
+      end: dayjs(session?.exams?.midTermExams?.to).format(
         "YYYY-MM-DD"
       ),
       color: theme?.palette?.info?.main,
@@ -85,10 +83,10 @@ function CustomEvent() {
     {
       _id: "3",
       title: `Revision Week`,
-      start: moment(new Date(session?.exams?.revisionWeek?.from)).format(
+      start: dayjs(session?.exams?.revisionWeek?.from).format(
         "YYYY-MM-DD"
       ),
-      end: moment(new Date(session?.exams?.revisionWeek?.to)).format(
+      end: dayjs(session?.exams?.revisionWeek?.to).format(
         "YYYY-MM-DD"
       ),
           color: theme?.palette?.warning?.main,
@@ -96,10 +94,10 @@ function CustomEvent() {
     {
       _id: "4",
       title: `Examination Week`,
-      start: moment(new Date(session?.exams?.finalExams?.from)).format(
+      start: dayjs(session?.exams?.finalExams?.from).format(
         "YYYY-MM-DD"
       ),
-      end: moment(new Date(session?.exams?.finalExams?.to)).format(
+      end: dayjs(session?.exams?.finalExams?.to).format(
         "YYYY-MM-DD"
       ),
       color: "teal",
@@ -107,13 +105,13 @@ function CustomEvent() {
     {
       _id: "5",
       title: `End of ${session?.core?.term} (${session?.core?.academicYear})`,
-      date: moment(new Date(session?.core?.to)).format("YYYY-MM-DD"),
+      date: dayjs(session?.core?.to).format("YYYY-MM-DD"),
       color: theme?.palette?.success?.main,
     },
     {
       _id: "6",
       title: `Vacation Date for ${session?.core?.term}`,
-      date: moment(new Date(session?.core?.vacationDate)).format("YYYY-MM-DD"),
+      date: dayjs(session?.core?.vacationDate).format("YYYY-MM-DD"),
       color: theme?.palette?.success?.main,
     },
   ]);
@@ -141,7 +139,7 @@ function CustomEvent() {
 
         selectMirror={true}
         dayMaxEvents={true}
-        initialDate={moment().format("YYYY-MM-DD")}
+        initialDate={dayjs().format("YYYY-MM-DD")}
         events={eventDetails}
         eventBackgroundColor="var(--primary)"
         eventBorderColor="white"

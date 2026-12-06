@@ -1,11 +1,19 @@
 const axios = require("axios");
+const { logger } = require("../../common/logger");
 const { getInitials, SUBJECT_OPTIONS } = require("../helper");
+
+// The text of one SMS: the title, then the message on the next line. A message with no
+// title has no "undefined" in front of it, and there are no stray indentation spaces.
+const smsText = (body) =>
+  [body?.title, body?.message]
+    .map((part) => (typeof part === "string" ? part.trim() : ""))
+    .filter(Boolean)
+    .join("\n");
 
 const sendSMS = async (body, telephoneNumber) => {
   try {
     // SEND SMS
-    const message = `${body?.title}
-    ${body?.message}`;
+    const message = smsText(body);
 
     const data = {
       sender: "FrebbyTech",
@@ -24,7 +32,7 @@ const sendSMS = async (body, telephoneNumber) => {
     //console.log(res.data);
     return res.data;
   } catch (error) {
-    console.log("An error has occured.");
+    logger.error("SMS could not be sent", { err: error });
     // throw new Error("Error sending message.Try again later");
   }
 };
@@ -62,9 +70,9 @@ const sendReportSMS = async (generatedResult, school) => {
     return res.data;
   } catch (error) {
 
-    console.log("An error has occured.");
+    logger.error("SMS could not be sent", { err: error });
     // throw new Error("Error sending message.Try again later");
   }
 };
 
-module.exports = { sendSMS, sendReportSMS };
+module.exports = { sendSMS, sendReportSMS, smsText };

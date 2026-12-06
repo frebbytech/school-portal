@@ -8,7 +8,7 @@ import {
   FormLabel,
   Typography,
 } from "@mui/material";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Button from "@mui/material/Button";
 import { postTerm } from "@/api/termAPI";
@@ -31,7 +31,7 @@ const AddSchoolSession = ({ open, setOpen }) => {
   const queryClient = useQueryClient();
 
   //ADD New Session
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: postTerm,
   });
 
@@ -53,7 +53,7 @@ const AddSchoolSession = ({ open, setOpen }) => {
     // console.log(values);
     // return;
 
-    mutateAsync(
+    mutate(
       {
         core: {
           ...values,
@@ -66,7 +66,7 @@ const AddSchoolSession = ({ open, setOpen }) => {
       },
       {
         onSettled: () => {
-          queryClient.invalidateQueries(["terms"]);
+          queryClient.invalidateQueries({ queryKey: ["terms"] });
         },
         onSuccess: () => {
           schoolSessionDispatch(alertSuccess('New Session Created!'));
@@ -132,7 +132,7 @@ const AddSchoolSession = ({ open, setOpen }) => {
                 border: "1px solid lightgray",
               }}
             >
-              {`${moment(sT || new Date()).year()}/${moment(
+              {`${dayjs(sT || new Date()).year()}/${dayjs(
                 eT || new Date()
               ).year()}`}
             </FormLabel>

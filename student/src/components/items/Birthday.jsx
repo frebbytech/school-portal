@@ -4,14 +4,17 @@ import BirthdayItem from "./BirthdayItem";
 import { useQuery } from "@tanstack/react-query";
 import { getTodaysBirth } from "../../api/levelAPI";
 import BirthdaySkeleton from "../skeleton/BirthdaySkeleton";
+import QueryError from "../QueryError";
 const Birthday = () => {
   const students = useQuery({
     queryKey: ["birthday"],
     queryFn: getTodaysBirth,
-    initialData: [],
   });
 
   if (students.isPending) return <BirthdaySkeleton />;
+  if (students.isError) {
+    return <QueryError error={students.error} onRetry={students.refetch} what="today's birthdays" />;
+  }
 
   return (
     <Card sx={{ flexGrow: 1 }}>

@@ -15,9 +15,13 @@ import {
   Button,
 } from "@mui/material";
 import { UserContext } from "@/context/providers/UserProvider";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import { currencyFormatter } from "@/config/currencyFormatter";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { receiptFigures } from "./paymentRules";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getReceipt } from "@/api/currentFeeAPI";
+import QueryError from "@/components/QueryError";
 import { useReactToPrint } from "react-to-print";
 import { PrintRounded } from "@mui/icons-material";
 
@@ -26,6 +30,18 @@ export default function Receipt() {
   const { school_info } = use(UserContext);
   const navigate = useNavigate();
   const { state } = useLocation();
+
+  const { invoice } = useParams();
+  // Right after a payment the figures arrive with the navigation; otherwise (a reprint from
+  // history, or the page reloaded) the receipt is loaded again by its number.
+  const passed = state?.fee?.id && state.fee.id === invoice ? state.fee : null;
+  const saved = useQuery({
+    queryKey: ["receipt", invoice],
+    queryFn: () => getReceipt(invoice),
+    enabled: Boolean(invoice) && !passed,
+  });
+  const fee = passed || saved.data;
+  const figures = receiptFigures(fee);
 
   const reactToPrintFn = useReactToPrint({
     documentTitle: "Fee Receipt",
@@ -36,6 +52,43 @@ export default function Receipt() {
       });
     },
   });
+
+  // The receipt comes from the payment that was just made. After a reload (or a bookmark)
+  // there is nothing to show, and an empty receipt must not look like a real one.
+  if (invoice && !passed && saved.isPending) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 6, textAlign: "center" }}>
+        <Typography>Loading receipt…</Typography>
+      </Container>
+    );
+  }
+
+  if (invoice && !passed && saved.isError) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 6 }}>
+        <QueryError what="this receipt" error={saved.error} onRetry={saved.refetch} />
+        <Button variant="contained" onClick={() => navigate("/fee/history")}>
+          Payment History
+        </Button>
+      </Container>
+    );
+  }
+
+  if (!fee?.id) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 6, textAlign: "center" }}>
+        <Typography variant="h6" gutterBottom>
+          No receipt to show
+        </Typography>
+        <Typography color="text.secondary" paragraph>
+          Open a receipt from Payment History, or record a payment to get a new one.
+        </Typography>
+        <Button variant="contained" onClick={() => navigate("/fee/history")}>
+          Payment History
+        </Button>
+      </Container>
+    );
+  }
 
   return (
     <Container
@@ -104,12 +157,12 @@ export default function Receipt() {
             <Typography fontWeight="bold" fontSize={12}>
               Invoice No:
             </Typography>
-            <Typography fontSize={12}>{state?.fee?.id}</Typography>
+            <Typography fontSize={12}>{fee?.id}</Typography>
             <Typography fontWeight="bold" fontSize={12}>
               Invoice Date:
             </Typography>
             <Typography fontSize={12}>
-              {moment(state?.fee?.createdAt).format("LLL")}
+              {dayjs(fee?.createdAt).isValid() ? dayjs(fee.createdAt).format("LLL") : ""}
             </Typography>
           </Box>
         </Box>
@@ -134,11 +187,17 @@ export default function Receipt() {
             Invoice To
           </Typography>
           <Typography fontSize={12} color="primary">
-            {state?.fee?.payer?.name}
+            {fee?.payer?.name}
           </Typography>
           <Typography fontSize={12}>
-            Phone: {state?.fee?.payer?.phonenumber}
+            Phone: {fee?.payer?.phonenumber}
           </Typography>
+          {fee?.studentName && (
+            <Typography fontSize={12}>
+              Student: {fee.studentName}
+              {fee.levelName ? ` (${fee.levelName})` : ""}
+            </Typography>
+          )}
         </Box>
 
         {/* Table */}
@@ -156,9 +215,9 @@ export default function Receipt() {
               <TableCell>{`01`}</TableCell>
               <TableCell>Fees</TableCell>
               <TableCell align="right">
-                {currencyFormatter(state?.fee?.paid || 0)}
+                {currencyFormatter(figures.paidNow)}
               </TableCell>
-              <TableCell align="right">{currencyFormatter(0)}</TableCell>
+              <TableCell align="right">{currencyFormatter(figures.outstanding)}</TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -169,57 +228,51 @@ export default function Receipt() {
             <Typography fontSize={12} fontWeight="bold" color="primary" mb={1}>
               Payments Method:
             </Typography>
-            <Typography fontSize={12}>{state?.fee?.paymentMethod}</Typography>
+            <Typography fontSize={12}>{fee?.paymentMethod}</Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ maxWidth: 250, ml: "auto" }}>
               <Box display="flex" gap={2} justifyContent="flex-end">
                 <Typography fontSize={12}>Total Fees :</Typography>
                 <Typography fontSize={12} align="right">
-                  {currencyFormatter(state?.fee?.fee || 0)}
+                  {currencyFormatter(figures.termFee)}
                 </Typography>
               </Box>
               <Box display="flex" gap={2} justifyContent="flex-end">
                 <Typography fontSize={12}>Arreas :</Typography>
                 <Typography fontSize={12} align="right">
-                  {currencyFormatter(state?.fee?.arreas || 0)}
+                  {currencyFormatter(figures.arrears)}
                 </Typography>
               </Box>
               <Divider sx={{ mb: 2 }} />
+              {figures.appliedTo.length > 1 && (
+                <Box mb={1}>
+                  <Typography fontSize={12} align="right" fontWeight="bold">
+                    This payment was applied to the oldest unpaid term first:
+                  </Typography>
+                  {figures.appliedTo.map((part, i) => (
+                    <Typography key={i} fontSize={12} align="right">
+                      {part.term}: {currencyFormatter(part.amount)}
+                    </Typography>
+                  ))}
+                </Box>
+              )}
               <Box display="flex" gap={2} justifyContent="flex-end">
-                <Typography fontSize={12}>Amount Paid :</Typography>
+                <Typography fontSize={12}>Paid This Term :</Typography>
                 <Typography fontSize={12} align="right">
-                  {currencyFormatter(
-                    state?.fee?.feePaid + state?.fee?.paid || 0
-                  )}
+                  {currencyFormatter(figures.totalPaid)}
                 </Typography>
               </Box>
               <Divider sx={{ mb: 2 }} />
               <Box display="flex" gap={2} justifyContent="flex-end">
                 <Typography fontSize={12}>Outstanding :</Typography>
                 <Typography fontSize={12} align="right">
-                  {currencyFormatter(state?.fee?.outstanding || 0)}
+                  {currencyFormatter(figures.outstanding)}
                 </Typography>
               </Box>
             </Box>
           </Grid>
         </Grid>
-
-        {/* Terms */}
-        <Box mt={4}>
-          <Typography fontSize={12} fontWeight="bold" color="primary">
-            Terms & Conditions:
-          </Typography>
-          <Typography
-            fontSize={12}
-            variant="body2"
-            fontStyle="italic"
-            color="gray"
-          >
-            Lorem Ipsum is simply dummy text of the printing and typesetting
-            industry. Lorem Ipsum has been the...
-          </Typography>
-        </Box>
 
         <div
           style={{
@@ -241,20 +294,9 @@ export default function Receipt() {
         </div>
       </Paper>
 
-      <Link
-        style={{
-          color: "#fff",
-          display: "block",
-          paddingBlock: "10px",
-          paddingInline: "20px",
-          backgroundColor: "var(--primary)",
-          borderRadius: "6px",
-          boxShadow: "0px 1px 2px rgba(0,0,0,0.1)",
-        }}
-        to={-1}
-      >
+      <Button variant="contained" onClick={() => navigate(-1)}>
         Go Back
-      </Link>
+      </Button>
     </Container>
   );
 }

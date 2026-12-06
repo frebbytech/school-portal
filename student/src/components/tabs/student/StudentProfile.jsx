@@ -11,7 +11,7 @@ import {
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
-import moment from "moment";
+import { formatDate } from "@/lib/dates";
 import { useSearchParams } from "react-router-dom";
 import ProfileItem from "@/components/typo/ProfileItem";
 import ChipItem from "@/components/list/ChipItem";
@@ -110,9 +110,7 @@ const StudentProfile = ({ student, parents, medical }) => {
           <ProfileItem label="Name" text={student?.fullName} />
           <ProfileItem
             label="Date of Birth"
-            text={moment(new Date(student?.dateofbirth)).format(
-              "Do MMMM, YYYY."
-            )}
+            text={formatDate(student?.dateofbirth, "Do MMMM, YYYY.", "Not provided")}
           />
           <ProfileItem label="Gender" text={student?.gender} />
         </Stack>

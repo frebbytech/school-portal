@@ -4,12 +4,12 @@ import Swal from "sweetalert2";
 import Transition from "@/components/animations/Transition";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
-import { useMutation } from "@tanstack/react-query";
-import { publishReport } from "@/api/ExaminationAPI";
-import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
+import { UserContext } from "@/context/providers/UserProvider";
+import { publishConfirmText } from "./publishOutcome";
+import { usePublishing } from "./usePublishing";
+import PublishStatus from "./PublishStatus";
 import ReportCard from "./ReportCard";
 import { useSearchParams } from "react-router-dom";
-import LoadingSpinner from "@/components/spinners/LoadingSpinner";
 import PublishResultOption from "@/components/modals/PublishResultOption";
 import PropTypes from "prop-types";
 
@@ -18,7 +18,6 @@ const ExamsReport = ({ student }) => {
   const [openPublishOption, setOpenPublishOption] = useState(false);
   const [value, setValue] = useState("sms");
   const [searchParams] = useSearchParams();
-  const [uploadProgress, setUploadProgress] = useState(0);
   const { schoolSessionState, schoolSessionDispatch } =
     use(SchoolSessionContext);
 
@@ -32,59 +31,25 @@ const ExamsReport = ({ student }) => {
     });
   };
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: publishReport,
+  const { session } = use(UserContext);
+  const { publication, active, starting, start } = usePublishing({
+    levelId: student?.levelId,
+    termId: session?.termId,
+    sessionId: session?.sessionId,
+    examId: searchParams.get("eid"),
   });
+  const isPending = starting || active;
 
   const handlePublishReports = () => {
     Swal.fire({
-      title: "Publishing Reports",
-      text: `You are about to publish the report of ${
-        student?.fullName || "student"
-      }.Do you wish to continue?`,
+      title: "Publishing Report",
+      text: publishConfirmText(value, student?.fullName || "this student"),
       showCancelButton: true,
       backdrop: false,
     }).then(({ isConfirmed }) => {
-      if (isConfirmed) {
-        schoolSessionDispatch({
-          type: "openGeneralAlert",
-          payload: {
-            message: `Publishing report.This might take a while please wait....${uploadProgress}%`,
-            severity: "info",
-          },
-        });
-
-        mutateAsync(
-          {
-            id: searchParams.get("eid"),
-            value,
-            onProgress: setUploadProgress,
-          },
-
-          {
-            onSettled: () => {
-              schoolSessionDispatch({
-                type: "closeGeneralAlert",
-              });
-            },
-            onSuccess: () => {
-              setUploadProgress(0);
-
-              schoolSessionDispatch(
-                alertSuccess("Result published successfully!!!")
-              );
-              handleCloseOption();
-            },
-            onError: () => {
-              schoolSessionDispatch(
-                alertError(
-                  "An error has occured.Couldn't Generate Reports.Try again later"
-                )
-              );
-            },
-          }
-        );
-      }
+      if (!isConfirmed) return;
+      start(value);
+      handleCloseOption();
     });
   };
 
@@ -105,13 +70,14 @@ const ExamsReport = ({ student }) => {
         <CustomDialogTitle title="Report Card" onClose={handleClose} />
         <DialogActions>
           <Button
-            loading={isPending}
+            disabled={isPending}
             onClick={() => setOpenPublishOption(true)}
           >
-            {isPending ? "Please Wait...." : "Publish Report"}
+            {isPending ? "Publishing..." : "Publish Report"}
           </Button>
         </DialogActions>
         <DialogContent>
+          <PublishStatus publication={publication} />
           <ReportCard student={student} />
         </DialogContent>
       </Dialog>
@@ -125,11 +91,6 @@ const ExamsReport = ({ student }) => {
         handlePublish={handlePublishReports}
       />
 
-      {isPending && (
-        <LoadingSpinner
-          value={isPending ? `Publishing..${uploadProgress}%` : "Please Wait.."}
-        />
-      )}
     </>
   );
 };

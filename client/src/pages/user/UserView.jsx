@@ -20,10 +20,11 @@ import Swal from "sweetalert2";
 import React, { useContext, useEffect, useState } from "react";
 import ProfileItem from "@/components/typo/ProfileItem";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import QueryError from "@/components/QueryError";
 import { deleteUser, enableOrDisableAccount, getUser } from "@/api/userAPI";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import moment from "moment";
+import dayjs from "@/lib/dates";
 import UserUpdatePassword from "./UserUpdatePassword";
 import Back from "@/components/Back";
 import CustomTitle from "@/components/custom/CustomTitle";
@@ -61,7 +62,7 @@ const UserView = () => {
 
   //DISABLE User Account
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: enableOrDisableAccount,
   });
 
@@ -70,7 +71,9 @@ const UserView = () => {
       title: user?.data?.active
         ? "Do you want to disable this account?"
         : "Do you want to enable this account?",
-      text: user?.data?.active ? "Disabling Account" : "Enabling Account",
+      text: user?.data?.active
+        ? "They will not be able to sign in until the account is enabled again."
+        : "They will be able to sign in again.",
       showCancelButton: true,
       backdrop: false,
     }).then((data) => {
@@ -80,10 +83,10 @@ const UserView = () => {
           active: user?.data?.active ? 0 : 1,
         };
 
-        mutateAsync(info, {
+        mutate(info, {
           onSuccess: (data) => {
-            queryClient.invalidateQueries(["users"]);
-            queryClient.invalidateQueries(["user", id]);
+            queryClient.invalidateQueries({ queryKey: ["users"] });
+            queryClient.invalidateQueries({ queryKey: ["user", id] });
             schoolSessionDispatch(alertSuccess(data));
           },
           onError: (error) => {
@@ -96,7 +99,7 @@ const UserView = () => {
 
   //DELETE User Info
 
-  const { mutateAsync: deleteMutate, isPending: deleteIsLoading } = useMutation(
+  const { mutate: deleteMutate, isPending: deleteIsLoading } = useMutation(
     {
       mutationFn: deleteUser,
     }
@@ -104,8 +107,8 @@ const UserView = () => {
 
   const handleDelete = () => {
     Swal.fire({
-      title: "Deleting User",
-      text: "Do you want to delete?",
+      title: "Delete this user?",
+      text: "This removes the account for good and cannot be undone. To stop someone signing in but keep their records, disable the account instead.",
       showCancelButton: true,
     }).then((data) => {
       if (data.isConfirmed) {
@@ -113,7 +116,7 @@ const UserView = () => {
           onSuccess: (data) => {
             schoolSessionDispatch(alertSuccess(data));
             navigate(`/users`);
-            queryClient.invalidateQueries(["users"]);
+            queryClient.invalidateQueries({ queryKey: ["users"] });
           },
           onError: (error) => {
             schoolSessionDispatch(alertError(error));
@@ -152,6 +155,9 @@ const UserView = () => {
           subtitle="Track,manage and control courses assigned to you"
           color="primary.main"
         />
+        {user.isError && !user.data && (
+          <QueryError what="this user" error={user.error} onRetry={() => user.refetch()} />
+        )}
 
         <Box sx={{ bgcolor: "white", borderRadius: "12px", p: 2 }}>
           <Stack width="100%" justifyContent="flex-end" alignItems="flex-end">
@@ -208,7 +214,7 @@ const UserView = () => {
           <ProfileItem
             label="Date Of Birth"
             tex
-            text={moment(new Date(user?.data?.dateofbirth)).format(
+            text={dayjs(new Date(user?.data?.dateofbirth)).format(
               "Do MMMM, YYYY."
             )}
           />

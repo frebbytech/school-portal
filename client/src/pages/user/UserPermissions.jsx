@@ -13,6 +13,7 @@ import {
 import Swal from "sweetalert2";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import QueryError from "@/components/QueryError";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -107,7 +108,7 @@ function UserPermissions() {
   };
 
   // ✅ Mutation logic
-  const { mutateAsync, isLoading } = useMutation({
+  const { mutate, isLoading } = useMutation({
     mutationFn: putUser,
   });
 
@@ -119,10 +120,10 @@ function UserPermissions() {
       confirmButtonText: "Yes, Save",
     }).then(async ({ isConfirmed }) => {
       if (isConfirmed) {
-        await mutateAsync(
+        mutate(
           { _id: id, permissions: values.permissions },
           {
-            onSettled: () => queryClient.invalidateQueries(["user", id]),
+            onSettled: () => queryClient.invalidateQueries({ queryKey: ["user", id] }),
             onSuccess: () => {
               // if (data?.token) {
               //   updateAccessToken(data?.token);
@@ -144,6 +145,9 @@ function UserPermissions() {
         title="Roles & Permissions"
         subtitle="Manage how each user interacts with various school system modules."
       />
+        {user.isError && !user.data && (
+          <QueryError what="this user" error={user.error} onRetry={() => user.refetch()} />
+        )}
 
       <Divider sx={{ my: 2 }} />
 
@@ -340,7 +344,7 @@ export default UserPermissions;
 //   };
 
 //   // ✅ Submit handler
-//   const { mutateAsync, isLoading } = useMutation({
+//   const { mutate, isLoading } = useMutation({
 //     mutationFn: putUser,
 //   });
 
@@ -353,10 +357,10 @@ export default UserPermissions;
 //       confirmButtonText: "Yes, Save",
 //     }).then(async ({ isConfirmed }) => {
 //       if (isConfirmed) {
-//         await mutateAsync(
+//         mutate(
 //           { _id: id, permissions: values.permissions },
 //           {
-//             onSettled: () => queryClient.invalidateQueries(["employee", id]),
+//             onSettled: () => queryClient.invalidateQueries({ queryKey: ["employee", id] }),
 //             onSuccess: (data) => schoolSessionDispatch(alertSuccess(data)),
 //             onError: (error) => schoolSessionDispatch(alertError(error)),
 //           }
@@ -542,7 +546,7 @@ export default UserPermissions;
 //     );
 //   };
 
-//   const { mutateAsync, isLoading } = useMutation({
+//   const { mutate, isLoading } = useMutation({
 //     mutationFn: putUser,
 //   });
 //   const handleSavePermissions = () => {
@@ -557,9 +561,9 @@ export default UserPermissions;
 //       showCancelButton: true,
 //     }).then(({ isConfirmed }) => {
 //       if (isConfirmed) {
-//         mutateAsync(values, {
+//         mutate(values, {
 //           onSettled: () => {
-//             queryClient.invalidateQueries(["employee", id]);
+//             queryClient.invalidateQueries({ queryKey: ["employee", id] });
 //           },
 //           onSuccess: (data) => {
 //             schoolSessionDispatch(alertSuccess(data));

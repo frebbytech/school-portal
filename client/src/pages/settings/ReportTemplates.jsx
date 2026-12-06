@@ -58,7 +58,7 @@ const ReportTemplates = () => {
     control,
     setValue,
 
-    formState: { isSubmitting, errors },
+    formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -69,16 +69,20 @@ const ReportTemplates = () => {
 
   useEffect(() => {
     reset({
-      template: session?.report?.template,
-      dimension: session?.report?.dimension,
+      template: session?.report?.template ?? "",
+      dimension: session?.report?.dimension ?? "",
     });
   }, [session, reset]);
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: updateTermDetails,
   });
 
   const onSubmit = (values) => {
+    if (!session?.termId) {
+      schoolSessionDispatch(alertError("Choose the current term first, then save the report settings."));
+      return;
+    }
     Swal.fire({
       title: "Changing report",
       text: "Set as default report template?",
@@ -93,10 +97,10 @@ const ReportTemplates = () => {
           report: values,
         };
 
-        mutateAsync(details, {
+        mutate(details, {
           onSettled: () => {
-            queryClient.invalidateQueries(["terms"]);
-            queryClient.invalidateQueries(["terms/:id"]);
+            queryClient.invalidateQueries({ queryKey: ["terms"] });
+            queryClient.invalidateQueries({ queryKey: ["terms/:id"] });
           },
           onSuccess: (data) => {
             updateSession({
@@ -216,8 +220,7 @@ const ReportTemplates = () => {
                 type="submit"
                 loading={isPending}
                 variant="contained"
-                onClick={handleSubmit}
-                disabled={isPending || isSubmitting}
+                disabled={isPending}
               >
                 {isPending ? "Please Wait.." : "Update Changes"}
               </Button>

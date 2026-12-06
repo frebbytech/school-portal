@@ -82,7 +82,7 @@ const SUBJECT_OPTIONS = [
 ];
 
 function stripHtmlTags(html) {
-  const $ = cheerio.load(html);
+  const $ = cheerio.load(html ?? ""); // an event with no caption used to crash here
   return $.text();
 }
 

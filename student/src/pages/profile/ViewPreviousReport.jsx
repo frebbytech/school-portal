@@ -1,15 +1,17 @@
+import useIsPhone from "@/hooks/useIsPhone";
 import React from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
 
 const ViewPreviousReport = ({ report, open, setOpen }) => {
+  const isPhone = useIsPhone();
   //CLOSE view User Info
   const handleClose = () => setOpen(false);
 
   return (
     <>
-      <Dialog open={open} maxWidth="md" fullWidth onClose={handleClose}>
+      <Dialog open={open} maxWidth="md" fullWidth fullScreen={isPhone} onClose={handleClose}>
         <CustomDialogTitle
           title="Previous School Report"
           onClose={handleClose}

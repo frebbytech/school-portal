@@ -1,3 +1,4 @@
+import QueryError from "@/components/QueryError";
 import React, { useState } from "react";
 import {
   Box,
@@ -69,27 +70,6 @@ const AcademicDashboard = () => {
     refetchOnWindowFocus: false,
     // retry: 1,
     enabled: !!user?._id,
-    initialData: {
-      averagePerformanceIndex: 0,
-      bestOverallScore: {
-        _id: "",
-        term: "",
-        level: { name: "" },
-        scores: [],
-        overallScore: 0,
-      },
-      bestSubjectScore: {
-        term: "Not Available",
-        level: "Not Available",
-        score: 0,
-      },
-      bestPosition: "1st",
-      performanceTrend: { labels: [""], dataset: [0] },
-      activeLevel: {
-        level: "",
-        position: "",
-      },
-    },
   });
 
   // Stat cards data
@@ -209,6 +189,14 @@ const AcademicDashboard = () => {
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);
   };
+
+  if (academicRecord.isError) {
+    return (
+      <Container sx={{ py: 5, px: 0 }}>
+        <QueryError error={academicRecord.error} onRetry={academicRecord.refetch} what="your academic summary" />
+      </Container>
+    );
+  }
 
   return (
     <Container
@@ -551,7 +539,7 @@ const AcademicDashboard = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {academicRecord.data.bestSubjectsScores?.map((row, index) => (
+                {academicRecord.data?.bestSubjectsScores?.map((row, index) => (
                   <TableRow
                     key={index}
                     sx={{

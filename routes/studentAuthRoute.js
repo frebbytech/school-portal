@@ -10,6 +10,14 @@ const Student = require("../models/studentModel");
 const Term = require("../models/termModel");
 const expressAsyncHandler = require("express-async-handler");
 const crypto = require("crypto");
+const rateLimit = require("express-rate-limit");
+const { studentLoginLimiter } = require("../middlewares/rateLimiters");
+const { verifyJWT } = require("../middlewares/verifyJWT");
+const { getPrincipal, requireMember } = require("../middlewares/authorize");
+const { isValidObjectId } = require("mongoose");
+const { refreshCookieOptions, clearCookieOptions } = require("../common/cookies");
+
+const STUDENT_REFRESH_PATH = "/api/frebbys/v1/student-auth/refresh";
 
 // Helper functions
 const generateAccessToken = (user) => {
@@ -25,18 +33,58 @@ const generateRefreshToken = (user) => {
   });
 };
 
-// Generate token helpers
-const generateResetToken = () =>
-  Math.floor(100000 + Math.random() * 900000).toString();
+// Password reset helpers
+const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+const MAX_RESET_ATTEMPTS = 5;
+
+// 6-digit code from a cryptographically secure generator
+const generateResetToken = () => crypto.randomInt(100000, 1000000).toString();
+
+// Only a hash of the code is stored
+const hashResetCode = (code) =>
+  crypto.createHash("sha256").update(String(code)).digest("hex");
+
+const codesMatch = (storedHash, code) => {
+  if (!storedHash || code === undefined || code === null) return false;
+  const a = Buffer.from(storedHash, "hex");
+  const b = Buffer.from(hashResetCode(code), "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+
+const clearResetState = (student) => {
+  student.resetToken = null;
+  student.resetTokenExpiry = null;
+  student.resetVerified = false;
+  student.resetAttempts = 0;
+};
+
+// Limits password-reset abuse per IP (configurable for tests)
+const resetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.RESET_RATE_LIMIT_MAX) || 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) =>
+    res
+      .status(429)
+      .json({ message: "Too many attempts. Please try again later." }),
+});
 
 //@GET student by student id
+// Requires a token (it used to be open: anyone could read any student's record by id).
+// Staff of the student's school, or the student themselves, may read it.
 router.get(
   "/:id",
+  verifyJWT,
+  requireMember,
   expressAsyncHandler(async (req, res) => {
     const id = req.params?.id;
 
     if (_.isEmpty(id)) {
       return res.status(400).json({ message: "Student ID is required" });
+    }
+    if (!isValidObjectId(id)) {
+      return res.status(403).json("You do not have permission to perform this action.");
     }
     //Personal Info
     const student = await Student.findById(id)
@@ -60,7 +108,24 @@ router.get(
       return res.status(400).json("No Such Student exists");
     }
 
-    const { school, ...rest } = student;
+    // Same answer for "other school" and "someone else", so ids cannot be probed
+    const principal = getPrincipal(req);
+    const sameSchool = String(student.school?._id) === principal.schoolId;
+    let allowed = sameSchool && principal.kind === "staff";
+    if (sameSchool && principal.kind === "student") {
+      const account = await StudentAuth.findById(principal.id).select("indexnumber");
+      allowed =
+        Boolean(account) &&
+        String(account.indexnumber).toLowerCase() === String(student.indexnumber).toLowerCase();
+    }
+    if (!allowed) {
+      return res.status(403).json("You do not have permission to perform this action.");
+    }
+
+    // (destructuring a Mongoose document does not copy its fields, so `school` was
+    // undefined here and this route always failed with a server error)
+    const school = student.school;
+    const rest = student;
 
     const term = await Term.findOne({
       school: school._id,
@@ -80,7 +145,7 @@ router.get(
         isPromotionTerm: term?.isPromotionTerm,
       },
       exams: term?.exams,
-      termId: term._id,
+      termId: term?._id,
       sessionId: term?.session?._id,
       status: term?.status,
       active: term?.active,
@@ -95,7 +160,7 @@ router.get(
 );
 
 // ✅ LOGIN
-router.post("/login", async (req, res) => {
+router.post("/login", studentLoginLimiter, async (req, res) => {
   const { studentId, password } = req.body;
 
   const student = await StudentAuth.findOne({ indexnumber: studentId });
@@ -123,6 +188,13 @@ router.post("/login", async (req, res) => {
       ],
     })
     .populate("level", ["level"]);
+
+  // Deactivated students (never deleted) cannot sign in (finding H-1)
+  if (authStudent?.active === false) {
+    return res.status(403).json({
+      message: "Your account has been deactivated. Please contact your school.",
+    });
+  }
   const { school, ...rest } = authStudent?._doc;
 
   const term = await Term.findOne({
@@ -173,22 +245,12 @@ router.post("/login", async (req, res) => {
   req.user = data;
 
   // Send refresh token in HTTP-only cookie
-  res.cookie("refresh_token", refreshToken, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none", // Cross-site allowed
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    path: "/api/frebbys/v1/student-auth/refresh", // Ensure path matches refresh route
-    // Set domain for subdomains if needed
-    domain:
-      process.env.NODE_ENV === "production"
-        ? "school-portal-aivn.onrender.com" // Leading dot for subdomains
-        : undefined, // Localhost works without domain
-  });
+  res.cookie("refresh_token", refreshToken, refreshCookieOptions(STUDENT_REFRESH_PATH));
 
   res.json({
     accessToken,
     data: authUser,
+    mustChangePassword: student.mustChangePassword === true,
   });
 });
 
@@ -225,6 +287,11 @@ router.post("/refresh", async (req, res) => {
         ],
       })
       .populate("level", ["level"]);
+
+    // Deactivated students (never deleted) cannot renew a session (finding H-1)
+    if (authStudent?.active === false) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
     const { school, ...rest } = authStudent?._doc;
     const term = await Term.findOne({
       school: school._id,
@@ -277,6 +344,7 @@ router.post("/refresh", async (req, res) => {
     res.json({
       token: newAccessToken,
       data: authUser,
+      mustChangePassword: student.mustChangePassword === true,
     });
   } catch (err) {
     res.status(403).json({ message: "Token expired or invalid" });
@@ -285,24 +353,25 @@ router.post("/refresh", async (req, res) => {
 
 router.post("/logout", (req, res) => {
   req.user = null;
-  res.clearCookie("refreshToken", {
-    path: "/api/frebbys/v1/student-auth/refresh",
-  });
+  // Must use the cookie's real name and the attributes it was set with, otherwise
+  // the browser keeps it (finding H-2).
+  res.clearCookie("refresh_token", clearCookieOptions(STUDENT_REFRESH_PATH));
   res.sendStatus(204);
 });
 
 // ✅ Request reset
-router.post("/reset-password-request", async (req, res) => {
+router.post("/reset-password-request", resetLimiter, async (req, res) => {
   const { studentId } = req.body;
 
   const student = await StudentAuth.findOne({ indexnumber: studentId });
   if (!student) return res.status(404).json({ message: "Student not found" });
 
   const resetToken = generateResetToken();
-  const expiry = new Date(Date.now() + 15 * 60 * 1000);
 
-  student.resetToken = resetToken;
-  student.resetTokenExpiry = expiry;
+  student.resetToken = hashResetCode(resetToken);
+  student.resetTokenExpiry = new Date(Date.now() + RESET_CODE_TTL_MS);
+  student.resetVerified = false;
+  student.resetAttempts = 0;
   await student.save();
 
   const sent = await sendVerificationEmail(student.email, resetToken);
@@ -312,33 +381,114 @@ router.post("/reset-password-request", async (req, res) => {
 });
 
 // ✅ Confirm code
-router.post("/confirm-reset-code", async (req, res) => {
+router.post("/confirm-reset-code", resetLimiter, async (req, res) => {
   const { studentId, code } = req.body;
+  const invalid = () =>
+    res.status(400).json({ message: "Invalid or expired token" });
 
-  const student = await StudentAuth.findOne({
-    indexnumber: studentId,
-    resetToken: code,
-  });
-  if (!student || new Date() > student.resetTokenExpiry)
-    return res.status(400).json({ message: "Invalid or expired token" });
+  const student = await StudentAuth.findOne({ indexnumber: studentId });
+  if (
+    !student ||
+    !student.resetToken ||
+    !student.resetTokenExpiry ||
+    new Date() > student.resetTokenExpiry
+  ) {
+    return invalid();
+  }
+
+  if (!codesMatch(student.resetToken, code)) {
+    student.resetAttempts = (student.resetAttempts || 0) + 1;
+    // Too many wrong guesses: invalidate the code, a new one must be requested
+    if (student.resetAttempts >= MAX_RESET_ATTEMPTS) clearResetState(student);
+    await student.save();
+    return invalid();
+  }
+
+  student.resetVerified = true;
+  await student.save();
 
   res.json({ message: "Code confirmed" });
 });
 
-// ✅ Reset password
-router.post("/reset-password", async (req, res) => {
+// ✅ Reset password (only after the emailed code has been confirmed)
+router.post("/reset-password", resetLimiter, async (req, res) => {
   const { studentId, newPassword } = req.body;
 
   const student = await StudentAuth.findOne({ indexnumber: studentId });
   if (!student) return res.status(404).json({ message: "Student not found" });
 
-  const hashedPassword = bcrypt.hashSync(newPassword, 10);
-  student.password = hashedPassword;
-  student.resetToken = null;
-  student.resetTokenExpiry = null;
+  if (
+    !student.resetVerified ||
+    !student.resetToken ||
+    !student.resetTokenExpiry ||
+    new Date() > student.resetTokenExpiry
+  ) {
+    return res.status(400).json({ message: "Invalid or expired token" });
+  }
+
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
+    return res
+      .status(400)
+      .json({ message: "Password must be at least 6 characters" });
+  }
+
+  student.password = await bcrypt.hash(newPassword, 10);
+  student.mustChangePassword = false;
+  clearResetState(student);
 
   await student.save();
   res.json({ message: "Password reset successful" });
 });
+
+// Failed attempts only, per student per IP, so a classroom behind one IP is not locked out
+const changePasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.RESET_RATE_LIMIT_MAX) || 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `${req.ip}|${req.user?.id || ""}`,
+  handler: (req, res) =>
+    res.status(429).json({ message: "Too many attempts. Please try again later." }),
+});
+
+// ✅ A signed-in student changes their own password (needs the current one).
+// Also clears the "still the default password" flag.
+router.post(
+  "/change-password",
+  verifyJWT,
+  (req, res, next) =>
+    getPrincipal(req).kind === "student"
+      ? next()
+      : res.status(403).json({ message: "You do not have permission to perform this action." }),
+  changePasswordLimiter,
+  async (req, res) => {
+    const { oldPassword, newPassword } = req.body || {};
+
+    if (typeof oldPassword !== "string" || !oldPassword) {
+      return res.status(400).json({ message: "Enter your current password" });
+    }
+    if (typeof newPassword !== "string" || newPassword.length < 8) {
+      return res.status(400).json({ message: "New password must be at least 8 characters" });
+    }
+    if (newPassword === oldPassword) {
+      return res.status(400).json({ message: "New password must be different from the current one" });
+    }
+
+    const student = await StudentAuth.findById(getPrincipal(req).id);
+    if (!student) return res.status(404).json({ message: "Student not found" });
+
+    if (!(await bcrypt.compare(oldPassword, student.password))) {
+      return res.status(400).json({ message: "Current password is incorrect" });
+    }
+
+    student.password = await bcrypt.hash(newPassword, 10);
+    student.mustChangePassword = false;
+    clearResetState(student);
+    await student.save();
+
+    res.json({ message: "Password changed" });
+  }
+);
 
 module.exports = router;

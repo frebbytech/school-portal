@@ -1,40 +1,59 @@
 const express = require("express");
 const _ = require("lodash");
 const router = express.Router();
-const multer = require("multer");
-const { randomUUID } = require("crypto");
+const { createImageUpload } = require("../middlewares/upload");
 const School = require("../models/schoolModel");
 const asyncHandler = require("express-async-handler");
 const { verifyJWT } = require("../middlewares/verifyJWT");
 const { uploadFile } = require("../config/uploadFile");
+const {
+  requireStaff,
+  requireRole,
+  requireRoleEnforced,
+  pickFields,
+  getPrincipal,
+} = require("../middlewares/authorize");
+const { schoolRules } = require("../common/settingsRules");
 
-const Storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "./images/badges/");
-  },
-  filename: function (req, file, cb) {
-    const ext = file?.originalname?.split(".")[1];
+// Descriptive fields an administrator may edit on their own school. `code`,
+// `unique` and the purchased module `permissions` are never client-editable.
+const SCHOOL_EDITABLE_FIELDS = [
+  "badge",
+  "name",
+  "motto",
+  "address",
+  "location",
+  "district",
+  "region",
+  "email",
+  "website",
+  "phonenumber",
+];
 
-    cb(null, `${randomUUID()}.${ext}`);
-  },
-});
-const upload = multer({ storage: Storage });
+const upload = createImageUpload("badges");
 
 // Get all schools
 router.get(
   "/",
   verifyJWT,
+  requireStaff,
   asyncHandler(async (req, res) => {
-    const schools = await School.find().sort({ name: 1 });
+    // A school only ever sees itself (finding C-6); the response stays an array.
+    const schools = await School.find({ _id: getPrincipal(req).schoolId }).sort({ name: 1 });
     res.json(schools);
   })
 );
 
-// Get single school
+// Public fields shown before sign-in ("find your school" by code); nothing else
+const PUBLIC_SCHOOL_FIELDS =
+  "code badge name motto address location district region email website phonenumber permissions";
+
+// Get single school by code (public: used to find a school before signing in)
 router.get(
   "/:id",
   asyncHandler(async (req, res) => {
-    const school = await School.findOne({ code: req.params.id });
+    const code = String(req.params.id ?? "");
+    const school = await School.findOne({ code }).select(PUBLIC_SCHOOL_FIELDS);
     if (!school) {
       return res.status(404).json("School not found");
     }
@@ -42,12 +61,15 @@ router.get(
   })
 );
 
-// Create school
+// Create school: platform administrators only (a school's own administrator can
+// no longer create schools). Not affected by ENFORCE_AUTHZ.
 router.post(
   "/",
   verifyJWT,
+  requireRole("platform_admin"),
   asyncHandler(async (req, res) => {
-    const data = req.body;
+    // `permissions` (purchased modules) are set through /platform/schools.
+    const data = pickFields(req.body, [...SCHOOL_EDITABLE_FIELDS, "code", "unique"]);
     const school = new School(data);
 
     try {
@@ -63,15 +85,19 @@ router.post(
 router.put(
   "/",
   verifyJWT,
+  requireRoleEnforced("administrator"),
+  schoolRules,
   asyncHandler(async (req, res) => {
-    const { _id, ...rest } = req.body;
+    // An administrator can only edit their own school, whatever `_id` says.
+    const { schoolId } = getPrincipal(req);
+    if (req.body?._id && String(req.body._id) !== schoolId) {
+      return res
+        .status(403)
+        .json('Couldn"t save school information.Please try again later.!!');
+    }
     const school = await School.findByIdAndUpdate(
-      _id,
-      {
-        $set: {
-          ...rest,
-        },
-      },
+      schoolId,
+      { $set: pickFields(req.body, SCHOOL_EDITABLE_FIELDS) },
       { new: true }
     );
 
@@ -89,10 +115,9 @@ router.put(
 router.put(
   "/badge",
   verifyJWT,
+  requireRoleEnforced("administrator"),
   upload.single("badge"),
   asyncHandler(async (req, res) => {
-    const data = req.body;
-
     if (_.isEmpty(req.file)) {
       return res.status(400).json("Please upload a badge");
     }
@@ -100,19 +125,11 @@ router.put(
     const filename = req.file?.filename;
     const badge = await uploadFile(filename, "badges/");
 
-    const updatedBadge = await School.findOneAndUpdate(
-      {
-        code: data?.code,
-      },
-      {
-        $set: {
-          badge,
-        },
-      },
-      {
-        new: true,
-        upsert: true,
-      }
+    // Always the caller's own school; no upsert, so this cannot create schools.
+    const updatedBadge = await School.findByIdAndUpdate(
+      getPrincipal(req).schoolId,
+      { $set: { badge } },
+      { new: true }
     );
 
     if (_.isEmpty(updatedBadge)) {
@@ -143,11 +160,9 @@ router.delete(
   "/:id",
   verifyJWT,
   asyncHandler(async (req, res) => {
-    const school = await School.findByIdAndDelete(req.params.id);
-    if (!school) {
-      return res.status(404).json({ message: "School not found" });
-    }
-    res.json({ message: "School deleted" });
+    // Deleting a school would orphan every student, fee and result it owns, and
+    // no client calls this route. Schools are not removable through the API.
+    return res.status(403).json({ message: "Schools cannot be deleted through the API" });
   })
 );
 

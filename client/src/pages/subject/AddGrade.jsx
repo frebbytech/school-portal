@@ -1,5 +1,4 @@
 import {
-  Autocomplete,
   Button,
   Chip,
   Dialog,
@@ -15,9 +14,11 @@ import * as XLSX from "xlsx";
 import { v4 as uuid } from "uuid";
 import React, { useContext, useState } from "react";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
-import { Formik } from "formik";
+import GradeRatingForm from "@/components/forms/GradeRatingForm";
+import { checkImportedRatings, upsertRating } from "@/lib/gradeRatings";
+import { thrownMessage } from "@/lib/formErrors";
 import { gradesValidationSchema } from "@/config/validationSchema";
-import { DATA_HEADERS, GRADES, REMARKS } from "@/mockup/columns/sessionColumns";
+import { DATA_HEADERS } from "@/mockup/columns/sessionColumns";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postGrades } from "@/api/gradeAPI";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
@@ -36,30 +37,21 @@ function AddGrade({ open, setOpen }) {
   const [error, setError] = useState("");
   const [grades, setGrades] = useState([]);
   const [name, setName] = useState(uuid()?.split("-")[0]);
-  const initialValues = {
-    lowestMark: 0,
-    highestMark: 0,
-    grade: "",
-    remarks: "",
-  };
+  const [saveError, setSaveError] = useState("");
 
-  const onSubmit = (values, option) => {
-    values.id = uuid();
-
-    setGrades((prev) => [...prev, values]);
-    option.resetForm();
-  };
+  const addRating = (rating) => setGrades((prev) => upsertRating(prev, rating));
 
   const handleRemoveGrade = (gradeId) => {
     const filteredGrades = grades.filter(({ id }) => id !== gradeId);
     setGrades(filteredGrades);
   };
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: postGrades,
   });
 
   const saveGrades = () => {
+    setSaveError("");
     const values = {
       session: session?.sessionId,
       term: session?.termId,
@@ -67,9 +59,9 @@ function AddGrade({ open, setOpen }) {
       ratings: grades,
     };
 
-    mutateAsync(values, {
+    mutate(values, {
       onSettled: () => {
-        queryClient.invalidateQueries(["grades"]);
+        queryClient.invalidateQueries({ queryKey: ["grades"] });
       },
       onSuccess: (data) => {
         schoolSessionDispatch(alertSuccess(data));
@@ -77,6 +69,7 @@ function AddGrade({ open, setOpen }) {
         setOpen(false);
       },
       onError: (error) => {
+        setSaveError(thrownMessage(error));
         schoolSessionDispatch(alertError(error));
       },
     });
@@ -137,7 +130,19 @@ function AddGrade({ open, setOpen }) {
             rowData.id = uuid();
             return rowData;
           });
-          setGrades(formattedData);
+          const { rows: checked, problems } = checkImportedRatings(
+            formattedData,
+            gradesValidationSchema
+          );
+          if (problems.length) {
+            setError(
+              `Nothing was imported. ${problems.slice(0, 5).join(" ")}${
+                problems.length > 5 ? ` …and ${problems.length - 5} more.` : ""
+              }`
+            );
+            return;
+          }
+          setGrades(checked);
         }
       };
       reader.readAsArrayBuffer(file);
@@ -145,7 +150,11 @@ function AddGrade({ open, setOpen }) {
   };
 
   const handleDownloadTemplate = async () => {
-    await downloadTemplate("grades");
+    try {
+      await downloadTemplate("grades");
+    } catch (error) {
+      schoolSessionDispatch(alertError(error));
+    }
   };
 
   return (
@@ -165,91 +174,7 @@ function AddGrade({ open, setOpen }) {
             onChange={(e) => setName(e.target.value)}
           />
 
-          <Formik
-            initialValues={initialValues}
-            validationSchema={gradesValidationSchema}
-            onSubmit={onSubmit}
-          >
-            {({
-              values,
-              errors,
-              touched,
-              setFieldValue,
-              handleChange,
-              handleSubmit,
-            }) => {
-              return (
-                <Stack
-                  direction={{ xs: "column", md: "row" }}
-                  alignItems="center"
-                  spacing={1}
-                >
-                  <TextField
-                    label="Lowest Mark"
-                    type="number"
-                    inputMode="numeric"
-                    size="small"
-                    fullWidth
-                    value={values.lowestMark}
-                    onChange={handleChange("lowestMark")}
-                    error={Boolean(touched.lowestMark && errors.lowestMark)}
-                    helperText={errors.lowestMark}
-                  />
-                  <TextField
-                    label="Highest Mark"
-                    type="number"
-                    inputMode="numeric"
-                    size="small"
-                    fullWidth
-                    value={values.highestMark}
-                    onChange={handleChange("highestMark")}
-                    error={Boolean(touched.highestMark && errors.highestMark)}
-                    helperText={errors.highestMark}
-                  />
-
-                  <Autocomplete
-                    freeSolo
-                    fullWidth
-                    options={GRADES}
-                    getOptionLabel={(option) => option || ""}
-                    defaultValue={values.grade}
-                    value={values.grade}
-                    onChange={(e, value) => setFieldValue("grade", value)}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Grade"
-                        size="small"
-                        error={Boolean(touched.grade && errors.grade)}
-                        helperText={touched.grade && errors.grade}
-                      />
-                    )}
-                  />
-                  <Autocomplete
-                    freeSolo
-                    fullWidth
-                    options={REMARKS}
-                    getOptionLabel={(option) => option || ""}
-                    defaultValue={values.remarks}
-                    value={values.remarks}
-                    onChange={(e, value) => setFieldValue("remarks", value)}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Remarks"
-                        size="small"
-                        error={Boolean(touched.remarks && errors.remarks)}
-                        helperText={touched.remarks && errors.remarks}
-                      />
-                    )}
-                  />
-                  <Button variant="outlined" onClick={handleSubmit}>
-                    Add
-                  </Button>
-                </Stack>
-              );
-            }}
-          </Formik>
+          <GradeRatingForm existing={grades} onAdd={addRating} />
           <Stack spacing={2} py={2} justifyContent="center">
             <TextField
               size="small"
@@ -296,6 +221,11 @@ function AddGrade({ open, setOpen }) {
         </Stack>
 
         <GradeTable data={grades} removeGrade={handleRemoveGrade} />
+        {saveError && (
+          <FormHelperText error sx={{ mt: 1 }}>
+            {saveError}
+          </FormHelperText>
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={() => setOpen(false)}>Cancel</Button>

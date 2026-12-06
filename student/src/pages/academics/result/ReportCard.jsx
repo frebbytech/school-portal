@@ -1,32 +1,28 @@
 import React, { useRef } from "react";
 import { Stack, Button } from "@mui/material";
-import _ from "lodash";
 import { PrintRounded } from "@mui/icons-material";
 import { useReactToPrint } from "react-to-print";
 import { useAuth } from "@/context/AuthProvider";
 import TerminalReport2 from "@/components/reportcards/report-card-2";
 import TerminalReport1 from "@/components/reportcards/report-card-1";
+import FitToWidth from "@/components/FitToWidth";
+import { REPORT_CARD_PAGE_STYLE } from "@/lib/reportCardPrint";
+import { scoreLimits } from "@/lib/resultView";
 
 function ReportCard({ student, style }) {
   const componentRef = useRef();
   const { school_info } = useAuth();
 
   const session = student?.session;
-  console.log(session);
-
-  const classScorePreference = !_.isUndefined(session?.class)
-    ? session?.class
-    : 50;
-  const examsScorePreference = !_.isUndefined(session?.exams)
-    ? session?.exams
-    : 50;
+  const { classMax: classScorePreference, examsMax: examsScorePreference } = scoreLimits(session);
 
   const reactToPrintFn = useReactToPrint({
     documentTitle: `${student?.fullName}-${student?.level}`,
     contentRef: componentRef,
+    pageStyle: REPORT_CARD_PAGE_STYLE,
   });
   return (
-    <>
+    <FitToWidth naturalWidth={830}>
       <Stack
         className="report-card"
         ref={componentRef}
@@ -34,9 +30,8 @@ function ReportCard({ student, style }) {
         sx={{
           ...style,
           width: "8.3in",
-          height: "11.7in",
+          minHeight: "11.7in",
           margin: "0 auto",
-          overflow: "hidden",
           padding: "16px",
           border: "1px solid lightgray",
           position: "relative",
@@ -82,7 +77,7 @@ function ReportCard({ student, style }) {
           />
         )}
       </Stack>
-    </>
+    </FitToWidth>
   );
 }
 

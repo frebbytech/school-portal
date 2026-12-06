@@ -15,6 +15,7 @@ import useLocalStorage from "@/hooks/useLocalStorage";
 import { getTerm } from "@/api/termAPI";
 import api from "@/api/customAxios";
 import axios from "axios";
+import { refreshOnce, registerRefreshHandler } from "@/api/authRetry";
 import GlobalSpinner from "@/components/spinners/GlobalSpinner";
 import PropTypes from "prop-types";
 
@@ -23,6 +24,8 @@ export const UserContext = React.createContext();
 const UserProvider = ({ children }) => {
   const [accessToken, setAccessToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  // True while the password is one an administrator set: the app asks for a new one first.
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const refreshTimeoutRef = useRef(null);
 
   const [session, setSession] = useLocalStorage("@school_session", null);
@@ -33,6 +36,14 @@ const UserProvider = ({ children }) => {
 
   const navigate = useNavigate();
   const [user, setUser] = useState(getUser());
+
+  // Lets the API client renew the token and retry when a request meets an expired session
+  // (for example after the laptop slept past the token's expiry).
+  const refreshRef = useRef(null);
+  useEffect(() => {
+    registerRefreshHandler(() => refreshRef.current?.());
+    return () => registerRefreshHandler(null);
+  }, []);
 
   useEffect(() => {
     const tryInitialRefresh = async () => {
@@ -92,7 +103,7 @@ const UserProvider = ({ children }) => {
 
     if (delay > 0) {
       refreshTimeoutRef.current = setTimeout(() => {
-        refreshAccessToken();
+        refreshOnce();
       }, delay);
     }
   };
@@ -110,16 +121,19 @@ const UserProvider = ({ children }) => {
         }
       );
       const token = res.data.token;
+      setMustChangePassword(res.data.mustChangePassword === true);
       setAccessToken(token);
       scheduleRefresh(token);
 
       const user = parseJwt(token);
       setUser(user);
       saveUser({ _id: user?.id, id: user?.id });
+      return token;
     } catch (e) {
       setAccessToken(null);
       setUser(null);
       setSession(null);
+      setMustChangePassword(false);
       deleteUser();
       if (refreshTimeoutRef.current) clearTimeout(refreshTimeoutRef.current);
       setLoading(false);
@@ -138,6 +152,8 @@ const UserProvider = ({ children }) => {
     }
   };
 
+  refreshRef.current = refreshAccessToken;
+
   const initState = {
     isPending: true,
     session: schoolSession.data,
@@ -147,8 +163,9 @@ const UserProvider = ({ children }) => {
 
   const [userState, userDispatch] = useReducer(UserReducer, initState);
 
-  const authenticateUser = (token, school) => {
+  const authenticateUser = (token, school, { mustChangePassword: mustChange = false } = {}) => {
     setSchoolInformation(school);
+    setMustChangePassword(mustChange === true);
 
     const user = parseJwt(token);
     setUser(user);
@@ -171,7 +188,7 @@ const UserProvider = ({ children }) => {
 
   //LOG OUT from System
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: logOut,
   });
 
@@ -183,13 +200,14 @@ const UserProvider = ({ children }) => {
       backdrop: false,
     }).then(({ isConfirmed }) => {
       if (isConfirmed) {
-        mutateAsync(
+        mutate(
           {},
           {
             onSettled: () => {
               setSession(null);
               setUser(null);
               setAccessToken(null);
+              setMustChangePassword(false);
               deleteUser();
               if (refreshTimeoutRef.current) {
                 clearTimeout(refreshTimeoutRef.current);
@@ -211,6 +229,7 @@ const UserProvider = ({ children }) => {
     }).then(({ isConfirmed }) => {
       if (isConfirmed) {
         setSchoolInformation(null);
+        setMustChangePassword(false);
         deleteUser();
         setAccessToken(null);
         setUser(null);
@@ -221,6 +240,7 @@ const UserProvider = ({ children }) => {
 
   //Back to login
   const backToLogin = () => {
+    setMustChangePassword(false);
     deleteUser();
     setAccessToken(null);
     setUser(null);
@@ -243,6 +263,8 @@ const UserProvider = ({ children }) => {
           user: user,
           updateSession,
           authenticateUser,
+          mustChangePassword,
+          passwordChanged: () => setMustChangePassword(false),
           updateAccessToken,
           logOutUser,
           updateSchoolInformation,

@@ -1,3 +1,4 @@
+import { normalizeApiError } from "./apiError";
 import api from './customAxios';
 
 
@@ -8,9 +9,6 @@ export const getAllLevels = async (session, term) => {
     const res = await api({
       method: 'GET',
       url: `/levels/session`,
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("@user")}`
-      },
       params: {
         session,
         term,
@@ -20,7 +18,7 @@ export const getAllLevels = async (session, term) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -35,7 +33,7 @@ export const getPreviousLevels = async (session, term, student) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 export const getLevel = async (id) => {
@@ -49,7 +47,7 @@ export const getLevel = async (id) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -64,7 +62,7 @@ export const postLevel = async (newLevel) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 export const postLevels = async (newLevel) => {
@@ -78,7 +76,7 @@ export const postLevels = async (newLevel) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -93,7 +91,7 @@ export const generateNewCurrentLevelDetailsFromLevels = async (data) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -108,7 +106,7 @@ export const putLevel = async (updatedLevel) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -123,7 +121,7 @@ export const assignGradeToLevel = async (updatedLevel) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -138,7 +136,7 @@ export const deleteManyLevels = async (levels) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 export const deleteLevel = async ({ id, sessionId, termId }) => {
@@ -156,7 +154,7 @@ export const deleteLevel = async ({ id, sessionId, termId }) => {
     return res.data;
   } catch (error) {
     //console.log(error.response.data);
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -171,7 +169,7 @@ export const getAllPreviousLevels = async (session) => {
 
     return res.data;
   } catch (error) {
-    //console.log(error.response.data);
+    throw normalizeApiError(error);
   }
 };
 
@@ -189,12 +187,35 @@ export const getAllStudentsBySession = async (session) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };
 
 
 
+
+// One page of the term's students. Returns { rows, total }; the server counts the total.
+export const getStudentsPage = async ({ sessionId, termId, level, search, page = 1, limit = 25 }) => {
+  try {
+    const res = await api({
+      method: "GET",
+      url: "/levels/students/page",
+      params: {
+        session: sessionId,
+        term: termId,
+        level: level || undefined,
+        search: search || undefined,
+        page,
+        limit,
+      },
+    });
+
+    const total = Number(res.headers?.["x-total-count"]);
+    return { rows: Array.isArray(res.data) ? res.data : [], total: Number.isFinite(total) ? total : res.data?.length || 0 };
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
 
 //////////-------------SUBJECTS----------//////////
 
@@ -210,7 +231,7 @@ export const getSubjectsForLevel = async (levelId) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
 
   }
 };
@@ -225,7 +246,7 @@ export const addSubjectsToLevel = async (data) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
 
   }
 };
@@ -240,7 +261,7 @@ export const getTodaysBirth = async () => {
     return res.data;
   } catch (error) {
 
-    throw error.response.data;
+    throw normalizeApiError(error);
   }
 };
 
@@ -254,7 +275,7 @@ export const getDashboardInfo = async (info) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };
 
@@ -271,7 +292,7 @@ export const getTeacherLevel = async (assignedLevelDetails) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };
 
@@ -285,7 +306,7 @@ export const assignTeacherLevel = async (updatedLevel) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
   }
 };
 
@@ -301,6 +322,47 @@ export const unassignTeacherLevel = async (id) => {
 
     return res.data;
   } catch (error) {
-    return error.response.data
+    throw normalizeApiError(error);
+  }
+};
+
+//////////-------------CLASS ORDER AND PROMOTION----------//////////
+
+// The order classes move up in, lowest first.
+export const getClassOrder = async () => {
+  try {
+    const res = await api({ method: "GET", url: "/levels/class-order" });
+    return { order: res.data?.order || [], known: res.data?.known || [] };
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+export const saveClassOrder = async (order) => {
+  try {
+    const res = await api({ method: "PUT", url: "/levels/class-order", data: { order } });
+    return res.data?.order || [];
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// What promotion would do between two terms: each class, its students and where they go.
+export const previewPromotion = async (terms) => {
+  try {
+    const res = await api({ method: "POST", url: "/levels/promotion/preview", data: terms });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// choices: [{ student, action }] with action promote | repeat | graduate
+export const promoteStudents = async ({ terms, choices }) => {
+  try {
+    const res = await api({ method: "POST", url: "/levels/promotion", data: { ...terms, confirm: true, choices } });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
   }
 };

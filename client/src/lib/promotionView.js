@@ -1,0 +1,65 @@
+// Small helpers for the promotion screen. The server decides where each student goes;
+// this only chooses defaults and writes the words.
+
+/** What a class does by default: promote, or graduate for the final class; null when it cannot be done. */
+export const defaultAction = (cls) => {
+  if (cls.graduates) return "graduate";
+  return cls.promoteTo ? "promote" : null;
+};
+
+/** The actions a class offers, in the order they are shown. */
+export const actionsFor = (cls) => {
+  const list = [];
+  if (cls.graduates) list.push("graduate");
+  else if (cls.promoteTo) list.push("promote");
+  if (cls.repeatTo) list.push("repeat");
+  return list;
+};
+
+export const actionLabel = (action, cls) => {
+  if (action === "promote") return `Promote to ${cls.promoteTo?.name}`;
+  if (action === "repeat") return `Repeat in ${cls.repeatTo?.name}`;
+  if (action === "graduate") return "Graduate (leaves the school)";
+  return "";
+};
+
+/**
+ * The choices to send: one per student that is not already placed and whose class can be
+ * moved. `picked` holds the person's own changes (student id to action).
+ */
+export const buildChoices = (classes, picked = {}) =>
+  classes.flatMap((cls) => {
+    const fallback = defaultAction(cls);
+    return cls.students
+      .filter((s) => !s.placedIn)
+      .map((s) => ({ student: s._id, action: picked[s._id] || fallback }))
+      .filter((c) => c.action && actionsFor(cls).includes(c.action));
+  });
+
+/** Counts for the confirmation: how many will be promoted, repeat and graduate. */
+export const countChoices = (choices) =>
+  choices.reduce((n, c) => ({ ...n, [c.action]: (n[c.action] || 0) + 1 }), { promote: 0, repeat: 0, graduate: 0 });
+
+/** Moves an item of a list up or down; returns the same list when it cannot move. */
+export const moveItem = (list, index, by) => {
+  const to = index + by;
+  if (index < 0 || to < 0 || to >= list.length) return list;
+  const copy = [...list];
+  [copy[index], copy[to]] = [copy[to], copy[index]];
+  return copy;
+};
+
+/** Class names (without the stream) that exist in the term but are not in the order yet. */
+export const missingFromOrder = (order, levelNames) => {
+  const have = new Set(order.map((n) => n.trim().toLowerCase()));
+  return [...new Set(levelNames.map((n) => n.trim()).filter(Boolean))].filter((n) => !have.has(n.toLowerCase()));
+};
+
+export const summaryText = (r) => {
+  const parts = [];
+  if (r.promoted) parts.push(`${r.promoted} promoted`);
+  if (r.repeated) parts.push(`${r.repeated} repeating`);
+  if (r.graduated) parts.push(`${r.graduated} graduated`);
+  if (r.alreadyPlaced) parts.push(`${r.alreadyPlaced} already placed (left as they were)`);
+  return parts.join(", ") || "Nothing needed changing";
+};
