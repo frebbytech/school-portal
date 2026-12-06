@@ -44,3 +44,7 @@ See row U6i in `ui-refactor-plan.md`. Branch `ui/u6i-absence-report`. New server
 ## 5ar. Student list paging and class moves (2026-12-06)
 
 See row U7a in `ui-refactor-plan.md`. Branch `ui/u7a-student-paging-transfers`. The student list loads one page at a time from the server with search and class filter; moving a student to another class now removes them from the old class list and is limited to the same term. Open: promotion to the next session (needs an owner decision on fees); bulk moves. Written, not run.
+
+## 5as. Promotion at the end of the year (2026-12-06)
+
+See row U7b in `ui-refactor-plan.md`. Branch `ui/u7b-promotion`. The school sets the order classes move up in; an administrator previews a promotion between two terms, chooses promote, repeat or graduate per student, and confirms. The server decides every destination and changes nothing if any choice is wrong. Open: fees are not carried or checked beyond arrears staying on old records. Written, not run.

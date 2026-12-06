@@ -44,6 +44,7 @@ export const lazyPages = {
   NewAttendance: l(() => import("@/pages/level/NewAttendance")),
   AttendanceHistory: l(() => import("@/pages/level/AttendanceHistory")),
   AbsenceReasons: l(() => import("@/pages/attendance/AbsenceReasons")),
+  Promotion: l(() => import("@/pages/level/Promotion")),
   AddCurrentSubjects: l(() => import("@/components/modals/AddCurrentSubjects")),
 
   Student: l(() => import("@/pages/student")),
@@ -125,6 +126,7 @@ export const shellRoutes = [
   },
   { path: "/departments-houses", roles: ADMIN, permission: P.DEPARTMENTS_HOUSES, element: <Section /> },
   { path: "/attendance-report", roles: ADMIN, component: pg.AbsenceReasons },
+  { path: "/promotion", roles: ADMIN, component: pg.Promotion },
   {
     path: "level", roles: ADMIN, component: pg.Level,
     children: [

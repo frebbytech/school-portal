@@ -24,6 +24,8 @@ const { isValidObjectId } = require("mongoose");
 const Grade = require("../models/gradeModel");
 const { withPagination } = require("../common/pagination");
 const { searchFilter } = require("../common/studentSearch");
+const School = require("../models/schoolModel");
+const { cleanClassOrder, planClasses, resolveChoices } = require("../common/promotion");
 const { accessibleLevelIds } = require("../middlewares/access");
 const {
   requireStaff,
@@ -458,6 +460,178 @@ router.get(
         };
       })
     );
+  })
+);
+
+// ---- Promotion at the end of the year -------------------------------------------------
+
+const MAX_PROMOTION_CHOICES = 3000;
+
+// The classes of an old term and a new one, with what promotion would do to each class.
+const promotionPlan = async (req, { fromSession, fromTerm, toSession, toTerm }) => {
+  if (
+    !(await sessionTermOk(req, fromSession, fromTerm)) ||
+    !(await sessionTermOk(req, toSession, toTerm))
+  ) {
+    return { forbidden: true };
+  }
+  if (String(fromTerm) === String(toTerm)) {
+    return { error: "Choose a different term to promote into." };
+  }
+  const school = await School.findById(schoolOf(req)).select("classOrder");
+  const [fromLevels, toLevels] = await Promise.all([
+    Level.find({ school: schoolOf(req), session: fromSession, term: fromTerm }).select("level students"),
+    Level.find({ school: schoolOf(req), session: toSession, term: toTerm }).select("level students"),
+  ]);
+  return {
+    order: school?.classOrder || [],
+    fromLevels,
+    toLevels,
+    plan: planClasses(school?.classOrder || [], fromLevels, toLevels),
+  };
+};
+
+const className = (l) => `${l?.level?.name || ""}${l?.level?.type || ""}`;
+
+//@GET the order classes move up in
+router.get(
+  "/class-order",
+  requireStaff,
+  asyncHandler(async (req, res) => {
+    const school = await School.findById(schoolOf(req)).select("classOrder");
+    // The class names this school has used, so the screen can offer the ones not yet ordered
+    const known = await Level.distinct("level.name", { school: schoolOf(req) });
+    res.status(200).json({
+      order: school?.classOrder || [],
+      known: known.filter((n) => typeof n === "string" && n.trim()).sort(),
+    });
+  })
+);
+
+//@PUT save the order classes move up in (administrators)
+router.put(
+  "/class-order",
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { order, error } = cleanClassOrder(req.body?.order);
+    if (error) return res.status(400).json({ message: error });
+    await School.updateOne({ _id: schoolOf(req) }, { $set: { classOrder: order } });
+    res.status(200).json({ order });
+  })
+);
+
+//@POST what promotion would do: each class of the old term, its students, and where they go
+router.post(
+  "/promotion/preview",
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const found = await promotionPlan(req, req.body || {});
+    if (found.forbidden) return res.status(403).json(FORBIDDEN);
+    if (found.error) return res.status(400).json({ message: found.error });
+
+    const ids = found.fromLevels.flatMap((l) => l.students || []);
+    const placed = new Map();
+    for (const l of found.toLevels) for (const id of l.students || []) placed.set(String(id), l);
+
+    const students = await Student.find({ _id: { $in: ids }, school: schoolOf(req), active: true })
+      .sort({ surname: 1, firstname: 1, _id: 1 })
+      .select("surname firstname othername indexnumber gender");
+    const byId = new Map(students.map((s) => [String(s._id), s]));
+
+    res.status(200).json({
+      order: found.order,
+      classes: found.plan.map((line) => ({
+        levelId: line.from._id,
+        levelName: className(line.from),
+        graduates: line.graduates,
+        problem: line.problem,
+        promoteTo: line.promoteTo ? { _id: line.promoteTo._id, name: className(line.promoteTo) } : null,
+        repeatTo: line.repeatTo ? { _id: line.repeatTo._id, name: className(line.repeatTo) } : null,
+        students: (line.from.students || [])
+          .map((id) => byId.get(String(id)))
+          .filter(Boolean)
+          .map((s) => ({
+            _id: s._id,
+            fullName: s.fullName,
+            indexnumber: s.indexnumber,
+            placedIn: placed.has(String(s._id)) ? className(placed.get(String(s._id))) : "",
+          })),
+      })),
+    });
+  })
+);
+
+//@POST promote the chosen students (administrators). Every choice is checked before
+// anything is written; the destination is always worked out here, never taken from the
+// browser; a student already placed in the new term is left alone, so running it twice
+// changes nothing.
+router.post(
+  "/promotion",
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const body = req.body || {};
+    const choices = Array.isArray(body.choices) ? body.choices : [];
+    if (body.confirm !== true) {
+      return res.status(400).json({ message: "Promotion must be confirmed by an administrator." });
+    }
+    if (choices.length === 0 || choices.length > MAX_PROMOTION_CHOICES) {
+      return res.status(400).json({ message: `Send between 1 and ${MAX_PROMOTION_CHOICES} students.` });
+    }
+    if (choices.some((c) => !isValidObjectId(c?.student) || typeof c?.action !== "string")) {
+      return res.status(400).json({ message: "Every choice needs a student and an action." });
+    }
+
+    const found = await promotionPlan(req, body);
+    if (found.forbidden) return res.status(403).json(FORBIDDEN);
+    if (found.error) return res.status(400).json({ message: found.error });
+
+    const classOf = new Map();
+    for (const l of found.fromLevels) for (const id of l.students || []) classOf.set(String(id), String(l._id));
+    const placed = new Set();
+    for (const l of found.toLevels) for (const id of l.students || []) placed.add(String(id));
+
+    const activeIds = new Set(
+      (
+        await Student.find({ _id: { $in: choices.map((c) => c.student) }, school: schoolOf(req), active: true }).select("_id")
+      ).map((s) => String(s._id))
+    );
+    // A student who has already graduated (so is no longer active) is simply skipped when
+    // "graduate" is sent again; any other choice for an inactive student is a mistake.
+    const usable = choices.filter((c) => activeIds.has(String(c.student)));
+    const inactive = choices.filter((c) => !activeIds.has(String(c.student)));
+    const result = resolveChoices({ choices: usable, plan: found.plan, classOf, placed });
+    for (const c of inactive) {
+      if (c.action === "graduate") result.skipped.push(String(c.student));
+      else result.problems.push({ student: String(c.student), reason: "The student is not active in this school." });
+    }
+
+    if (result.problems.length) {
+      return res.status(400).json({
+        message: `${result.problems.length} student(s) cannot be promoted as chosen. Nothing was changed.`,
+        problems: result.problems.slice(0, 50),
+      });
+    }
+
+    // Group by destination class: one write per class.
+    const into = new Map();
+    for (const m of result.moves) into.set(m.to, [...(into.get(m.to) || []), m.student]);
+    for (const [to, students] of into) {
+      await Student.updateMany({ _id: { $in: students }, school: schoolOf(req) }, { $set: { level: to } });
+      await Level.updateOne({ _id: to, school: schoolOf(req) }, { $addToSet: { students: { $each: students } } });
+    }
+    if (result.graduates.length) {
+      // Graduates are deactivated, never deleted; their records stay and they keep their last class.
+      await Student.updateMany({ _id: { $in: result.graduates }, school: schoolOf(req) }, { $set: { active: false } });
+    }
+
+    const count = (action) => choices.filter((c) => c.action === action).length;
+    res.status(200).json({
+      promoted: result.moves.filter((m) => choices.find((c) => String(c.student) === m.student)?.action === "promote").length,
+      repeated: result.moves.filter((m) => choices.find((c) => String(c.student) === m.student)?.action === "repeat").length,
+      graduated: result.graduates.length,
+      alreadyPlaced: result.skipped.length,
+      asked: { promote: count("promote"), repeat: count("repeat"), graduate: count("graduate") },
+    });
   })
 );
 

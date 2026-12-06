@@ -325,3 +325,44 @@ export const unassignTeacherLevel = async (id) => {
     throw normalizeApiError(error);
   }
 };
+
+//////////-------------CLASS ORDER AND PROMOTION----------//////////
+
+// The order classes move up in, lowest first.
+export const getClassOrder = async () => {
+  try {
+    const res = await api({ method: "GET", url: "/levels/class-order" });
+    return { order: res.data?.order || [], known: res.data?.known || [] };
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+export const saveClassOrder = async (order) => {
+  try {
+    const res = await api({ method: "PUT", url: "/levels/class-order", data: { order } });
+    return res.data?.order || [];
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// What promotion would do between two terms: each class, its students and where they go.
+export const previewPromotion = async (terms) => {
+  try {
+    const res = await api({ method: "POST", url: "/levels/promotion/preview", data: terms });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// choices: [{ student, action }] with action promote | repeat | graduate
+export const promoteStudents = async ({ terms, choices }) => {
+  try {
+    const res = await api({ method: "POST", url: "/levels/promotion", data: { ...terms, confirm: true, choices } });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};

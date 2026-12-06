@@ -159,12 +159,16 @@ Common behaviour:
 | GET | `/api/frebbys/v1/levels/:id` | staff |
 | POST | `/api/frebbys/v1/levels/assign-teacher` | staff |
 | PUT | `/api/frebbys/v1/levels/assign-teacher` | administrator |
+| GET | `/api/frebbys/v1/levels/class-order` | staff |
+| PUT | `/api/frebbys/v1/levels/class-order` | administrator |
 | GET | `/api/frebbys/v1/levels/dashboard-info` | staff or student |
 | POST | `/api/frebbys/v1/levels/delete/many` | administrator |
 | POST | `/api/frebbys/v1/levels/generate` | administrator |
 | PUT | `/api/frebbys/v1/levels/grade` | administrator |
 | POST | `/api/frebbys/v1/levels/many` | administrator |
 | GET | `/api/frebbys/v1/levels/previous` | staff |
+| POST | `/api/frebbys/v1/levels/promotion` | administrator |
+| POST | `/api/frebbys/v1/levels/promotion/preview` | administrator |
 | GET | `/api/frebbys/v1/levels/recent/birthday` | staff or student |
 | GET | `/api/frebbys/v1/levels/session` | staff |
 | POST | `/api/frebbys/v1/levels/students/all` | staff |
@@ -340,4 +344,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_205 endpoints._
+_209 endpoints._
