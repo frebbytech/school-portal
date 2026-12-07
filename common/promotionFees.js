@@ -4,6 +4,7 @@
  */
 const { sumAmounts } = require("./money");
 const { remainingOf } = require("./feeAllocation");
+const { chargeable } = require("./feeTerms");
 
 /**
  * The fee of each class of a term: Map(levelId -> total of its fee items), or null for a
@@ -20,19 +21,29 @@ const feeByLevel = (levelIds, feeDocs) => {
 };
 
 /**
- * What each student still owes on earlier terms: the fee of the class each record was made
- * for, less the payments on it, summed over the student's records (never below zero for one
- * record, so an over-paid term cannot cancel another term's debt).
- * records: [{ student, level, payment }]; feeOfLevel: Map(levelId -> total or null).
+ * What each student still owes from terms before the new one, by the same rule as the
+ * payment screen (feeTerms.js): every term they have a fee record for, plus every term they
+ * were in a class even with no record. Each term charges that class's fee less its payments,
+ * never below zero, so an over-paid term does not cancel another term's debt.
+ * records: [{ student, level, term, payment }]; memberships: [{ student, level, term }];
+ * feeOfLevel: Map(levelId -> total or null); exceptTerm: the new term, left out.
  * Returns Map(studentId -> amount owed).
  */
-const owingByStudent = (records, feeOfLevel) => {
+const owingByStudent = (records, feeOfLevel, memberships = [], exceptTerm = null) => {
+  const keep = (x) => !exceptTerm || String(x?.term) !== String(exceptTerm);
+  const recordsOf = new Map();
+  const classesOf = new Map();
+  for (const r of (records || []).filter(keep)) recordsOf.set(String(r.student), [...(recordsOf.get(String(r.student)) || []), r]);
+  for (const m of (memberships || []).filter(keep)) classesOf.set(String(m.student), [...(classesOf.get(String(m.student)) || []), m]);
+
   const owing = new Map();
-  for (const r of records || []) {
-    const id = String(r?.student);
-    const fee = feeOfLevel.get(String(r?.level)) ?? 0;
-    const left = remainingOf(fee, sumAmounts(r?.payment, "paid"));
-    owing.set(id, sumAmounts([owing.get(id) || 0, left]));
+  for (const id of new Set([...recordsOf.keys(), ...classesOf.keys()])) {
+    const items = chargeable(recordsOf.get(id) || [], classesOf.get(id) || []);
+    const lefts = items.map((item) => {
+      const fee = feeOfLevel.get(String(item.level)) ?? 0;
+      return remainingOf(fee, sumAmounts(item.record?.payment, "paid"));
+    });
+    owing.set(id, sumAmounts(lefts));
   }
   return owing;
 };

@@ -560,9 +560,25 @@ router.post(
     // parts already written are taken back out (by this receipt's number) and nothing is kept.
     const written = [];
     for (const part of plan.parts) {
+      // An earlier term the student was in a class for but never had a fee record: make it now
+      // so the money has somewhere to go (an empty record is harmless if the payment is refused).
+      let targetId = part.id;
+      if (!part.row.record) {
+        const made = await CurrentFee.findOneAndUpdate(
+          {
+            session: part.row.session,
+            term: part.row.termId,
+            level: part.row.level,
+            student: record.student,
+          },
+          { $setOnInsert: { payment: [], createdBy: req.user.id, school: req.user.school } },
+          { new: true, upsert: true }
+        ).select("_id");
+        targetId = String(made._id);
+      }
       const updated = await CurrentFee.findOneAndUpdate(
         {
-          _id: part.id,
+          _id: targetId,
           $expr: { $lte: [{ $add: [{ $sum: "$payment.paid" }, part.amount] }, part.row.fees + 0.005] },
         },
         { $push: { payment: { ...shared, paid: part.amount } } },
@@ -574,7 +590,7 @@ router.post(
           .status(409)
           .send("Another payment was just recorded for this student. Reload the balance and try again.");
       }
-      written.push(part.id);
+      written.push(targetId);
     }
     const newPayment = { ...shared, paid: clean.paid };
 

@@ -75,9 +75,9 @@ describe("end-of-year promotion", () => {
     expect(one.repeatTo).toMatchObject({ name: "Class 1A", fee: 120 });
     expect(one.promoteTo).toMatchObject({ name: "Class 2A", fee: null }); // no fee set yet, not "free"
     expect(one.students.find((s) => s.fullName === "SA FA").owing).toBe(60);
-    // No fee record for Kofi: arrears are counted from fee records only, as on the payment screen
-    expect(one.students.find((s) => s.fullName === "SB FB").owing).toBe(0);
-    expect(one.owing).toEqual({ total: 60, students: 1 });
+    // Kofi was in Class 1A last year but never had a fee record: the whole fee carries over
+    expect(one.students.find((s) => s.fullName === "SB FB").owing).toBe(100);
+    expect(one.owing).toEqual({ total: 160, students: 2 });
   });
 
   it("is for administrators of this school, between two different terms", async () => {

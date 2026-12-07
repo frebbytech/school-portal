@@ -7,6 +7,8 @@
  *  - A payment goes to the OLDEST unpaid term first (see feeAllocation.js).
  */
 const CurrentFee = require("../models/currentFeeModel");
+const Level = require("../models/levelModel");
+const { chargeable, rowId } = require("./feeTerms");
 const Fee = require("../models/feeModel");
 const Term = require("../models/termModel");
 const { sumAmounts, toMinor } = require("./money");
@@ -24,33 +26,49 @@ const termLabel = (term) => {
 };
 
 /**
- * Every fee record of a student with what each term charged and has been paid, oldest term
- * first. Each row: { record, term, fees, paid, remaining }.
+ * Every term a student is charged for, with what each charged and has been paid, oldest term
+ * first: each fee record, and each term the student was in a class even if no fee record was
+ * made (see feeTerms.js). Each row: { id, record (or null), level, term, termId, fees, paid, remaining }.
  */
 const ledgerFor = async (student, extraTermId) => {
-  const records = await CurrentFee.find({ student }).select(["payment", "level", "term"]);
-  const termIds = [...new Set([...records.map((r) => String(r.term)), ...(extraTermId ? [String(extraTermId)] : [])])];
+  const [records, classes] = await Promise.all([
+    CurrentFee.find({ student }).select(["payment", "level", "term", "session"]),
+    Level.find({ students: student }).select(["term", "session"]),
+  ]);
+  const items = chargeable(
+    records,
+    classes.map((c) => ({ level: c._id, term: c.term, session: c.session }))
+  );
+  const termIds = [...new Set([...items.map((i) => String(i.term)), ...(extraTermId ? [String(extraTermId)] : [])])];
   const terms = await Term.find({ _id: { $in: termIds } }).select(["from", "term", "name", "createdAt"]);
   const termById = new Map(terms.map((t) => [String(t._id), t]));
 
   const rows = await Promise.all(
-    records.map(async (record) => {
-      const fees = await termFeeFor(record.level, record.term);
-      const paid = sumAmounts(record.payment, "paid");
-      return { record, term: termById.get(String(record.term)), fees, paid, remaining: remainingOf(fees, paid) };
+    items.map(async (item) => {
+      const fees = await termFeeFor(item.level, item.term);
+      const paid = sumAmounts(item.record?.payment, "paid");
+      return {
+        id: rowId(item),
+        record: item.record,
+        level: item.level,
+        session: item.session,
+        term: termById.get(String(item.term)),
+        termId: String(item.term),
+        fees,
+        paid,
+        remaining: remainingOf(fees, paid),
+      };
     })
   );
   rows.sort((a, b) => compareTerms(a.term, b.term));
   return { rows, termById };
 };
 
-/** The rows for terms before `term`, and the row for `term` itself (when it has a record). */
+/** The rows for terms before `term`, and the row for `term` itself (when it has one). */
 const splitLedger = (ledger, term) => {
   const at = ledger.termById.get(String(term));
-  const earlier = ledger.rows.filter(
-    (r) => String(r.record.term) !== String(term) && compareTerms(r.term, at) < 0
-  );
-  const current = ledger.rows.find((r) => String(r.record.term) === String(term));
+  const earlier = ledger.rows.filter((r) => r.termId !== String(term) && compareTerms(r.term, at) < 0);
+  const current = ledger.rows.find((r) => r.termId === String(term));
   return { earlier, current };
 };
 
@@ -74,10 +92,10 @@ const planPayment = async (record, amount) => {
   const candidates = [...earlier, current];
   const owed = sumAmounts(candidates, "remaining");
   const { parts, left } = allocate(
-    candidates.map((r) => ({ id: String(r.record._id), remaining: r.remaining })),
+    candidates.map((r) => ({ id: r.id, remaining: r.remaining })),
     amount
   );
-  const byId = new Map(candidates.map((r) => [String(r.record._id), r]));
+  const byId = new Map(candidates.map((r) => [r.id, r]));
   return {
     owed,
     refused: toMinor(left) > 0,

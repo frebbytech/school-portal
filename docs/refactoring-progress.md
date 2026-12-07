@@ -52,3 +52,7 @@ See row U7b in `ui-refactor-plan.md`. Branch `ui/u7b-promotion`. The school sets
 ## 5at. Promotion: fee check (2026-12-07)
 
 See row U7c in `ui-refactor-plan.md`. Branch `ui/u7c-promotion-fees`. The promotion preview shows each target class's fee (or that none is set), what each student already owes, and warns on the confirmation. Nothing is blocked. Open: students with no fee record show as owing nothing. Written, not run.
+
+## 5au. Fees carried to the next term (2026-12-07)
+
+See row U7d in `ui-refactor-plan.md`. Branch `ui/u7d-fees-carry-over`. Owner rule: a student who was in a class in an earlier term owes that term's unpaid fee in the next, even with no fee record; a student who joined later is not charged for earlier terms. Payment screen and promotion preview use one rule. Arrears will rise for students with no records: check a few classes before deploying. Written, not run.

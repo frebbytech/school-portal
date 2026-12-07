@@ -29,4 +29,26 @@ describe("promotion fees", () => {
     expect(owing.get("s3")).toBe(0);
     expect(owingTotals(["s1", "s2", "s3", "nobody"], owing)).toEqual({ total: 200.7, students: 1 });
   });
+
+  it("counts a term the student was in a class for even with no fee record, but not terms before they joined", () => {
+    const feeOf = new Map([["old", 300], ["new", 500]]);
+    const memberships = [
+      { student: "never", level: "old", term: "t1" }, // was in the class, nothing paid, no record
+      { student: "never", level: "new", term: "t2" }, // the new term: left out
+      { student: "joined", level: "new", term: "t2" }, // joined in the new term only
+    ];
+    const owing = owingByStudent([], feeOf, memberships, "t2");
+    expect(owing.get("never")).toBe(300);
+    expect(owing.has("joined") ? owing.get("joined") : 0).toBe(0);
+  });
+
+  it("uses the record's payments when there is one, and charges a term once", () => {
+    const feeOf = new Map([["old", 300]]);
+    const records = [{ student: "s", level: "old", term: "t1", payment: [{ paid: 100 }] }];
+    const memberships = [
+      { student: "s", level: "old", term: "t1" },
+      { student: "s", level: "other", term: "t1" }, // wrongly listed in two classes: charged once
+    ];
+    expect(owingByStudent(records, feeOf, memberships, "t2").get("s")).toBe(200);
+  });
 });

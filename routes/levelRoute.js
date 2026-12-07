@@ -543,11 +543,24 @@ router.post(
 
     // Fees: what each class of the new term charges (null = no fee set yet) and what each
     // student still owes on the records they already have, from every earlier term.
-    const records = await CurrentFee.find({ student: { $in: students.map((s) => s._id) } }).select("student level payment");
-    const levelIds = [...new Set([...records.map((r) => String(r.level)), ...found.toLevels.map((l) => String(l._id))])];
+    const studentIds = students.map((s) => s._id);
+    const records = await CurrentFee.find({ student: { $in: studentIds } }).select("student level term payment");
+    // Every class the student was listed in, so a term with no fee record still counts
+    const classes = await Level.find({ school: schoolOf(req), students: { $in: studentIds } }).select("students term");
+    const wanted = new Set(studentIds.map(String));
+    const memberships = classes.flatMap((c) =>
+      (c.students || []).filter((id) => wanted.has(String(id))).map((id) => ({ student: id, level: c._id, term: c.term }))
+    );
+    const levelIds = [
+      ...new Set([
+        ...records.map((r) => String(r.level)),
+        ...memberships.map((m) => String(m.level)),
+        ...found.toLevels.map((l) => String(l._id)),
+      ]),
+    ];
     const feeDocs = await Fee.find({ level: { $in: levelIds } }).select("level amount");
     const feeOfLevel = feeByLevel(levelIds, feeDocs);
-    const owing = owingByStudent(records, feeOfLevel);
+    const owing = owingByStudent(records, feeOfLevel, memberships, req.body.toTerm);
     const target = (l) => (l ? { _id: l._id, name: className(l), fee: feeOfLevel.get(String(l._id)) ?? null } : null);
 
     res.status(200).json({
