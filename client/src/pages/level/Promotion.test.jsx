@@ -40,11 +40,12 @@ const preview = {
   ],
 };
 
+// Handlers given first win, so a test can replace one of the defaults
 const useHandlers = (extra = []) =>
   server.use(
+    ...extra,
     http.get(`${base}/levels/class-order`, () => HttpResponse.json({ order: ["Class 1", "Class 2"], known: ["Class 1", "Class 2", "Class 3"] })),
-    http.get(`${base}/terms`, () => HttpResponse.json(terms)),
-    ...extra
+    http.get(`${base}/terms`, () => HttpResponse.json(terms))
   );
 
 const pickTerms = async () => {
