@@ -46,7 +46,8 @@ describe("student list: one page at a time", () => {
 
   const list = (q, tok = adminTok) =>
     as(request(app).get(`${base}/levels/students/page?session=${session._id}&term=${term._id}${q}`), tok);
-  const names = (res) => res.body.map((s) => s.surname);
+  // The student model stores surnames in lower case; compare them with a capital letter
+  const names = (res) => res.body.map((s) => s.surname.charAt(0).toUpperCase() + s.surname.slice(1));
 
   it("returns the first page in surname order with the total in a header, without inactive students", async () => {
     const res = await list("&limit=3");
