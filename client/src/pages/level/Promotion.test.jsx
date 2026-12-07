@@ -30,11 +30,12 @@ const preview = {
       levelName: "Class 1A",
       graduates: false,
       problem: "",
-      promoteTo: { _id: "n2", name: "Class 2A" },
-      repeatTo: { _id: "n1", name: "Class 1A" },
+      promoteTo: { _id: "n2", name: "Class 2A", fee: null },
+      repeatTo: { _id: "n1", name: "Class 1A", fee: 120 },
+      owing: { total: 60, students: 1 },
       students: [
-        { _id: "a", fullName: "AMA MENSAH", indexnumber: "S1", placedIn: "" },
-        { _id: "b", fullName: "KOFI BOATENG", indexnumber: "S2", placedIn: "Class 2A" },
+        { _id: "a", fullName: "AMA MENSAH", indexnumber: "S1", owing: 60, placedIn: "" },
+        { _id: "b", fullName: "KOFI BOATENG", indexnumber: "S2", owing: 0, placedIn: "Class 2A" },
       ],
     },
   ],
@@ -83,9 +84,14 @@ describe("promotion screen", () => {
     expect(await screen.findByText("Class 1A (2)")).toBeInTheDocument();
     expect(screen.getByText("Already in Class 2A")).toBeInTheDocument();
 
+    expect(screen.getByText(/Class 2A: no fee set yet · Class 1A: GHS 120.00 a term/)).toBeInTheDocument();
+    expect(screen.getByText("GHS 60.00")).toBeInTheDocument();
+
     await userEvent.click(screen.getByRole("button", { name: "Review and confirm" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("1 promoted")).toBeInTheDocument();
+    expect(within(dialog).getByText(/No fee is set for Class 2A/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/still owe GHS 60.00 from earlier terms/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Promote students" }));
 
     await waitFor(() => expect(sent).toMatchObject({ confirm: true, fromTerm: "t1", toTerm: "t2", choices: [{ student: "a", action: "promote" }] }));

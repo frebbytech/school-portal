@@ -26,3 +26,34 @@ describe("promotion view helpers", () => {
     expect(summaryText({})).toBe("Nothing needed changing");
   });
 });
+
+import { classesWithoutFee, feeNote, money, owingOfChoices } from "./promotionView";
+
+describe("fees before promotion", () => {
+  const classes = [
+    {
+      promoteTo: { name: "Class 2A", fee: null },
+      repeatTo: { name: "Class 1A", fee: 120 },
+      students: [
+        { _id: "a", owing: 60.1 },
+        { _id: "b", owing: 0 },
+        { _id: "c", owing: 20.2 },
+      ],
+    },
+  ];
+  it("writes fees in words", () => {
+    expect(money(120)).toBe("GHS 120.00");
+    expect(feeNote({ fee: 120 })).toBe("GHS 120.00 a term");
+    expect(feeNote({ fee: null })).toBe("no fee set yet");
+    expect(feeNote(null)).toBe("");
+  });
+  it("names the classes students are entering that have no fee", () => {
+    const choices = [{ student: "a", action: "promote" }, { student: "b", action: "repeat" }];
+    expect(classesWithoutFee(classes, choices)).toEqual(["Class 2A"]);
+    expect(classesWithoutFee(classes, [{ student: "b", action: "repeat" }])).toEqual([]);
+  });
+  it("adds up what moving and leaving students already owe", () => {
+    const choices = [{ student: "a", action: "promote" }, { student: "b", action: "repeat" }, { student: "c", action: "graduate" }];
+    expect(owingOfChoices(classes, choices)).toEqual({ moving: { total: 60.1, students: 1 }, leaving: { total: 20.2, students: 1 } });
+  });
+});

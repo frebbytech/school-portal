@@ -48,3 +48,7 @@ See row U7a in `ui-refactor-plan.md`. Branch `ui/u7a-student-paging-transfers`. 
 ## 5as. Promotion at the end of the year (2026-12-06)
 
 See row U7b in `ui-refactor-plan.md`. Branch `ui/u7b-promotion`. The school sets the order classes move up in; an administrator previews a promotion between two terms, chooses promote, repeat or graduate per student, and confirms. The server decides every destination and changes nothing if any choice is wrong. Open: fees are not carried or checked beyond arrears staying on old records. Written, not run.
+
+## 5at. Promotion: fee check (2026-12-07)
+
+See row U7c in `ui-refactor-plan.md`. Branch `ui/u7c-promotion-fees`. The promotion preview shows each target class's fee (or that none is set), what each student already owes, and warns on the confirmation. Nothing is blocked. Open: students with no fee record show as owing nothing. Written, not run.

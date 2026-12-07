@@ -7,6 +7,8 @@ const Term = require("../models/termModel");
 const Level = require("../models/levelModel");
 const Student = require("../models/studentModel");
 const School = require("../models/schoolModel");
+const Fee = require("../models/feeModel");
+const CurrentFee = require("../models/currentFeeModel");
 const { createSchool, createUser, staffToken } = require("./helpers");
 
 const base = "/api/frebbys/v1";
@@ -37,6 +39,10 @@ describe("end-of-year promotion", () => {
     new2 = await lvl(s2, t2, "Class 2");
     await Student.updateMany({ _id: { $in: [stu.a._id, stu.b._id, stu.gone._id] } }, { level: old1._id });
     await Student.updateOne({ _id: stu.c._id }, { level: old3._id });
+    // Fees: Class 1A charged 100 last year and Ama paid 40; this year only Class 1A has a fee (120)
+    await make(Fee, { school: school._id, session: s1._id, term: t1._id, level: old1._id, amount: [{ name: "Tuition", amount: 100 }] });
+    await make(Fee, { school: school._id, session: s2._id, term: t2._id, level: new1._id, amount: [{ name: "Tuition", amount: 120 }] });
+    await make(CurrentFee, { school: school._id, session: s1._id, term: t1._id, level: old1._id, student: stu.a._id, payment: [{ paid: 40 }] });
   });
 
   const terms = () => ({ fromSession: String(s1._id), fromTerm: String(t1._id), toSession: String(s2._id), toTerm: String(t2._id) });
@@ -62,6 +68,16 @@ describe("end-of-year promotion", () => {
     expect(one.promoteTo.name).toBe("Class 2A");
     expect(one.repeatTo.name).toBe("Class 1A");
     expect(res.body.classes.find((c) => c.levelName === "Class 3A")).toMatchObject({ graduates: true });
+  });
+
+  it("shows what each class will charge (or that no fee is set) and what students already owe", async () => {
+    const one = (await preview()).body.classes.find((c) => c.levelName === "Class 1A");
+    expect(one.repeatTo).toMatchObject({ name: "Class 1A", fee: 120 });
+    expect(one.promoteTo).toMatchObject({ name: "Class 2A", fee: null }); // no fee set yet, not "free"
+    expect(one.students.find((s) => s.fullName === "SA FA").owing).toBe(60);
+    // No fee record for Kofi: arrears are counted from fee records only, as on the payment screen
+    expect(one.students.find((s) => s.fullName === "SB FB").owing).toBe(0);
+    expect(one.owing).toEqual({ total: 60, students: 1 });
   });
 
   it("is for administrators of this school, between two different terms", async () => {

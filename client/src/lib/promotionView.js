@@ -63,3 +63,44 @@ export const summaryText = (r) => {
   if (r.alreadyPlaced) parts.push(`${r.alreadyPlaced} already placed (left as they were)`);
   return parts.join(", ") || "Nothing needed changing";
 };
+
+// ---- Fees shown before promoting --------------------------------------------------------
+
+export const money = (n) => `GHS ${Number(n || 0).toFixed(2)}`;
+
+/** What a class charges in the new term, in words. `fee` is null when none is set. */
+export const feeNote = (target) => (target ? (target.fee == null ? "no fee set yet" : `${money(target.fee)} a term`) : "");
+
+const targetOf = (cls, action) => (action === "promote" ? cls.promoteTo : action === "repeat" ? cls.repeatTo : null);
+
+/** Classes of the new term that students are about to enter but that have no fee set. */
+export const classesWithoutFee = (classes, choices) => {
+  const byStudent = new Map(choices.map((c) => [c.student, c.action]));
+  const names = new Set();
+  for (const cls of classes) {
+    for (const s of cls.students) {
+      const target = targetOf(cls, byStudent.get(s._id));
+      if (target && target.fee == null) names.add(target.name);
+    }
+  }
+  return [...names];
+};
+
+/**
+ * What the chosen students already owe on earlier terms, which stays on their old records as
+ * arrears: for those moving up or repeating, and for those leaving.
+ */
+export const owingOfChoices = (classes, choices) => {
+  const byStudent = new Map(choices.map((c) => [c.student, c.action]));
+  const out = { moving: { total: 0, students: 0 }, leaving: { total: 0, students: 0 } };
+  for (const cls of classes) {
+    for (const s of cls.students) {
+      const action = byStudent.get(s._id);
+      if (!action || !(s.owing > 0)) continue;
+      const side = action === "graduate" ? out.leaving : out.moving;
+      side.total = Math.round((side.total + s.owing) * 100) / 100;
+      side.students += 1;
+    }
+  }
+  return out;
+};

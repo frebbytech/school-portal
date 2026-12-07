@@ -26,6 +26,9 @@ const { withPagination } = require("../common/pagination");
 const { searchFilter } = require("../common/studentSearch");
 const School = require("../models/schoolModel");
 const { cleanClassOrder, planClasses, resolveChoices } = require("../common/promotion");
+const { feeByLevel, owingByStudent, owingTotals } = require("../common/promotionFees");
+const CurrentFee = require("../models/currentFeeModel");
+const Fee = require("../models/feeModel");
 const { accessibleLevelIds } = require("../middlewares/access");
 const {
   requireStaff,
@@ -538,25 +541,36 @@ router.post(
       .select("surname firstname othername indexnumber gender");
     const byId = new Map(students.map((s) => [String(s._id), s]));
 
+    // Fees: what each class of the new term charges (null = no fee set yet) and what each
+    // student still owes on the records they already have, from every earlier term.
+    const records = await CurrentFee.find({ student: { $in: students.map((s) => s._id) } }).select("student level payment");
+    const levelIds = [...new Set([...records.map((r) => String(r.level)), ...found.toLevels.map((l) => String(l._id))])];
+    const feeDocs = await Fee.find({ level: { $in: levelIds } }).select("level amount");
+    const feeOfLevel = feeByLevel(levelIds, feeDocs);
+    const owing = owingByStudent(records, feeOfLevel);
+    const target = (l) => (l ? { _id: l._id, name: className(l), fee: feeOfLevel.get(String(l._id)) ?? null } : null);
+
     res.status(200).json({
       order: found.order,
-      classes: found.plan.map((line) => ({
-        levelId: line.from._id,
-        levelName: className(line.from),
-        graduates: line.graduates,
-        problem: line.problem,
-        promoteTo: line.promoteTo ? { _id: line.promoteTo._id, name: className(line.promoteTo) } : null,
-        repeatTo: line.repeatTo ? { _id: line.repeatTo._id, name: className(line.repeatTo) } : null,
-        students: (line.from.students || [])
-          .map((id) => byId.get(String(id)))
-          .filter(Boolean)
-          .map((s) => ({
+      classes: found.plan.map((line) => {
+        const listed = (line.from.students || []).map((id) => byId.get(String(id))).filter(Boolean);
+        return {
+          levelId: line.from._id,
+          levelName: className(line.from),
+          graduates: line.graduates,
+          problem: line.problem,
+          promoteTo: target(line.promoteTo),
+          repeatTo: target(line.repeatTo),
+          owing: owingTotals(listed.map((s) => s._id), owing),
+          students: listed.map((s) => ({
             _id: s._id,
             fullName: s.fullName,
             indexnumber: s.indexnumber,
+            owing: owing.get(String(s._id)) || 0,
             placedIn: placed.has(String(s._id)) ? className(placed.get(String(s._id))) : "",
           })),
-      })),
+        };
+      }),
     });
   })
 );

@@ -34,10 +34,14 @@ import {
   actionLabel,
   actionsFor,
   buildChoices,
+  classesWithoutFee,
   countChoices,
   defaultAction,
+  feeNote,
   missingFromOrder,
+  money,
   moveItem,
+  owingOfChoices,
   summaryText,
 } from "@/lib/promotionView";
 
@@ -150,6 +154,8 @@ function Promote({ terms }) {
   const classes = preview.data?.classes || [];
   const choices = buildChoices(classes, picked);
   const counts = countChoices(choices);
+  const noFee = classesWithoutFee(classes, choices);
+  const owing = owingOfChoices(classes, choices);
 
   const run = useMutation({
     mutationFn: () => promoteStudents({ terms: request, choices }),
@@ -194,6 +200,12 @@ function Promote({ terms }) {
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                 {cls.levelName} ({cls.students.length})
               </Typography>
+              {(cls.promoteTo || cls.repeatTo) && (
+                <Typography variant="body2" color="text.secondary">
+                  {[cls.promoteTo && `${cls.promoteTo.name}: ${feeNote(cls.promoteTo)}`, cls.repeatTo && `${cls.repeatTo.name}: ${feeNote(cls.repeatTo)}`].filter(Boolean).join(" · ")}
+                  {cls.owing?.total > 0 && ` · ${cls.owing.students} student(s) owe ${money(cls.owing.total)} from earlier terms`}
+                </Typography>
+              )}
               {cls.problem && <Alert severity="warning" sx={{ my: 1 }}>{cls.problem}{options.length ? " Students can still repeat." : " Fix this, then come back."}</Alert>}
               {cls.students.length === 0 ? (
                 <Typography color="text.secondary">No active students.</Typography>
@@ -203,6 +215,7 @@ function Promote({ terms }) {
                     <TableRow>
                       <TableCell>Student</TableCell>
                       <TableCell>Student ID</TableCell>
+                      <TableCell>Owes</TableCell>
                       <TableCell sx={{ minWidth: 220 }}>What happens</TableCell>
                     </TableRow>
                   </TableHead>
@@ -211,6 +224,7 @@ function Promote({ terms }) {
                       <TableRow key={s._id}>
                         <TableCell>{s.fullName}</TableCell>
                         <TableCell>{s.indexnumber}</TableCell>
+                        <TableCell>{s.owing > 0 ? money(s.owing) : "—"}</TableCell>
                         <TableCell>
                           {s.placedIn ? (
                             <Typography variant="body2" color="text.secondary">Already in {s.placedIn}</Typography>
@@ -258,6 +272,21 @@ function Promote({ terms }) {
               <li>{counts.graduate} graduating (their accounts are deactivated, never deleted)</li>
             </ul>
             Old classes keep their lists, scores and registers. Students already placed in the new term are left alone.
+            {noFee.length > 0 && (
+              <Alert severity="warning" sx={{ mt: 2 }}>
+                No fee is set for {noFee.join(", ")} in the new term. Students will be placed there with nothing to pay until it is set.
+              </Alert>
+            )}
+            {owing.moving.students > 0 && (
+              <Alert severity="info" sx={{ mt: 2 }}>
+                {owing.moving.students} student(s) moving on still owe {money(owing.moving.total)} from earlier terms. It stays on their old records and is added to what they owe in the new term.
+              </Alert>
+            )}
+            {owing.leaving.students > 0 && (
+              <Alert severity="warning" sx={{ mt: 2 }}>
+                {owing.leaving.students} graduating student(s) still owe {money(owing.leaving.total)}. Their accounts are deactivated, but the debt stays on record.
+              </Alert>
+            )}
           </DialogContentText>
           {run.isError && <Alert severity="error" role="alert" sx={{ mt: 2 }}>{thrownMessage(run.error, "Promotion failed. Nothing was changed.")}</Alert>}
         </DialogContent>
