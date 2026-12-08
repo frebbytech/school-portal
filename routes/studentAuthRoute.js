@@ -368,6 +368,8 @@ router.post("/reset-password-request", resetLimiter, async (req, res) => {
 
   const resetToken = generateResetToken();
 
+  console.log(resetToken)
+
   student.resetToken = hashResetCode(resetToken);
   student.resetTokenExpiry = new Date(Date.now() + RESET_CODE_TTL_MS);
   student.resetVerified = false;

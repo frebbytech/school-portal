@@ -43,7 +43,7 @@
     "http-errors": "^2.0.0",
     "install": "^0.13.0",
     "ioredis": "^5.4.2",
-    "jsonwebtoken": "^9.0.2",
+    "jsonwebtoken": "^9.0.3",
     "jspdf": "^2.5.2",
     "knex": "^3.1.0",
     "lodash": "^4.17.21",
@@ -57,10 +57,10 @@
     "ordinal-suffix": "^0.0.1",
     "p-limit": "^3.1.0",
     "puppeteer": "^24.1.0",
-    "socket.io": "^4.8.1",
     "rate-limit-mongo": "^2.3.2",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
+    "socket.io": "^4.8.1",
     "uuid": "^11.0.5"
   },
   "devDependencies": {
