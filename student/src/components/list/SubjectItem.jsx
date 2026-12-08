@@ -27,7 +27,7 @@ const SubjectItem = ({
       <ListItem>
         <TextField
           placeholder="code "
-          inputProps={{ "aria-label": `Code for ${name}` }}
+          slotProps={{ htmlInput: { "aria-label": `Code for ${name}` } }}
           size="small"
           sx={{ width: 100, mr: 2 }}
           value={value}
