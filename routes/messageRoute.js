@@ -17,6 +17,7 @@ const { isValidObjectId } = require("mongoose");
 const { validate, text, oneOfValues, objectId, phone, email } = require("../common/validation");
 const { withPagination } = require("../common/pagination");
 const { deliverMessage, summarize, clean, plainText, TYPES } = require("../common/messageDelivery");
+const { providerIdsFrom } = require("../common/deliveryReports");
 
 const MESSAGE_TYPES = ["sms", "email", "both"];
 const MESSAGE_GROUPS = ["students", "teachers", "parents"];
@@ -62,9 +63,17 @@ const sendAndAnswer = async (res, message, { individual }) => {
     emails: message.recipient?.email,
     send,
   });
-  if (result.status === "sent") {
-    await Message.findByIdAndUpdate(message._id, { $set: { active: true } });
-  }
+  // Remember what was handed over and the SMS provider's message ids, so its delivery reports
+  // (see routes/deliveryReportRoute.js) can be matched to this message. A resend starts afresh.
+  const ids = providerIdsFrom(result.responses?.sms);
+  const update = {
+    sent: result.sent,
+    lastSentAt: new Date(),
+    deliveries: ids.map((providerId) => ({ providerId, status: "accepted" })),
+    tally: { tracked: ids.length, delivered: 0, failed: 0 },
+  };
+  if (result.status === "sent") update.active = true;
+  if (Object.keys(result.sent || {}).length) await Message.findByIdAndUpdate(message._id, { $set: update });
   const { http, message: text } = summarize(result, { type: message.type, individual });
   return res.status(http).json(text);
 };

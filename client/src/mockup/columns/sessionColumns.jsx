@@ -28,6 +28,7 @@ import {
 import _ from "lodash";
 import { Link } from "react-router-dom";
 import { clickable } from "@/lib/a11y";
+import { statusLabel } from "@/lib/deliveryView";
 
 export const SCHOOL_SESSION_COLUMN = (
   handleActive,
@@ -981,7 +982,7 @@ export const MESSAGE_COLUMNS = [
           color: "#fff",
         }}
       >
-        {active ? "Delivered" : "Not Delivered"}
+        {statusLabel({ active })}
       </Button>
     ),
   },

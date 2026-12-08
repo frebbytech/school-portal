@@ -25,7 +25,7 @@ import { useNavigate } from "react-router-dom";
 import { eventValidationSchema } from "@/config/validationSchema";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { postEvent } from "@/api/eventAPI";
+import { postEvent, saveEventWithPhoto } from "@/api/eventAPI";
 import Back from "@/components/Back";
 import TextEditor from "@/components/custom/TextEditor";
 import { UserContext } from "@/context/providers/UserProvider";
@@ -39,6 +39,7 @@ function NewEvent() {
   const navigate = useNavigate();
   const [showEndDate, setShowEndDate] = useState(false);
   const [profile, setProfile] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
 
   const {
     control,
@@ -64,23 +65,20 @@ function NewEvent() {
     noKeyboard: true,
     maxFiles: 1,
     accept: { "image/*": [".jpeg", ".png",".PNG", ".webp"] },
-    maxSize: 200000,
+    maxSize: 3 * 1024 * 1024,
     multiple: false,
     onDrop: (acceptedFiles) => {
-      // console.log(acceptedFiles)
       if (!_.isEmpty(acceptedFiles)) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          setProfile(event.target.result);
-          setValue("album", event.target.result);
-        };
-        reader.readAsDataURL(acceptedFiles[0]);
+        // only previewed here; the file is uploaded when the event is saved
+        setPhotoFile(acceptedFiles[0]);
+        setProfile(URL.createObjectURL(acceptedFiles[0]));
       }
     },
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: postEvent,
+    mutationFn: (payload) =>
+      saveEventWithPhoto({ save: postEvent, event: payload, photoFile }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["events"] }),
     onSuccess: () => {
       schoolSessionDispatch(alertSuccess("Event Created"));

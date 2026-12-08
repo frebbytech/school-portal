@@ -8,6 +8,13 @@ const boom = async () => {
 const run = (type, numbers, emails, send) => deliverMessage({ type, body: {}, numbers, emails, send: { sms: ok, mail: ok, ...send } });
 
 describe("deliverMessage", () => {
+  it("treats an answer that says it refused as a failure, and keeps what the provider answered when it accepts", async () => {
+    const refusedBody = await run("sms", ["1"], [], { sms: async () => ({ status: "error", message: "no credit" }) });
+    expect(refusedBody).toMatchObject({ status: "failed", failed: ["sms"] });
+    const accepted = await run("sms", ["1"], [], { sms: async () => ({ status: "success", data: [{ id: "p1" }] }) });
+    expect(accepted.responses.sms).toEqual({ status: "success", data: [{ id: "p1" }] });
+  });
+
   it("sends to the unique, non-empty numbers only", async () => {
     const calls = [];
     const r = await run("sms", ["1", " 1 ", "", null, "2"], [], { sms: async (b, n) => (calls.push(n), true) });
@@ -44,7 +51,7 @@ describe("summarize", () => {
   it("says what went where", () => {
     expect(summarize({ status: "sent", sent: { sms: 1, email: 3 }, failed: [], skipped: [] })).toEqual({
       http: 200,
-      message: "Message sent to 1 phone number and 3 email addresses.",
+      message: "Message accepted for delivery to 1 phone number and 3 email addresses.",
     });
   });
   it("answers 422 for nobody to send to, 502 for failure and for a partial delivery", () => {
@@ -53,7 +60,7 @@ describe("summarize", () => {
     expect(summarize({ status: "failed", sent: {}, failed: ["sms"] }).http).toBe(502);
     const partial = summarize({ status: "partial", sent: { sms: 2 }, failed: ["email"] });
     expect(partial.http).toBe(502);
-    expect(partial.message).toMatch(/sent to 2 phone numbers, but the email could not be sent/);
+    expect(partial.message).toMatch(/accepted for 2 phone numbers, but the email could not be sent/);
   });
 });
 

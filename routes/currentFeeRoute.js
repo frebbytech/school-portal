@@ -321,14 +321,37 @@ router.get(
     ]);
 
     const paidNow = entry.receiptTotal ?? sumAmounts(entries, "paid");
+    const termFee = entry.termFees ?? (await termFeeFor(target.level, target.term));
+
+    // Payments recorded before the server kept the figures (no `receiptTotal`) are worked out
+    // here from the term's own record, never in the browser: what had been paid before this
+    // payment, and what was left of THIS term's fee after it. Earlier terms' arrears were not
+    // kept for those, so the balance is for the term only and says so (`balanceScope`).
+    let paidBefore = entry.paidBefore ?? 0;
+    let paidThisTerm = entry.paidThisTerm;
+    let outstanding = entry.outstanding;
+    let balanceScope = "all";
+    if (entry.receiptTotal === undefined) {
+      const own = [...(target.payment || [])].sort((a, b) =>
+        String(a.createdAt?.toISOString?.() ?? a.createdAt).localeCompare(String(b.createdAt?.toISOString?.() ?? b.createdAt))
+      );
+      const at = own.findIndex((p) => p?.id === invoice);
+      paidBefore = sumAmounts(own.slice(0, Math.max(at, 0)), "paid");
+      paidThisTerm = sumAmounts([paidBefore, entry.paid]);
+      outstanding = Math.max(0, subtract(termFee, paidThisTerm));
+      balanceScope = "term";
+    }
+
     res.status(200).json({
       ...entry,
       paid: paidNow,
+      outstanding,
+      balanceScope,
       // Older payments were recorded before the figures were kept: work them out from the record.
-      fee: entry.termFees ?? (await termFeeFor(target.level, target.term)),
+      fee: termFee,
       arreas: entry.arrears ?? 0,
-      feePaid: entry.paidBefore ?? 0,
-      paidThisTerm: entry.paidThisTerm,
+      feePaid: paidBefore,
+      paidThisTerm,
       studentName: student?.fullName || "",
       levelName: level?.levelName || "",
     });

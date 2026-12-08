@@ -561,6 +561,40 @@ describe("remaining routers: roles, school scope and allow-lists (Stage 4d)", ()
         expect(staffList.body.map((a) => String(a._id))).toContain(String(off._id));
       });
 
+      it("an announcement keeps its audience, and only that audience reads it", async () => {
+        expect((await post("announcements", { title: "A1", description: "d", group: "everyone" })).status).toBe(400);
+        expect((await post("announcements", { title: "ForStudents", description: "d", group: "students" })).status).toBe(200);
+        expect((await post("announcements", { title: "ForTeachers", description: "d", group: "teachers" })).status).toBe(200);
+        expect((await post("announcements", { title: "ForAll", description: "d" })).status).toBe(200);
+        const legacy = await make(Announcement, { school: schoolA._id, title: "Before audiences" });
+
+        expect((await Announcement.findOne({ school: schoolA._id, title: "ForStudents" })).group).toBe("students");
+        expect((await Announcement.findOne({ school: schoolA._id, title: "ForAll" })).group).toBe("all");
+
+        const titles = async (tok) =>
+          (await as(request(app).get(`${base}/announcements`), tok)).body.map((a) => a.title);
+        const student = await titles(studentTokA);
+        expect(student).toEqual(expect.arrayContaining(["ForStudents", "ForAll", "Before audiences"]));
+        expect(student).not.toContain("ForTeachers");
+        const teacher = await titles(teacherTok);
+        expect(teacher).toEqual(expect.arrayContaining(["ForTeachers", "ForAll", "Before audiences"]));
+        expect(teacher).not.toContain("ForStudents");
+        const admin = await titles(adminTok);
+        expect(admin).toEqual(expect.arrayContaining(["ForStudents", "ForTeachers", "ForAll"]));
+
+        const hidden = await Announcement.findOne({ school: schoolA._id, title: "ForTeachers" });
+        expect((await as(request(app).get(`${base}/announcements/${hidden._id}`), studentTokA)).body).toBeNull();
+        expect((await put("announcements", { _id: legacy._id, group: "students" })).status).toBe(200);
+        expect((await Announcement.findById(legacy._id)).group).toBe("students");
+      });
+
+      it("an announcement tells only its audience", async () => {
+        await post("announcements", { title: "OnlyTeachers", description: "d", group: "teachers" });
+        await post("announcements", { title: "OnlyStudents", description: "d", group: "students" });
+        expect(await Notification.countDocuments({ user: teacherA._id, title: "OnlyTeachers" })).toBe(1);
+        expect(await Notification.countDocuments({ user: teacherA._id, title: "OnlyStudents" })).toBe(0);
+      });
+
       it("an event needs a title and description, and its end cannot be before its start", async () => {
         expect((await post("events", { description: "d" })).status).toBe(400);
         expect((await post("events", { title: "E" })).status).toBe(400);

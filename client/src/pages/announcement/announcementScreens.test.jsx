@@ -32,6 +32,7 @@ const saved = {
   title: "Fees due",
   description: "Please pay before Friday",
   priority: "high",
+  group: "teachers",
   bgColor: "#ffcccb",
   createdAt: "2026-11-01T10:00:00.000Z",
 };
@@ -56,7 +57,7 @@ describe("edit announcement", () => {
     await userEvent.type(title, "Fees due Friday");
     await userEvent.click(screen.getByRole("button", { name: "Save Changes" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(sent).toMatchObject({ _id: "a1", title: "Fees due Friday", priority: "high" });
+    expect(sent).toMatchObject({ _id: "a1", title: "Fees due Friday", priority: "high", group: "teachers" });
     expect(sent.bgColor).toBeUndefined();
   });
 

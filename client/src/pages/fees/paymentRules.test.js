@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkAmount, exceedsOutstanding, outstandingAfter, overpaymentMessage, paymentBlocker, receiptFigures } from "./paymentRules";
+import { checkAmount, exceedsOutstanding, overpaymentMessage, paymentBlocker, receiptFigures } from "./paymentRules";
 
 describe("checkAmount", () => {
   it("accepts whole and 2-decimal amounts", () => {
@@ -26,11 +26,6 @@ describe("overpayment and balance", () => {
     expect(exceedsOutstanding(100, 100)).toBe(false);
     expect(exceedsOutstanding(5, undefined)).toBe(true);
   });
-  it("computes what is left", () => {
-    expect(outstandingAfter(500, 200.5)).toBe(299.5);
-    expect(outstandingAfter(100, 150)).toBe(-50);
-    expect(outstandingAfter(0.3, 0.1)).toBe(0.2);
-  });
 });
 
 describe("paymentBlocker", () => {
@@ -48,12 +43,15 @@ describe("paymentBlocker", () => {
 });
 
 describe("receiptFigures", () => {
-  it("adds this payment to what was paid before without float drift", () => {
-    const r = receiptFigures({ paid: 0.2, feePaid: 0.1, outstanding: 50, fee: 400, arreas: 10 });
-    expect(r).toEqual({ paidNow: 0.2, totalPaid: 0.3, outstanding: 50, termFee: 400, arrears: 10, appliedTo: [] });
+  it("shows the server's figures as they are and adds nothing up in the browser", () => {
+    const r = receiptFigures({ paid: 0.2, feePaid: 0.1, paidThisTerm: 0.3, outstanding: 50, fee: 400, arreas: 10 });
+    expect(r).toEqual({ paidNow: 0.2, totalPaid: 0.3, termOnly: false, outstanding: 50, termFee: 400, arrears: 10, appliedTo: [] });
+  });
+  it("marks an older receipt whose balance covers only its own term", () => {
+    expect(receiptFigures({ paid: 30, paidThisTerm: 30, outstanding: 70, balanceScope: "term" }).termOnly).toBe(true);
   });
   it("never shows NaN when a figure is missing", () => {
-    expect(receiptFigures({ paid: 100 })).toEqual({ paidNow: 100, totalPaid: 100, outstanding: 0, termFee: 0, arrears: 0, appliedTo: [] });
+    expect(receiptFigures({ paid: 100 })).toEqual({ paidNow: 100, totalPaid: 100, termOnly: false, outstanding: 0, termFee: 0, arrears: 0, appliedTo: [] });
     expect(receiptFigures()).toMatchObject({ paidNow: 0, totalPaid: 0 });
   });
 });

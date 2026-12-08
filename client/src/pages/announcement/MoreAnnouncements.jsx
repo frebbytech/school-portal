@@ -48,6 +48,8 @@ import QueryError from "@/components/QueryError";
 
 const pageSize = 10;
 const NONE = [];
+const AUDIENCE_LABEL = { all: "everyone", students: "students", teachers: "teachers" };
+
 const MoreAnnouncements = () => {
   const [selectedColor, setSelectedColor] = useLocalStorage(
     "announcement-text",
@@ -416,6 +418,8 @@ const MoreAnnouncements = () => {
                       </Typography>
                       <Typography variant="caption" color="textSecondary">
                         {dayjs(announcement.createdAt).format("D MMMM, YYYY")}
+                        {" · For "}
+                        {AUDIENCE_LABEL[announcement.group] || AUDIENCE_LABEL.all}
                       </Typography>
                       <Typography variant="body2" mt={1} color={selectedColor}>
                         {announcement.description}

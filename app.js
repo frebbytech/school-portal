@@ -24,6 +24,7 @@ const subjectRoute = require("./routes/subjectRoute");
 const courseRoute = require("./routes/courseRoute");
 const studentRoute = require("./routes/studentRoute");
 const studentAuthRoute = require("./routes/studentAuthRoute");
+const deliveryReportRoute = require("./routes/deliveryReportRoute");
 const teacherRoute = require("./routes/teacherRoute");
 const parentRoute = require("./routes/parentRoute");
 const examinationRoute = require("./routes/examinationRoute");
@@ -166,6 +167,8 @@ app.use("/api/frebbys/v1/users", userRoute);
 app.use("/api/frebbys/v1/schools", schoolRoute);
 app.use("/api/frebbys/v1/platform", platformRoute); // own login; every other route checks the platform role
 app.use("/api/frebbys/v1/student-auth", studentAuthRoute);
+// SMS provider callbacks: no login, a shared secret instead (see the route)
+app.use("/api/frebbys/v1/delivery-reports", deliveryReportRoute);
 
 // Protected routes (require JWT)
 app.use(verifyJWT);

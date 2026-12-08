@@ -23,7 +23,7 @@ import { EVENT_TYPE } from "@/mockup/data/data";
 import { useNavigate, useParams } from "react-router-dom";
 import { eventValidationSchema } from "@/config/validationSchema";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getEvent, putEvent } from "@/api/eventAPI";
+import { getEvent, putEvent, saveEventWithPhoto } from "@/api/eventAPI";
 import Back from "@/components/Back";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -42,6 +42,8 @@ function EditEvent() {
   const { schoolSessionDispatch } = useContext(SchoolSessionContext);
   const navigate = useNavigate();
   const [showEndDate, setShowEndDate] = useState(false);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   const {
     handleSubmit,
@@ -90,23 +92,20 @@ function EditEvent() {
     noKeyboard: true,
     maxFiles: 1,
     accept: { "image/*": [".jpeg", ".png", ".webp"] },
-    // maxSize: 200000,
+    maxSize: 3 * 1024 * 1024,
     multiple: false,
     onDrop: (acceptedFiles) => {
-
       if (!_.isEmpty(acceptedFiles)) {
-        const reader = new FileReader();
-        reader.onload = function (event) {
-          const ImageURL = event.target.result;
-          setValue("album", ImageURL);
-        };
-        reader.readAsDataURL(acceptedFiles[0]);
+        // only previewed here; the file is uploaded when the changes are saved
+        setPhotoFile(acceptedFiles[0]);
+        setPreview(URL.createObjectURL(acceptedFiles[0]));
       }
     },
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: putEvent,
+    mutationFn: (payload) =>
+      saveEventWithPhoto({ save: putEvent, event: payload, photoFile }),
   });
 
   const onSubmit = (values) => {
@@ -293,7 +292,7 @@ function EditEvent() {
                 render={({ field }) => (
                   <Avatar
                     variant="square"
-                    src={field.value}
+                    src={preview || field.value}
                     sx={{
                       width: { xs: 120, md: 480 },
                       height: { xs: 120, md: 480 },

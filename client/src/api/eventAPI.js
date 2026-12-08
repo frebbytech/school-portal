@@ -85,3 +85,22 @@ export const deleteEvents = async (events) => {
     throw normalizeApiError(error);
   }
 };
+
+// Uploads the event photo and returns the address to store on the event.
+export const uploadEventPhoto = async (file) => {
+  const formData = new FormData();
+  formData.append("photo", file);
+  try {
+    const res = await api({ method: "PUT", url: `/events/photo`, data: formData });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// Saves an event, uploading a newly chosen photo first. The photo is stored as a file and
+// the event keeps only its address (it used to hold the whole image inside the record).
+export const saveEventWithPhoto = async ({ save, event, photoFile }) => {
+  const album = photoFile ? await uploadEventPhoto(photoFile) : event.album;
+  return save({ ...event, album });
+};

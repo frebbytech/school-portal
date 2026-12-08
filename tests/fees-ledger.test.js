@@ -272,6 +272,33 @@ describe("fees ledger (Stage 8)", () => {
       expect(res.body.studentName).toMatch(/mensah/i);
     });
 
+    it("an older receipt (no figures kept) is worked out by the server from the term's record", async () => {
+      const s5 = await make(Student, { indexnumber: uniq("nb"), school: school._id, firstname: "Kojo", surname: "Boateng", level: lvl._id });
+      const r5 = await make(CurrentFee, {
+        school: school._id, session: session._id, term: term2._id, level: lvl._id, student: s5._id,
+        payment: [
+          { id: "OLD-1", paid: 20, createdAt: new Date("2026-09-01") },
+          { id: "OLD-2", paid: 30, createdAt: new Date("2026-10-01"), outstanding: 0 },
+        ],
+      });
+      expect(r5).toBeTruthy();
+      const res = await as(request(app).get(`${base}/current-fees/receipt/OLD-2`), adminTok);
+      expect(res.status).toBe(200);
+      // fee 100: 20 paid before, 30 now -> 50 for the term, 50 left (the stored 0 is not trusted)
+      expect(res.body).toMatchObject({ paid: 30, feePaid: 20, paidThisTerm: 50, outstanding: 50, balanceScope: "term", fee: 100 });
+      const first = await as(request(app).get(`${base}/current-fees/receipt/OLD-1`), adminTok);
+      expect(first.body).toMatchObject({ feePaid: 0, paidThisTerm: 20, outstanding: 80, balanceScope: "term" });
+    });
+
+    it("a receipt made now carries its own figures and is not marked term-only", async () => {
+      const s6 = await make(Student, { indexnumber: uniq("nc"), school: school._id, firstname: "Esi", surname: "Quaye", level: lvl._id });
+      const r6 = await make(CurrentFee, { school: school._id, session: session._id, term: term2._id, level: lvl._id, student: s6._id, payment: [] });
+      const made = await pay({ paid: 25, paymentMethod: "Cash", payer: "x" }, r6._id);
+      const res = await as(request(app).get(`${base}/current-fees/receipt/${made.body.id}`), adminTok);
+      expect(res.body.balanceScope).toBe("all");
+      expect(res.body.outstanding).toBe(75);
+    });
+
     it("does not show a receipt to another school, or one that does not exist", async () => {
       const made = await pay({ paid: 1 }, (await make(CurrentFee, { school: school._id, session: session._id, term: term2._id, level: lvl._id, student: s2._id, payment: [] }))._id);
       const otherSchool = await createSchool();

@@ -19,10 +19,6 @@ export const checkAmount = (raw, { allowZero = false } = {}) => {
 export const exceedsOutstanding = (amount, outstanding) =>
   toPesewas(amount) > toPesewas(outstanding || 0);
 
-/** What will still be owed after paying `amount` (can be negative on an overpayment). */
-export const outstandingAfter = (outstanding, amount) =>
-  (toPesewas(outstanding || 0) - toPesewas(amount)) / 100;
-
 /**
  * Whether a payment can be started, and if not, why (shown to the person).
  * `fees` is the student's fee summary from the server, or undefined while it loads.
@@ -39,14 +35,13 @@ export const paymentBlocker = ({ studentId, fees, loading, failed }) => {
 /** The numbers printed on a receipt, from what the payment screen passed along. */
 export const receiptFigures = (fee = {}) => {
   const paidNow = Number(fee.paid) || 0;
-  const paidBefore = Number(fee.feePaid) || 0;
   return {
     paidNow,
-    // A payment can be split over several terms, so the server says what was paid for THIS term.
-    totalPaid:
-      fee.paidThisTerm !== undefined && fee.paidThisTerm !== null
-        ? Number(fee.paidThisTerm) || 0
-        : (toPesewas(paidNow) + toPesewas(paidBefore)) / 100,
+    // Every figure is worked out and stored by the server: the browser only shows them. A
+    // payment can be split over several terms, so `paidThisTerm` is only the part for this term.
+    totalPaid: Number(fee.paidThisTerm ?? fee.paid) || 0,
+    // true for an older receipt whose balance covers this term only (earlier arrears were not kept)
+    termOnly: fee.balanceScope === "term",
     appliedTo: Array.isArray(fee.appliedTo) ? fee.appliedTo : [],
     outstanding: Number(fee.outstanding) || 0,
     termFee: Number(fee.fee) || 0,

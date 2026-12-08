@@ -147,7 +147,7 @@ const StudentInfo = () => {
       getStudentByIndexNumber(watchedValues?.personal?.indexnumber),
   });
 
-  const { mutate, isPending, isSuccess } = useMutation({
+  const { mutate, isPending, isSuccess, reset: resetSave } = useMutation({
     mutationFn: postNewStudent,
   });
 
@@ -261,6 +261,15 @@ const StudentInfo = () => {
   const handleClearFields = () => {
     reset(newStudentDefaultValues);
     setActiveStep(0);
+  };
+
+  // After a student is saved (and perhaps printed): clear everything for the next one.
+  const handleStartAnother = () => {
+    handleClearFields();
+    resetSave();
+    setId("");
+    setHideSaveBtn(false);
+    clearDraft();
   };
 
   //LOAD Students from file excel,csv
@@ -451,6 +460,7 @@ const StudentInfo = () => {
               id={id}
               hideSaveBtn={hideSaveBtn}
               reset={reset}
+              onStartAnother={handleStartAnother}
             />
           </FormStep>
         );

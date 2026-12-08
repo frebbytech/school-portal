@@ -64,6 +64,12 @@ Common behaviour:
 | POST | `/api/frebbys/v1/current-fees/student` | staff |
 | POST | `/api/frebbys/v1/current-fees/summary` | staff |
 
+## deliveryReport
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/frebbys/v1/delivery-reports/sms` | public |
+
 ## department
 
 | Method | Path | Access |
@@ -84,6 +90,7 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/events` | administrator |
 | GET | `/api/frebbys/v1/events/:id` | staff or student |
 | DELETE | `/api/frebbys/v1/events/:id` | administrator |
+| PUT | `/api/frebbys/v1/events/photo` | administrator |
 | PUT | `/api/frebbys/v1/events/remove` | administrator |
 
 ## examination
@@ -344,4 +351,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_209 endpoints._
+_211 endpoints._

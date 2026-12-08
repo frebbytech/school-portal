@@ -8,7 +8,7 @@ const { AppError } = require("../common/errors");
 const { logger } = require("../common/logger");
 
 // Folders under ./images that uploads may use
-const ALLOWED_LOCATIONS = new Set(["users", "students", "badges", "school"]);
+const ALLOWED_LOCATIONS = new Set(["users", "students", "badges", "school", "events"]);
 
 const normalizeLocation = (location) => String(location || "").replace(/^\/+|\/+$/g, "");
 

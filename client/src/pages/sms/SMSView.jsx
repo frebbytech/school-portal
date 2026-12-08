@@ -7,10 +7,12 @@ import {
   ListItemText,
   Stack,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import Swal from "sweetalert2";
 import dayjs from "@/lib/dates";
 import { sanitizeHtml } from "@/lib/safeHtml";
+import { deliveryLines, statusLabel } from "@/lib/deliveryView";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
@@ -146,11 +148,16 @@ function SMSView() {
           {/* // )} */}
         </Stack>
         <Chip
-          label={data?.active ? "Delivered" : "Not Delivered"}
+          label={statusLabel(data)}
           color={data?.active ? "success" : "error"}
           sx={{ color: "#fff" }}
           size="small"
         />
+        {deliveryLines(data).map((line) => (
+          <Typography key={line} variant="body2" color="text.secondary" mt={1}>
+            {line}
+          </Typography>
+        ))}
         <Stack>
           <ListItemText
             primary="Date of Issue"

@@ -18,6 +18,11 @@ const AnnouncementSchema = new mongoose.Schema(
     title: String,
     description: String,
     priority: String,
+    // who the announcement is for; one saved before this field existed has none and counts as everyone
+    group: {
+      type: String,
+      enum: ["all", "students", "teachers"],
+    },
     bgColor: String,
     active: {
       type: Boolean,

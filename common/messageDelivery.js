@@ -24,7 +24,10 @@ const clean = (list) => [
 
 const count = (n, channel) => `${n} ${WORDS[channel][n === 1 ? 0 : 1]}`;
 const joinAnd = (parts) => parts.join(" and ");
-const failedFailed = (v) => v === undefined || v === null || v === false;
+// A provider can answer HTTP 200 and still say it refused ({ status: "error" }): that is a failure too.
+const REFUSED = new Set(["error", "failed", "fail", "rejected"]);
+const failedFailed = (v) =>
+  v === undefined || v === null || v === false || (typeof v === "object" && REFUSED.has(String(v.status).toLowerCase()));
 
 /**
  * Tries each requested channel that has recipients.
@@ -42,6 +45,7 @@ async function deliverMessage({ type, body, numbers, emails, send }) {
 
   const sent = {};
   const failed = [];
+  const responses = {};
   for (const channel of plan) {
     let out;
     try {
@@ -50,11 +54,14 @@ async function deliverMessage({ type, body, numbers, emails, send }) {
       out = undefined;
     }
     if (failedFailed(out)) failed.push(channel);
-    else sent[channel] = lists[channel].length;
+    else {
+      sent[channel] = lists[channel].length;
+      responses[channel] = out; // what the provider answered (its message ids, for delivery reports)
+    }
   }
 
   const status = failed.length === 0 ? "sent" : Object.keys(sent).length ? "partial" : "failed";
-  return { status, sent, failed, skipped };
+  return { status, sent, failed, skipped, responses };
 }
 
 // What to answer: { http, message }. `individual` = one person, not a group.
@@ -76,12 +83,14 @@ function summarize(result, { type, individual = false } = {}) {
   }
   if (result.status === "partial") {
     const lost = joinAnd((result.failed || []).map((c) => WORDS[c][2]));
-    return { http: 502, message: `The message was sent to ${sentText}, but the ${lost} could not be sent. Please try again later.` };
+    return { http: 502, message: `The message was accepted for ${sentText}, but the ${lost} could not be sent. Please try again later.` };
   }
   const note = (result.skipped || []).length
     ? ` No ${joinAnd((result.skipped || []).map((c) => WORDS[c][2]))} was sent: nobody had ${joinAnd((result.skipped || []).map((c) => (c === "sms" ? "a phone number" : "an email address")))} on record.`
     : "";
-  return { http: 200, message: `Message sent to ${sentText}.${note}` };
+  // "Accepted" is what is known now: the provider has the message. Whether a phone received it
+  // comes later, in a delivery report (shown on the message), and email cannot be confirmed.
+  return { http: 200, message: `Message accepted for delivery to ${sentText}.${note}` };
 }
 
 // The message editor produces HTML (<p>Hello</p>). An email can show that, an SMS cannot:

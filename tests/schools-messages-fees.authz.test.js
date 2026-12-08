@@ -162,7 +162,76 @@ describe("schools, messages and fees authorization (finding C-6)", () => {
       it("says how many it was sent to", async () => {
         const res = await bulk({ type: "sms", group: "students" });
         expect(res.status).toBe(200);
-        expect(res.body).toMatch(/^Message sent to 1 phone number\./);
+        expect(res.body).toMatch(/^Message accepted for delivery to 1 phone number\./);
+      });
+
+      describe("delivery reports (what the phone received, told later by the provider)", () => {
+        const KEY = "hook-secret-for-tests";
+        const sendOne = async (answer) => {
+          sendSMS.mockResolvedValueOnce(answer);
+          const res = await bulk({ type: "sms", group: "students", title: `dr-${oid()}` });
+          expect(res.status).toBe(200);
+          return Message.findOne({ school: schoolA._id }).sort({ createdAt: -1 }).select("+deliveries");
+        };
+        const report = (payload, key = KEY) =>
+          request(app).post(`${base}/delivery-reports/sms${key === undefined ? "" : `?key=${key}`}`).send(payload);
+        beforeEach(() => { process.env.DELIVERY_WEBHOOK_SECRET = KEY; });
+        afterEach(() => { delete process.env.DELIVERY_WEBHOOK_SECRET; });
+
+        it("remembers the provider's message ids when it hands the message over", async () => {
+          const message = await sendOne({ status: "success", data: [{ recipient: "0240000001", id: "prov-1" }] });
+          expect(message.active).toBe(true);
+          expect(message.sent).toEqual({ sms: 1 });
+          expect(message.deliveries.map((d) => [d.providerId, d.status])).toEqual([["prov-1", "accepted"]]);
+          expect(message.tally).toEqual({ tracked: 1, delivered: 0, failed: 0 });
+        });
+
+        it("a provider answer with no ids still works; there is just nothing to follow", async () => {
+          const message = await sendOne(true);
+          expect(message.active).toBe(true);
+          expect(message.tally).toEqual({ tracked: 0, delivered: 0, failed: 0 });
+        });
+
+        it("a delivery report updates the message once, and a final state is not changed again", async () => {
+          const message = await sendOne({ data: [{ recipient: "0240000001", id: "prov-2" }] });
+          const first = await report({ id: "prov-2", status: "DELIVERED" });
+          expect(first.status).toBe(200);
+          expect(first.body).toEqual({ updated: 1 });
+          expect((await report({ id: "prov-2", status: "DELIVERED" })).body).toEqual({ updated: 0 }); // a retry
+          expect((await report({ id: "prov-2", status: "failed" })).body).toEqual({ updated: 0 }); // too late to change
+          const after = await Message.findById(message._id).select("+deliveries");
+          expect(after.deliveries[0].status).toBe("delivered");
+          expect(after.tally).toMatchObject({ tracked: 1, delivered: 1, failed: 0 });
+        });
+
+        it("counts failures, ignores unknown ids and 'still pending' reports", async () => {
+          const message = await sendOne({ data: [{ id: "prov-3" }, { id: "prov-4" }] });
+          const res = await report([
+            { message_id: "prov-3", status: "Failed" },
+            { message_id: "prov-4", status: "queued" },
+            { message_id: "nobody-sent-this", status: "delivered" },
+          ]);
+          expect(res.body).toEqual({ updated: 1 });
+          const after = await Message.findById(message._id).select("+deliveries");
+          expect(after.tally).toMatchObject({ tracked: 2, delivered: 0, failed: 1 });
+        });
+
+        it("needs the shared secret, and does not exist when none is set", async () => {
+          expect((await report({ id: "x", status: "delivered" }, "wrong")).status).toBe(401);
+          expect((await report({ id: "x", status: "delivered" }, undefined)).status).toBe(401);
+          const viaHeader = await request(app).post(`${base}/delivery-reports/sms`).set("x-webhook-secret", KEY).send({ id: "x", status: "delivered" });
+          expect(viaHeader.status).toBe(200);
+          delete process.env.DELIVERY_WEBHOOK_SECRET;
+          expect((await report({ id: "x", status: "delivered" }, "anything")).status).toBe(404);
+        });
+
+        it("the message list shows the counts but not every entry", async () => {
+          await sendOne({ data: [{ id: "prov-5" }] });
+          const list = await as(request(app).get(`${base}/messages`), adminTok);
+          const mine = list.body.find((m) => m.tally?.tracked === 1);
+          expect(mine).toBeTruthy();
+          expect(mine.deliveries).toBeUndefined();
+        });
       });
 
       it("a group with nobody to send to is a 422 and nothing is sent or stored", async () => {
@@ -178,7 +247,7 @@ describe("schools, messages and fees authorization (finding C-6)", () => {
         sendMail.mockResolvedValueOnce(false);
         const res = await bulk({ type: "both", group: "students" });
         expect(res.status).toBe(502);
-        expect(res.body).toMatch(/sent to 1 phone number, but the email could not be sent/);
+        expect(res.body).toMatch(/accepted for 1 phone number, but the email could not be sent/);
       });
 
       it("the teachers group reaches active teachers of this school (it used to reach nobody)", async () => {

@@ -90,3 +90,28 @@ from that one API host. They now read three optional variables (`common/cookies.
 **Effect on people already signed in:** the browser treats the new cookie as the same cookie
 and replaces it at the next sign-in; nobody needs to do anything. If a staff member sees
 "Session expired" right after the change, signing in again fixes it.
+
+## SMS delivery reports (DELIVERY_WEBHOOK_SECRET)
+
+A message now shows what the SMS provider said happened after it accepted the message
+(delivered, failed, still waiting). The provider has to call the API back for that.
+
+1. Set `DELIVERY_WEBHOOK_SECRET` to a long random value in the API's environment. With it
+   empty the callback address does not exist and messages simply show *accepted*.
+2. In your SMS provider's dashboard, set the delivery-report (callback) address to
+   `https://<your-api>/api/frebbys/v1/delivery-reports/sms?key=<the secret>`
+   (or have it send the header `x-webhook-secret`).
+3. Send one test SMS to yourself and open the message: its dialog should show
+   *N delivered* a short time later. If it says *No delivery report is available*, the
+   provider's answer to a send carried no message id, or it calls back with other field
+   names: send me one real request and one real callback body (hide the phone numbers) and
+   the reader in `common/deliveryReports.js` gets those names.
+
+Email cannot be confirmed: a mail server only says it accepted the message.
+
+## Migration 003: event photos
+
+`scripts/migrations/003-event-photos.js` moves photos that older events hold inside their
+record to uploaded files (storage settings as for the API). Take a backup, run it without
+`--apply` to see how many events and how many MB are affected, then with `--apply`. It is
+safe to run twice. Events keep working before and after it.

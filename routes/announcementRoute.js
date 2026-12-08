@@ -25,6 +25,7 @@ const ANNOUNCEMENT_FIELDS = [
   "title",
   "description",
   "priority",
+  "group",
   "active",
 ];
 
@@ -32,11 +33,19 @@ const referencesOk = async (req, data) =>
   (data.session === undefined || (await sessionInSchool(req, data.session))) &&
   (data.term === undefined || (await termInSchool(req, data.term)));
 
-// Students only see announcements that are switched on; staff see all of them.
+// What a person may read. Administrators see everything. A student sees announcements that
+// are switched on and meant for everyone or for students; a teacher sees the ones meant for
+// everyone or for teachers. An announcement saved before audiences existed has no group and
+// counts as everyone.
 const visibleTo = (req) => {
   const principal = getPrincipal(req);
   const filter = { school: principal.schoolId };
-  if (principal.kind === "student") filter.active = { $ne: false };
+  if (principal.kind === "student") {
+    filter.active = { $ne: false };
+    filter.group = { $in: ["all", "students", null] };
+  } else if (principal.role === "teacher") {
+    filter.group = { $in: ["all", "teachers", null] };
+  }
   return filter;
 };
 
@@ -76,9 +85,9 @@ router.post(
   adminOnly,
   announcementRules(),
   asyncHandler(async (req, res) => {
-    // `group` only decides who is notified; it is not stored on the announcement
-    const group = req.body?.group;
     const newAnnouncement = pickFields(req.body, ANNOUNCEMENT_FIELDS);
+    const group = newAnnouncement.group || "all";
+    newAnnouncement.group = group;
     if (!(await referencesOk(req, newAnnouncement))) return res.status(403).json(FORBIDDEN);
 
     const principal = getPrincipal(req);
@@ -97,7 +106,11 @@ router.post(
 
     // Recipients are limited to THIS school (this used to notify every user and
     // student of every school, and pushed an array in place of a student id)
-    const recipients = (await User.find({ school: principal.schoolId }, "_id")).map((u) => u._id);
+    // The audience decides who is told: staff for "teachers", students for "students", both for "all".
+    const recipients = [];
+    if (["all", "teachers"].includes(group)) {
+      (await User.find({ school: principal.schoolId }, "_id")).forEach((u) => recipients.push(u._id));
+    }
 
     if (["all", "students"].includes(group)) {
       const students = await StudentAuth.find({ school: principal.schoolId }, "_id");

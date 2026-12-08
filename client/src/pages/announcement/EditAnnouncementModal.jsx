@@ -33,6 +33,7 @@ const validationSchema = Yup.object().shape({
   priority: Yup.string()
     .oneOf(["high", "medium", "low", "default"])
     .required("Priority is required"),
+  group: Yup.string().oneOf(["all", "students", "teachers"]).required("Choose who it is for"),
 });
 
 const EditAnnouncementModal = ({ onClose }) => {
@@ -56,7 +57,7 @@ const EditAnnouncementModal = ({ onClose }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(validationSchema),
-    defaultValues: { title: "", description: "", priority: "medium" },
+    defaultValues: { title: "", description: "", priority: "medium", group: "all" },
   });
 
   useEffect(() => {
@@ -65,6 +66,8 @@ const EditAnnouncementModal = ({ onClose }) => {
       title: announcement.data.title || "",
       description: announcement.data.description || "",
       priority: announcement.data.priority || "medium",
+      // an announcement saved before audiences existed was for everyone
+      group: announcement.data.group || "all",
     });
   }, [announcement.data, reset]);
 
@@ -180,6 +183,25 @@ const EditAnnouncementModal = ({ onClose }) => {
                     {errors.priority && (
                       <FormHelperText>{errors.priority.message}</FormHelperText>
                     )}
+                  </FormControl>
+                )}
+              />
+
+              <Controller
+                name="group"
+                control={control}
+                render={({ field }) => (
+                  <FormControl fullWidth margin="normal" error={!!errors.group}>
+                    <InputLabel id="edit-announcement-group">Broadcast to</InputLabel>
+                    <Select {...field} labelId="edit-announcement-group" label="Broadcast to">
+                      <MenuItem value="all">Everyone</MenuItem>
+                      <MenuItem value="students">Students</MenuItem>
+                      <MenuItem value="teachers">Teachers</MenuItem>
+                    </Select>
+                    <FormHelperText>
+                      {errors.group?.message ||
+                        "Changing this changes who can read it. People already notified are not notified again."}
+                    </FormHelperText>
                   </FormControl>
                 )}
               />

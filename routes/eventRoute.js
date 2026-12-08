@@ -14,9 +14,13 @@ const {
 } = require('../middlewares/authorize');
 const { sessionInSchool, termInSchool } = require('../middlewares/tenant');
 const { withPagination } = require('../common/pagination');
-const { eventRules, blankDatesToNull, notifySafely } = require('../common/communications');
+const { eventRules, blankDatesToNull, notifySafely, isInlinePhoto } = require('../common/communications');
+const { createImageUpload } = require('../middlewares/upload');
+const { uploadFile } = require('../config/uploadFile');
 
 const adminOnly = requireRoleEnforced('administrator');
+const upload = createImageUpload('events');
+const INLINE_PHOTO = 'Upload the photo instead of sending it inside the event.';
 const FORBIDDEN = 'You do not have permission to perform this action.';
 const EVENT_FIELDS = [
   'session',
@@ -78,6 +82,18 @@ router.get(
   })
 );
 
+//PUT event photo: stores the image and returns its address (the event keeps only that)
+router.put(
+  '/photo',
+  adminOnly,
+  upload.single('photo'),
+  asyncHandler(async (req, res) => {
+    if (_.isEmpty(req.file)) return res.status(400).json('Please choose a photo.');
+    const url = await uploadFile(req.file.filename, 'events/');
+    res.status(200).json(url);
+  })
+);
+
 //POST event
 router.post(
   '/',
@@ -85,6 +101,7 @@ router.post(
   eventRules(),
   asyncHandler(async (req, res) => {
     const newEvent = blankDatesToNull(pickFields(req.body, EVENT_FIELDS));
+    if (isInlinePhoto(newEvent.album)) return res.status(400).json(INLINE_PHOTO);
     if (!(await referencesOk(req, newEvent))) return res.status(403).json(FORBIDDEN);
 
     const principal = getPrincipal(req);
@@ -133,6 +150,14 @@ router.put(
 
     if (!isValidObjectId(_id)) return res.status(404).json('Error occurred.Try again later...');
     if (!(await referencesOk(req, data))) return res.status(403).json(FORBIDDEN);
+
+    // An older event may still hold its photo inside the record. Sending that same photo back
+    // is "no change"; sending a different inline photo is refused.
+    if (isInlinePhoto(data.album)) {
+      const current = await Event.findOne({ _id, school: getPrincipal(req).schoolId }, 'album');
+      if (current && current.album === data.album) delete data.album;
+      else return res.status(400).json(INLINE_PHOTO);
+    }
 
     const updatedEvent = await Event.findOneAndUpdate(
       { _id, school: getPrincipal(req).schoolId },

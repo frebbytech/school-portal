@@ -11,6 +11,7 @@ const { logger } = require("./logger");
  *   to notify is logged but does not turn a saved item into an error.
  */
 const PRIORITIES = ["high", "medium", "low", "default"];
+const AUDIENCES = ["all", "students", "teachers"];
 const PRIORITY_COLORS = {
   high: "#ffcccb",
   medium: "#fff3cd",
@@ -25,6 +26,7 @@ const announcementRules = ({ optional = false } = {}) =>
     text("body", "title", { optional, max: 200 }),
     text("body", "description", { optional, max: 20000 }),
     oneOfValues("body", "priority", PRIORITIES, { optional: true }),
+    oneOfValues("body", "group", AUDIENCES, { optional: true }),
     boolean("body", "active", { optional: true })
   );
 
@@ -43,13 +45,26 @@ const endNotBeforeStart = body("end")
   })
   .withMessage("end must not be before start");
 
+// The photo is a stored file: the event keeps only its web address. A photo saved inside the
+// record by an older version (a data: address) is still accepted so an event can be re-saved
+// unchanged; the route refuses a NEW one.
+const isInlinePhoto = (value) => typeof value === "string" && value.startsWith("data:");
+const albumRule = body("album")
+  .optional({ values: "falsy" })
+  .custom((value) => {
+    if (typeof value !== "string") return false;
+    if (isInlinePhoto(value)) return value.length <= 500000;
+    return value.length <= 2000 && /^https?:\/\/\S+$/.test(value);
+  })
+  .withMessage("album must be the address of an uploaded photo");
+
 const eventRules = ({ optional = false } = {}) =>
   validate(
     text("body", "title", { optional, max: 200 }),
     text("body", "description", { optional, max: 20000 }),
     text("body", "type", { optional: true, min: 0, max: 100 }),
     text("body", "caption", { optional: true, min: 0, max: 500 }),
-    text("body", "album", { optional: true, min: 0, max: 500000 }),
+    albumRule,
     boolean("body", "active", { optional: true }),
     // an empty string means "no date" (the form sends "" when the field is left blank)
     optionalDate("start"),
@@ -77,7 +92,9 @@ const notifySafely = async (Notification, notifications, what) => {
 };
 
 module.exports = {
+  isInlinePhoto,
   PRIORITIES,
+  AUDIENCES,
   PRIORITY_COLORS,
   bgColorFor,
   announcementRules,

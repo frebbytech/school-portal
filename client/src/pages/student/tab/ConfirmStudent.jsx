@@ -18,7 +18,7 @@ import StudentViewItem from "./StudentViewItem";
 import { useNavigate } from "react-router-dom";
 import { newStudentDefaultValues } from "@/config/initialValues";
 
-function ConfirmStudent({ watch, isPending, id, hideSaveBtn, reset }) {
+function ConfirmStudent({ watch, isPending, id, hideSaveBtn, reset, onStartAnother }) {
   const { personal, photo, medical, parent, academic } = watch();
   const { school_info } = use(UserContext);
   const componentRef = useRef();
@@ -27,10 +27,9 @@ function ConfirmStudent({ watch, isPending, id, hideSaveBtn, reset }) {
   const reactToPrintFn = useReactToPrint({
     documentTitle: `Admission Form - ${personal?.surname} ${personal?.firstname} ${personal?.othername}`,
     contentRef: componentRef,
-    onAfterPrint: () => {
-      reset(newStudentDefaultValues);
-      localStorage.removeItem("active-add-student");
-    },
+    // The form is NOT cleared after printing: the browser reports a cancelled print the same way
+    // as a finished one, and clearing then left "View Student" without the class it needs.
+    // Clearing happens on "Add Another Student" or when the student is opened.
   });
 
   const legendStyle = {
@@ -87,6 +86,11 @@ function ConfirmStudent({ watch, isPending, id, hideSaveBtn, reset }) {
             >
               View Student
             </Button>
+            {onStartAnother && (
+              <Button variant="outlined" color="primary" onClick={onStartAnother}>
+                Add Another Student
+              </Button>
+            )}
           </>
         )}
       </Container>

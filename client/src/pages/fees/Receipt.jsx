@@ -270,6 +270,11 @@ export default function Receipt() {
                   {currencyFormatter(figures.outstanding)}
                 </Typography>
               </Box>
+              {figures.termOnly && (
+                <Typography fontSize={10} color="text.secondary" align="right">
+                  Older receipt: the balance is for this term only.
+                </Typography>
+              )}
             </Box>
           </Grid>
         </Grid>
