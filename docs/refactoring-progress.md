@@ -60,3 +60,7 @@ See row U7d in `ui-refactor-plan.md`. Branch `ui/u7d-fees-carry-over`. Owner rul
 ## 5av. Absence report: class filter, CSV, teacher access (2026-12-08)
 
 See row U7e in `ui-refactor-plan.md`. Branch `ui/u7e-absence-extras`. A class box, two CSV downloads (by class, students) and the page for teachers (their own classes only). Written, not run.
+
+## 5aw. Fix: calendar crash while events load (2026-12-08)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/calendar-loading-prop`. Both dashboards' calendars crashed while events loaded because a flag was passed to FullCalendar's `loading` callback; fixed, with a guard test in each app. Written, not run.
