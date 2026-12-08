@@ -4,7 +4,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
-import { Box, Tooltip } from "@mui/material";
+import { Box, LinearProgress, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { getAllEvents } from "../../api/eventAPI";
 import { useQuery } from "@tanstack/react-query";
@@ -128,6 +128,8 @@ function CustomEvent() {
         p: 2,
       }}
     >
+      {/* FullCalendar's own `loading` prop is a callback, not a flag: a boolean there crashes it */}
+      {(events.isPending || holidays.isPending) && <LinearProgress aria-label="Loading events" sx={{ mb: 1 }} />}
       <FullCalendar
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="dayGridMonth"
@@ -185,7 +187,6 @@ function CustomEvent() {
             navigate(`/events/${extendedProps?._id}`);
           }
         }}
-        loading={events.isPending || holidays.isPending}
       />
 
       {/* <Popover
