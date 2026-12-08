@@ -197,7 +197,7 @@ function CustomizedMaterialTable({
                             </Button>
                           ) : (
                             <Tooltip title={addButtonText || "Add new"}>
-                              <IconButton onClick={() => onAddButtonClicked()}>
+                              <IconButton aria-label="Add" onClick={() => onAddButtonClicked()}>
                                 {addButtonIcon || (
                                   <AddCircleRounded
                                     color="primary"

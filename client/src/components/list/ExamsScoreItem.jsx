@@ -33,7 +33,7 @@ const ExamsScoreItem = ({ item, removeSubject, title }) => {
     <ListItemSecondaryAction sx={{ml:2,pl:2
     }}>
         {!title && (
-          <IconButton
+          <IconButton aria-label="Delete"
             className="ico"
             onClick={() => removeSubject(item.subject)}
            

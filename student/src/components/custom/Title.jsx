@@ -39,7 +39,7 @@ function Title({ title, subtitle, color, showBack, to, right }) {
                   my: 1,
                 }}
               >
-                <IconButton
+                <IconButton aria-label="Go back"
                   onClick={goBack}
                   sx={{ bgcolor: "rgba(1, 46, 84,0.1)" }}
                 >

@@ -321,6 +321,7 @@ const FeeMakePayment = () => {
           renderInput={(params) => (
             <TextField
               {...params}
+              inputProps={{ ...params.inputProps, "aria-label": "Search for student" }}
               placeholder="Search for student"
               error={Boolean(errors?.student)}
               helperText={errors?.student?._id?.message}

@@ -248,7 +248,7 @@ const ReportTemplates = () => {
                   alignItems: "center",
                 }}
               >
-                <IconButton
+                <IconButton aria-label="Close"
                   sx={{ position: "absolute", top: 10, right: 10 }}
                   onClick={() => setPreviewTemplate(null)}
                 >

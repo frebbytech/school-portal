@@ -26,6 +26,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import EventSkeleton from "@/components/skeleton/EventSkeleton";
 import { useAuth } from "@/hooks/useAuth";
 import QueryError from "@/components/QueryError";
+import { clickable } from "@/lib/a11y";
 
 const pageSize = 10;
 const MoreEvents = () => {
@@ -194,7 +195,7 @@ const MoreEvents = () => {
                       backgroundColor: event?.bgColor,
                       cursor: "pointer",
                     }}
-                    onClick={() => handleViewEvent(event?._id)}
+                    {...clickable(() => handleViewEvent(event?._id))}
                   >
                     <CardContent>
                       <Typography variant="h6" fontWeight="bold">

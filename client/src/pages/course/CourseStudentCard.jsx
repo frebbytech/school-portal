@@ -19,7 +19,7 @@ function CourseStudentCard({ data }) {
         title='Students'
         value={data?.students}
         icon={
-          <IconButton sx={{ bgcolor: 'success.lighter' }}>
+          <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: 'success.lighter' }}>
               <GroupsIcon
               sx={{
                 width: 20,
@@ -34,7 +34,7 @@ function CourseStudentCard({ data }) {
         title='Levels'
         value={data?.levels}
         icon={
-          <IconButton sx={{ bgcolor: 'error.lighter' }}>
+          <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: 'error.lighter' }}>
             <SubjectIcon
               sx={{
                 width: 20,
@@ -51,7 +51,7 @@ function CourseStudentCard({ data }) {
         title='Courses'
         value={data?.courses}
         icon={
-          <IconButton sx={{ bgcolor: 'info.lighter' }}>
+          <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: 'info.lighter' }}>
             <ListAltRounded
               sx={{
                 width: 20,

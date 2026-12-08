@@ -600,6 +600,7 @@ const Uploads = () => {
                   spacing={1}
                 >
                   <img
+                    alt={image?.name || "Selected upload"}
                     src={URL.createObjectURL(image)}
                     style={{
                       width: 80,

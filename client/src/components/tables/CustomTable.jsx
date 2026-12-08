@@ -40,7 +40,7 @@ const CustomTable = () => {
                 <TableCell>22</TableCell>
                 <TableCell>6</TableCell>
                 <TableCell>
-                  <IconButton>
+                  <IconButton aria-label="More actions">
                     <MoreVertRounded />
                   </IconButton>
                 </TableCell>
@@ -50,7 +50,7 @@ const CustomTable = () => {
                 <TableCell>22</TableCell>
                 <TableCell>6</TableCell>
                 <TableCell>
-                  <IconButton>
+                  <IconButton aria-label="More actions">
                     <MoreVertRounded />
                   </IconButton>
                 </TableCell>
@@ -60,7 +60,7 @@ const CustomTable = () => {
                 <TableCell>22</TableCell>
                 <TableCell>6</TableCell>
                 <TableCell>
-                  <IconButton>
+                  <IconButton aria-label="More actions">
                     <MoreVertRounded />
                   </IconButton>
                 </TableCell>

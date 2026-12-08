@@ -58,7 +58,7 @@ const AddSectionDropdown = () => {
   return (
     <>
       <Tooltip title="Add New">
-        <IconButton onClick={handleClick}>
+        <IconButton aria-label="Add new section" onClick={handleClick}>
           <AddToPhotos />
         </IconButton>
       </Tooltip>

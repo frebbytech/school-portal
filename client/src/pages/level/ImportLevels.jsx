@@ -280,7 +280,7 @@ const ImportLevels = ({ open, onClose }) => {
           >
             <Stack flexDirection="row" justifyContent="space-between">
               <Typography variant="h5">Import New Levels </Typography>
-              <IconButton onClick={onClose}>
+              <IconButton aria-label="Close" onClick={onClose}>
                 <Close />
               </IconButton>
             </Stack>
@@ -479,7 +479,7 @@ const ImportLevels = ({ open, onClose }) => {
                           </TableCell>
                           <TableCell>{item?.initials}</TableCell>
                           <TableCell>
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               onClick={() => handleDeleteFile(item?.initials)}
                             >
                               <DeleteIcon />

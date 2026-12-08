@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
 
 import { useDeleteNotification, useMarkAsRead } from "@/hooks/useNotifications";
+import { clickable } from "@/lib/a11y";
 
 function CustomNotificationItem({
   _id,
@@ -62,7 +63,7 @@ function CustomNotificationItem({
         backgroundColor: active ? "rgba(15, 199, 168, 0.1)" : "#fff",
       }}
     >
-      <div onClick={handleItemClick}>
+      <div {...clickable(handleItemClick)}>
         <Stack direction="row" justifyContent="space-between" py={1}>
           <Typography variant="body2" color="primary" fontWeight="bold">
             {title}
@@ -71,6 +72,7 @@ function CustomNotificationItem({
         </Stack>
         {album && (
           <img
+            alt=""
             src={album}
             style={{ width: "100%", height: "120px", objectFit: "cover" }}
             onClick={handleItemClick}

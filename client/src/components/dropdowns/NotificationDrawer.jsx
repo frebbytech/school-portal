@@ -75,7 +75,7 @@ const NotificationDrawer = ({ open, setOpen }) => {
             </IconButton>
           </Tooltip>
           <Tooltip title="Close">
-            <IconButton onClick={handleClose}>
+            <IconButton aria-label="Close" onClick={handleClose}>
               <Close />
             </IconButton>
           </Tooltip>

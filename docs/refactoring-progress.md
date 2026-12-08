@@ -64,3 +64,7 @@ See row U7e in `ui-refactor-plan.md`. Branch `ui/u7e-absence-extras`. A class bo
 ## 5aw. Fix: calendar crash while events load (2026-12-08)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/calendar-loading-prop`. Both dashboards' calendars crashed while events loaded because a flag was passed to FullCalendar's `loading` callback; fixed, with a guard test in each app. Written, not run.
+
+## 5ax. Accessibility and bundle pass (2026-12-08)
+
+See row U7f in `ui-refactor-plan.md`. Branch `ui/u7f-a11y-bundle`. Icon-only buttons named, images given `alt`, clickable cards made keyboard-usable (`lib/a11y.js`), guard tests in both apps; `xlsx` loaded on demand for header checks, editor stylesheet from `react-quill-new`, four dead files removed. The owner's uninstall list and a before/after build size are the remaining steps.

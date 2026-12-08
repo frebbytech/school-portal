@@ -242,7 +242,7 @@ const Grade = ({ setValue, data }) => {
                       </Button>
                     </TableCell>
                     <TableCell>
-                      <IconButton onClick={() => handleDeleteFile(index)}>
+                      <IconButton aria-label="Delete" onClick={() => handleDeleteFile(index)}>
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>

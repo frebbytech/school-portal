@@ -26,6 +26,7 @@ const SubjectItem = ({
       <ListItem>
         <TextField
           placeholder="code "
+          inputProps={{ "aria-label": `Code for ${name}` }}
           size="small"
           sx={{ width: 80, mr: 2 }}
           value={value}
@@ -62,7 +63,7 @@ const SubjectItem = ({
             }
           />
 
-          <IconButton onClick={() => removeSubject(name)}>
+          <IconButton aria-label="Delete" onClick={() => removeSubject(name)}>
             <DeleteOutline />
           </IconButton>
         </ListItemSecondaryAction>

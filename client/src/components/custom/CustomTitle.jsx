@@ -56,6 +56,7 @@ function CustomTitle({
             <>
               {img ? (
                 <img
+                  alt=""
                   src={img}
                   style={{
                     width: "40px",
@@ -80,7 +81,7 @@ function CustomTitle({
                   my: 1,
                 }}
               >
-                <IconButton
+                <IconButton aria-label="Go back"
                   onClick={goBack}
                   sx={{ bgcolor: "rgba(1, 46, 84,0.1)" }}
                 >
@@ -92,6 +93,7 @@ function CustomTitle({
               <>
                 {img ? (
                   <img
+                    alt=""
                     src={img}
                     style={{
                       width: "40px",

@@ -27,6 +27,7 @@ import {
 } from "@mui/material";
 import _ from "lodash";
 import { Link } from "react-router-dom";
+import { clickable } from "@/lib/a11y";
 
 export const SCHOOL_SESSION_COLUMN = (
   handleActive,
@@ -1461,7 +1462,7 @@ export const NOTIFICATIONS = (
             alignItems="center"
             py={3}
             pr={4}
-            onClick={() => handleViewNotification(data?._id)}
+            {...clickable(() => handleViewNotification(data?._id))}
           >
             <Avatar src={data?.album} sx={{ width: 80, height: 80 }} />
             <Stack flex={1}>
@@ -1480,10 +1481,10 @@ export const NOTIFICATIONS = (
             {/* <ArrowForwardIosRounded /> */}
           </Stack>
           <Stack justifyContent="flex-end" alignItems="center" direction="row">
-            <IconButton onClick={() => handleEditNotification(data?._id)}>
+            <IconButton aria-label="Edit" onClick={() => handleEditNotification(data?._id)}>
               <Edit />
             </IconButton>
-            <IconButton onClick={() => handleDeleteNotification(data?._id)}>
+            <IconButton aria-label="Delete" onClick={() => handleDeleteNotification(data?._id)}>
               <Delete />
             </IconButton>
           </Stack>

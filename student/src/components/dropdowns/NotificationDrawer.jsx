@@ -72,12 +72,12 @@ const NotificationDrawer = ({ open, setOpen }) => {
           </Stack>
 
           <Tooltip title="Refresh Notifications">
-            <IconButton>
+            <IconButton aria-label="Refresh Notifications">
               <Refresh onClick={() => refetch()} />
             </IconButton>
           </Tooltip>
           <Tooltip title="Close">
-            <IconButton onClick={handleClose}>
+            <IconButton aria-label="Close" onClick={handleClose}>
               <Close />
             </IconButton>
           </Tooltip>

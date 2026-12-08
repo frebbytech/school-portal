@@ -130,12 +130,12 @@ function SMSView() {
           py={1}
         >
           <Tooltip title={data?.active ? "Send again" : "Resend Message"}>
-            <IconButton onClick={onSend}>
+            <IconButton aria-label="Refresh" onClick={onSend}>
               <RefreshRounded />
             </IconButton>
           </Tooltip>
           <Tooltip title="Delete">
-            <IconButton onClick={handleDelete}>
+            <IconButton aria-label="Delete" onClick={handleDelete}>
               <DeleteForeverRounded />
             </IconButton>
             {/* <Button color="error" loading={dLoading} onClick={handleDelete}>

@@ -389,7 +389,7 @@ const StudentInfo = () => {
                     </Typography>
 
                     {index > 0 && (
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         sx={{ alignSelf: "flex-end" }}
                         onClick={() => remove(index)}
                         color="error"

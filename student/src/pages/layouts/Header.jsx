@@ -89,7 +89,7 @@ function Header() {
                 px: 1,
               }}
             >
-              <IconButton onClick={handleOpenBar}>
+              <IconButton aria-label="Open menu" onClick={handleOpenBar}>
                 <Menu />
               </IconButton>
             </Box>
@@ -103,19 +103,19 @@ function Header() {
             }}
           ></Box>
           <Tooltip title="Search">
-            <IconButton>
+            <IconButton aria-label="Search">
               <SearchRounded />
             </IconButton>
           </Tooltip>
           <Tooltip title="Add Note">
-            <IconButton onClick={() => setModalOpen(true)}>
+            <IconButton aria-label="View details" onClick={() => setModalOpen(true)}>
               <DescriptionRounded />
             </IconButton>
           </Tooltip>
 
           <div style={{ position: "relative" }}>
             <Tooltip title="Notifications">
-              <IconButton onClick={handleOpenNotificationDrawer}>
+              <IconButton aria-label="Notifications" onClick={handleOpenNotificationDrawer}>
                 <Badge badgeContent={activeNotifications?.length} color="error">
                   <NotificationsSharp />
                 </Badge>

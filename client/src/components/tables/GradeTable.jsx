@@ -48,7 +48,7 @@ const GradeTable = ({ data, removeGrade }) => {
               </TableCell>
               {removeGrade && (
                 <TableCell>
-                  <IconButton onClick={() => removeGrade(row.id)}>
+                  <IconButton aria-label="Delete" onClick={() => removeGrade(row.id)}>
                     <DeleteRounded color="error" />
                   </IconButton>
                 </TableCell>

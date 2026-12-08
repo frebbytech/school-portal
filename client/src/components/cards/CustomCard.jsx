@@ -14,7 +14,7 @@ function CustomCard({ title, subtitle, children }) {
           <Typography variant="body2" fontWeight="bold">
             {title}
           </Typography>
-          <IconButton color="secondary">
+          <IconButton aria-label="More actions" color="secondary">
             <MoreHorizRounded />
           </IconButton>
         </Stack>

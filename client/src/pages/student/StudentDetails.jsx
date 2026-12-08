@@ -117,7 +117,7 @@ const StudentDetails = () => {
             minWidth: 300,
           }}
         >
-          <IconButton sx={{ alignSelf: "flex-end" }} onClick={refetch}>
+          <IconButton aria-label="Refresh" sx={{ alignSelf: "flex-end" }} onClick={refetch}>
             <RefreshRounded />
           </IconButton>
           <Avatar

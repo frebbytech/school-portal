@@ -315,12 +315,12 @@ const MoreAnnouncements = () => {
         p={2}
         spacing={2}
       >
-        <IconButton onClick={() => refetch()} size="large">
+        <IconButton aria-label="Refresh" onClick={() => refetch()} size="large">
           <RefreshRounded sx={{ width: 32, height: 32 }} />
         </IconButton>
 
         {user?.role === "administrator" && selectedAnnouncements.length > 0 && (
-          <IconButton onClick={handleDeleteAnnouncements} size="large">
+          <IconButton aria-label="Delete" onClick={handleDeleteAnnouncements} size="large">
             <DeleteIcon sx={{ width: 32, height: 32 }} />
           </IconButton>
         )}
@@ -435,7 +435,7 @@ const MoreAnnouncements = () => {
                               gap: 1,
                             }}
                           >
-                            <IconButton
+                            <IconButton aria-label="Edit"
                               // color="primary"
                               onClick={() =>
                                 handleOpenEditAnnouncement(announcement._id)
@@ -443,7 +443,7 @@ const MoreAnnouncements = () => {
                             >
                               <EditIcon />
                             </IconButton>
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               // color="error"
                               onClick={() =>
                                 handleDeleteAnnouncement(announcement._id)

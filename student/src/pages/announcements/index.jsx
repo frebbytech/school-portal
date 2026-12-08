@@ -159,7 +159,7 @@ const Announcements = () => {
         img={announcement_ico}
         color="primary.main"
         right={
-          <IconButton onClick={refetch}>
+          <IconButton aria-label="Refresh" onClick={refetch}>
             <RefreshRounded />
           </IconButton>
         }

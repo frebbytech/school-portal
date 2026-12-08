@@ -18,7 +18,7 @@ function CourseAttendanceCard({ data }) {
         title='Present'
         value={data?.present}
         icon={
-          <IconButton sx={{ bgcolor: 'info.lighter' }}>
+          <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: 'info.lighter' }}>
             <Person3
               sx={{
                 width: 20,
@@ -33,7 +33,7 @@ function CourseAttendanceCard({ data }) {
         title='Absent '
         value={data?.absent}
         icon={
-          <IconButton sx={{ bgcolor: 'success.lighter' }}>
+          <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: 'success.lighter' }}>
             <SubjectIcon
               sx={{
                 width: 20,
@@ -48,7 +48,7 @@ function CourseAttendanceCard({ data }) {
         title='Unmarked'
         value={data?.unknown}
         icon={
-          <IconButton sx={{ bgcolor: 'warning.lighter' }}>
+          <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: 'warning.lighter' }}>
             <SubjectIcon
               sx={{
                 width: 20,

@@ -444,10 +444,10 @@ const Student = ({ watch, setValue, errors, setError, handleNext }) => {
                     <TableCell>{item?.fileName}</TableCell>
                     <TableCell>{item?.data?.length}</TableCell>
                     <TableCell>
-                      <IconButton onClick={() => handleOpenModal(index)}>
+                      <IconButton aria-label="Preview" onClick={() => handleOpenModal(index)}>
                         <PreviewIcon />
                       </IconButton>
-                      <IconButton onClick={() => handleDeleteFile(index)}>
+                      <IconButton aria-label="Delete" onClick={() => handleDeleteFile(index)}>
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>
@@ -521,7 +521,7 @@ const Student = ({ watch, setValue, errors, setError, handleNext }) => {
                       </TableCell>
                     ))}
                     <TableCell>
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         onClick={() => handleDeleteRow(i, row["indexnumber"])}
                       >
                         <DeleteIcon />

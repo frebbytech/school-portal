@@ -9,6 +9,7 @@ import {
 
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { NavLink } from "react-router-dom";
+import { clickable } from "@/lib/a11y";
 
 function HorizontalNavLinkItemCollapse({ title, children }) {
 
@@ -23,7 +24,7 @@ function HorizontalNavLinkItemCollapse({ title, children }) {
       <Tooltip title={title} placement="right">
         <NavLink className="mini-drawer-link" end>
           <Stack
-            onClick={handleCollapse}
+            {...clickable(handleCollapse)}
             direction="row"
             justifyContent="flex-start"
             alignItems="center"

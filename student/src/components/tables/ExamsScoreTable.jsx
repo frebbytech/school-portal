@@ -59,7 +59,7 @@ const ExamsScoreTable = ({ data, setData }) => {
                   </TableCell>
                 ))}
                 <TableCell>
-                  <IconButton onClick={() => handleRemoveSubject(row._id)}>
+                  <IconButton aria-label="Delete" onClick={() => handleRemoveSubject(row._id)}>
                     <DeleteRounded color="error" />
                   </IconButton>
                 </TableCell>

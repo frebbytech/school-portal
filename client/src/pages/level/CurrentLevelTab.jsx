@@ -178,7 +178,7 @@ const CurrentLevelTab = () => {
                 </Typography>
               </Box>
             </Box>
-            <IconButton sx={{ justifySelf: "flex-end" }} onClick={refetch}>
+            <IconButton aria-label="Refresh" sx={{ justifySelf: "flex-end" }} onClick={refetch}>
               <RefreshRounded
                 sx={{
                   width: { xs: 24, md: 40 },

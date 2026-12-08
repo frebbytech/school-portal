@@ -101,7 +101,7 @@ function TeacherCourses() {
               }}
             />
             <Tooltip title="Refresh Courses">
-              <IconButton onClick={courses.refetch}>
+              <IconButton aria-label="Refresh Courses" onClick={courses.refetch}>
                 <RefreshRounded />
               </IconButton>
             </Tooltip>

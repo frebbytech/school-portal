@@ -1,5 +1,4 @@
 import dayjs from "@/lib/dates";
-import * as XLSX from "xlsx";
 
 export const getItem = (key) => {
   return JSON.parse(localStorage.getItem(key));
@@ -95,6 +94,9 @@ export function generateRGBAColorsBetween(
 }
 
 export const validateExcelHeaders = async (file, expectedHeaders) => {
+  // Loaded here, not at the top: this file is imported by the side menu, so a top-level import
+  // would put the whole spreadsheet library in every page load.
+  const XLSX = await import("xlsx");
   const data = await file.arrayBuffer();
   const workbook = XLSX.read(data);
   const worksheet = workbook.Sheets[workbook.SheetNames[0]];

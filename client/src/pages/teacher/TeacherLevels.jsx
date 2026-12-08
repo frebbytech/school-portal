@@ -88,7 +88,7 @@ function TeacherLevels() {
             }}
           />
           <Tooltip title="Refresh Levels">
-            <IconButton>
+            <IconButton aria-label="Refresh Levels">
               <RefreshRounded />
             </IconButton>
           </Tooltip>

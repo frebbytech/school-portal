@@ -9,7 +9,7 @@ function CustomDialogTitle({ title, subtitle, onClose }) {
       <Stack direction='row' justifyContent='space-between' alignItems='center'>
         <Typography variant='h6'>{title}</Typography>
         {onClose && (
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseSharp />
           </IconButton>
         )}

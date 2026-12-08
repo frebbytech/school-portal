@@ -353,7 +353,7 @@ const Level = ({ watch, setValue, errors, handleNext }) => {
                     </TableCell>
                     <TableCell>{item?.initials}</TableCell>
                     <TableCell>
-                      <IconButton onClick={() => handleDeleteFile(index)}>
+                      <IconButton aria-label="Delete" onClick={() => handleDeleteFile(index)}>
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>

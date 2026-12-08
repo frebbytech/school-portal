@@ -169,7 +169,7 @@ const ViewExamsReports = () => {
           color="primary.main"
           right={
             <Stack direction="row" spacing={1}>
-              <IconButton
+              <IconButton aria-label="Refresh"
                 size="large"
                 onClick={() => {
                   reports.refetch();
@@ -179,6 +179,7 @@ const ViewExamsReports = () => {
               </IconButton>
               {/* 🔑 Toggle button */}
               <IconButton
+                aria-label={viewMode === "list" ? "Switch to grid view" : "Switch to list view"}
                 size="large"
                 onClick={() =>
                   setViewMode((prev) => (prev === "list" ? "grid" : "list"))
@@ -328,7 +329,7 @@ const ViewExamsReports = () => {
       )}
 
 
-      <IconButton onClick={handleScrollToTop} className="scroll-to-top-button">
+      <IconButton aria-label="Scroll to top" onClick={handleScrollToTop} className="scroll-to-top-button">
         <ArrowUpwardSharp />
       </IconButton>
     </>

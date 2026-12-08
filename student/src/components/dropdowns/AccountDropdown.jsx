@@ -31,7 +31,7 @@ export default function AccountDropdown() {
     <>
       <Box sx={{ display: "flex", alignItems: "center", textAlign: "center" }}>
         <Tooltip title="Account settings">
-          <IconButton
+          <IconButton aria-label="Account settings"
             onClick={handleClick}
             size="small"
             aria-controls={open ? "account-menu" : undefined}

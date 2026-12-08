@@ -52,7 +52,7 @@ const MiniSidebar = ({ open, setOpen }) => {
               <SchoolRounded sx={{ width: 64, height: 64 }} />
             )}
           </Link>
-          <IconButton sx={{ alignSelf: "flex-end" }} onClick={handleClose}>
+          <IconButton aria-label="Close" sx={{ alignSelf: "flex-end" }} onClick={handleClose}>
             <Close />
           </IconButton>
         </Stack>

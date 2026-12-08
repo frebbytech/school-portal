@@ -217,12 +217,12 @@ const TeacherView = () => {
                 ) : (
                   <>
                     <Tooltip title="Assign Level">
-                      <IconButton color="secondary" onClick={goToAssignLevel}>
+                      <IconButton aria-label="Assign Level" color="secondary" onClick={goToAssignLevel}>
                         <ListAlt />
                       </IconButton>
                     </Tooltip>
                     <Tooltip title=" Assign Course">
-                      <IconButton color="primary" onClick={goToAssignCourse}>
+                      <IconButton aria-label="Assign Course" color="primary" onClick={goToAssignCourse}>
                         <Person />
                       </IconButton>
                     </Tooltip>

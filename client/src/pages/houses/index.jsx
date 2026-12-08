@@ -78,7 +78,7 @@ export default function Houses() {
             >
               New House
             </Button>
-            <IconButton onClick={refetch} size="large">
+            <IconButton aria-label="Refresh" onClick={refetch} size="large">
               <RefreshRounded sx={{ width: 32, height: 32 }} />
             </IconButton>
           </>

@@ -8,7 +8,7 @@ const LevelSubjectItem = ({ subject, removeSubject }) => {
       <ListItem
         sx={{ mt: 3 }}
         secondaryAction={
-          <IconButton onClick={() => removeSubject(subject?._id)}>
+          <IconButton aria-label="Delete" onClick={() => removeSubject(subject?._id)}>
             <DeleteOutline />
           </IconButton>
         }

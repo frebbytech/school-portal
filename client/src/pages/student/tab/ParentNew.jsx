@@ -127,7 +127,7 @@ const ParentNew = ({ open, setOpen }) => {
                     {index + 1}
                   </Avatar>
                   {fields.length > 1 && (
-                    <IconButton
+                    <IconButton aria-label="Delete"
                       size="small"
                       color="error"
                       onClick={() => remove(index)}

@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/dates";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useDeleteNotification, useMarkAsRead } from "@/hooks/useNotifications";
+import { clickable } from "@/lib/a11y";
 
 function CustomNotificationItem({
   _id,
@@ -61,7 +62,7 @@ function CustomNotificationItem({
         backgroundColor: active ? "rgba(255, 192, 159, 0.1)" : "#fff",
       }}
     >
-      <div onClick={handleItemClick}>
+      <div {...clickable(handleItemClick)}>
         <Stack direction="row" justifyContent="space-between" py={1}>
           <Typography variant="body2" color='secondary' fontWeight="bold">
             {title}
@@ -70,6 +71,7 @@ function CustomNotificationItem({
         </Stack>
         {album && (
           <img
+            alt=""
             src={album}
             style={{ width: "100%", height: "120px", objectFit: "cover" }}
             onClick={handleItemClick}
@@ -122,20 +124,20 @@ function CustomNotificationItem({
         <Stack direction="row">
           {active ? (
             <Tooltip title="Mark as unread">
-              <IconButton onClick={handleMarkAsRead}>
+              <IconButton aria-label="Mark as unread" onClick={handleMarkAsRead}>
                 <LocalLibraryRoundedIcon />
               </IconButton>
             </Tooltip>
           ) : (
             <Tooltip title="Mark as read">
-              <IconButton>
+              <IconButton aria-label="Mark as read">
                 <LocalLibraryOutlinedIcon />
               </IconButton>
             </Tooltip>
           )}
 
           <Tooltip title="Remove">
-            <IconButton onClick={handleRemove}>
+            <IconButton aria-label="Delete" onClick={handleRemove}>
               <DeleteRounded />
             </IconButton>
           </Tooltip>

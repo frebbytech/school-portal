@@ -415,7 +415,7 @@ const Holidays = () => {
                   <strong>{eventInfo?.event?.extendedProps?.name}</strong>
 
                   <Box>
-                    <IconButton
+                    <IconButton aria-label="Edit"
                       onClick={() =>
                         handleViewHoliday({
                           id: eventInfo.event.id,
@@ -426,7 +426,7 @@ const Holidays = () => {
                     >
                       <Edit />
                     </IconButton>
-                    <IconButton
+                    <IconButton aria-label="Delete"
                       onClick={() =>
                         handleDeleteHoliday(
                           eventInfo.event?.extendedProps?._id,

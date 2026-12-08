@@ -33,7 +33,7 @@ const ViewScoreSheet = ({ open, setOpen, reportDetails }) => {
         subtitle="Show details of student performance"
         color="primary.main"
         right={
-          <IconButton size="large" onClick={handleClose}>
+          <IconButton aria-label="Close" size="large" onClick={handleClose}>
             <Close sx={{ width: 36, height: 36 }} />
           </IconButton>
         }

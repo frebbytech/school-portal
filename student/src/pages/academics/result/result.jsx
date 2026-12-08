@@ -163,7 +163,7 @@ function Result() {
                       </Typography>
                     </Box>
                   </Box>
-                  <IconButton
+                  <IconButton aria-label="Refresh"
                     sx={{ justifySelf: "flex-end" }}
                     onClick={exams.refetch}
                   >

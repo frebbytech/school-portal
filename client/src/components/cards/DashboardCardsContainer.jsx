@@ -64,7 +64,7 @@ function DashboardCardsContainer() {
           title="Students"
           value={info?.data?.students}
           icon={
-            <IconButton sx={{ bgcolor: "error.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "error.lighter" }}>
               <GroupsIcon
                 sx={{
                   width: 20,
@@ -80,7 +80,7 @@ function DashboardCardsContainer() {
           title="Tutors"
           value={info?.data?.teachers}
           icon={
-            <IconButton sx={{ bgcolor: "info.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "info.lighter" }}>
               <Person3
                 sx={{
                   width: 20,
@@ -95,7 +95,7 @@ function DashboardCardsContainer() {
           title="Levels"
           value={info?.data?.levels}
           icon={
-            <IconButton sx={{ bgcolor: "success.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "success.lighter" }}>
               <SubjectIcon
                 sx={{
                   width: 20,
@@ -110,7 +110,7 @@ function DashboardCardsContainer() {
           title="Courses"
           value={info?.data?.courses}
           icon={
-            <IconButton sx={{ bgcolor: "warning.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "warning.lighter" }}>
               <ClassIcon
                 sx={{
                   width: 20,

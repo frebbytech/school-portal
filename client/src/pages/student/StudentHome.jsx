@@ -70,7 +70,7 @@ const StudentHome = () => {
           title="Students"
           value={studentDetails.data?.students}
           icon={
-            <IconButton sx={{ bgcolor: "secondary.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "secondary.lighter" }}>
               <Person
                 sx={{
                   width: 20,
@@ -85,7 +85,7 @@ const StudentHome = () => {
           title="Males"
           value={studentDetails.data?.males}
           icon={
-            <IconButton sx={{ bgcolor: "warning.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "warning.lighter" }}>
               <Person
                 sx={{
                   width: 20,
@@ -101,7 +101,7 @@ const StudentHome = () => {
           title="Females"
           value={studentDetails.data?.females}
           icon={
-            <IconButton sx={{ bgcolor: "info.lighter" }}>
+            <IconButton component="span" aria-hidden="true" tabIndex={-1} sx={{ bgcolor: "info.lighter" }}>
               <Person
                 sx={{
                   width: 20,

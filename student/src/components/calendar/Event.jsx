@@ -8,6 +8,7 @@ import dayjs from "@/lib/dates";
 import { EventRounded  } from "@mui/icons-material";
 import QueryError from "@/components/QueryError";
 import EventSkeleton from "@/components/skeleton/EventSkeleton";
+import { clickable } from "@/lib/a11y";
 
 const Event = () => {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ const Event = () => {
                   borderRadius: 2,
                   cursor: "pointer",
                 }}
-                onClick={() => handleOpenModal(event._id)}
+                {...clickable(() => handleOpenModal(event._id))}
               >
                 <CardContent>
                   <Typography variant="body1" fontWeight="bold">

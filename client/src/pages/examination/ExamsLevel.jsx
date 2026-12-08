@@ -283,7 +283,7 @@ const ExamsLevel = ({ type }) => {
                 )}
               </Box>
             </Box>
-            <IconButton
+            <IconButton aria-label="Refresh"
               sx={{ justifySelf: "flex-end" }}
               onClick={examDetails.refetch}
             >

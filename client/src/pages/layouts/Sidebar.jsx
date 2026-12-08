@@ -80,7 +80,7 @@ const Sidebar = () => {
         }}
       >
         <Stack alignItems={{ xs: "left", md: "center" }} pb={2} spacing={2}>
-          <IconButton
+          <IconButton aria-label={toggleWidth ? "Expand sidebar" : "Collapse sidebar"}
             edge="end"
             sx={{
               alignSelf: toggleWidth ? "center" : "flex-end",

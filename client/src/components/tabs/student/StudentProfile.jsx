@@ -180,17 +180,17 @@ const StudentProfile = ({ levelName, student, parents }) => {
           ) : (
             <>
               <Tooltip title="Edit Profile">
-                <IconButton onClick={openStudentEdit}>
+                <IconButton aria-label="Edit Profile" onClick={openStudentEdit}>
                   <EditRounded />
                 </IconButton>
               </Tooltip>
               <Tooltip title="View Parent Info">
-                <IconButton onClick={() => setOpenViewParent(true)}>
+                <IconButton aria-label="View Parent Info" onClick={() => setOpenViewParent(true)}>
                   <Person />
                 </IconButton>
               </Tooltip>
               <Tooltip title="Medical History">
-                <IconButton onClick={handleOpenMedicalHistory}>
+                <IconButton aria-label="Medical History" onClick={handleOpenMedicalHistory}>
                   <MedicalInformationRounded />
                 </IconButton>
               </Tooltip>

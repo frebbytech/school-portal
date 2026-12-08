@@ -27,7 +27,7 @@ const LevelItem = ({ name, removeSubject }) => {
             gap: 1,
           }}
         >
-          <IconButton onClick={() => removeSubject(name)}>
+          <IconButton aria-label="Delete" onClick={() => removeSubject(name)}>
             <DeleteOutline />
           </IconButton>
         </ListItemSecondaryAction>

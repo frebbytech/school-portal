@@ -62,7 +62,7 @@ function CourseHome() {
         color="primary.main"
         right={
           <Tooltip title="Refresh">
-            <IconButton>
+            <IconButton aria-label="Refresh">
               <Refresh
                 onClick={dashboardInfo?.refetch}
                 sx={{ width: 36, height: 36 }}

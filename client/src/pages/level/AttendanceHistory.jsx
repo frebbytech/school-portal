@@ -165,7 +165,7 @@ function AttendanceHistory() {
                     </TableCell>
                     <TableCell>
                       {attendance.createdBy?.id === user.id && (
-                        <IconButton
+                        <IconButton aria-label="Delete"
                           color="error"
                           onClick={() =>
                             handleDeleteAttendance(attendance?._id)

@@ -163,17 +163,17 @@ const UserView = () => {
           <Stack width="100%" justifyContent="flex-end" alignItems="flex-end">
             <ButtonGroup>
               <Tooltip title="Refresh User Profile Information">
-                <IconButton onClick={user.refetch}>
+                <IconButton aria-label="Refresh User Profile Information" onClick={user.refetch}>
                   <RefreshRounded />
                 </IconButton>
               </Tooltip>
               <Tooltip title="Edit User Profile">
-                <IconButton onClick={handleEditUser}>
+                <IconButton aria-label="Edit User Profile" onClick={handleEditUser}>
                   <Edit />
                 </IconButton>
               </Tooltip>
               <Tooltip title="Update user Password">
-                <IconButton onClick={handleOpenUpdatePassword}>
+                <IconButton aria-label="Update user Password" onClick={handleOpenUpdatePassword}>
                   <PasswordRounded />
                 </IconButton>
               </Tooltip>
