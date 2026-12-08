@@ -1,7 +1,7 @@
 import { FormHelperText, FormLabel } from "@mui/material";
 import React, { useRef } from "react";
 import ReactQuill from "react-quill-new";
-import "react-quill-new/dist/quill.snow.css";
+import "quill/dist/quill.snow.css";
 
 function TextEditor({ label, value, setValue, touched, errors, ...props }) {
   const quillRef = useRef(null);
