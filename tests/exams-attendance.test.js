@@ -231,6 +231,7 @@ describe("exam scores and attendance correctness (Stage 9)", () => {
       expect(res.body.totals).toMatchObject({ days: 2, marked: 4, present: 1, absent: 3, withReason: 2, noReason: 1 });
       const count = (code) => res.body.byReason.find((r) => r.code === code).count;
       expect([count("sick"), count("other"), count("")]).toEqual([1, 1, 1]);
+      expect(res.body.classes.map((c) => String(c.levelId))).toContain(String(level._id)); // offered for the class filter
       expect(res.body.byLevel).toHaveLength(1);
       expect(res.body.byLevel[0].absent).toBe(3);
       expect(res.body.topStudents[0].absent).toBeGreaterThanOrEqual(2);

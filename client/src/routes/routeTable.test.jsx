@@ -11,7 +11,7 @@ describe("route table", () => {
   it("gives teachers these screens", () => {
     expect(pathsFor("teacher")).toEqual([
       "/", "/about",
-      "/announcements", "/profile", "/notes",
+      "/announcements", "/profile", "/notes", "/attendance-report",
       "/course", "/course", "/course/assign", "/course/assign/:levelId", "/course/assign/:levelId/upload",
       "/course/level", "/course/level/:levelId", "/course/level/:levelId/reports", "/course/level/:levelId/student",
       "/course/level/:levelId/upload", "/course/level/:id/attendance", "/course/level/:id/history",

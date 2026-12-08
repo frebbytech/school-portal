@@ -349,6 +349,11 @@ const Sidebar = () => {
                   to="/course/assign"
                 />
               </NavLinkItemCollapse>
+              <DrawerItem
+                title={toggleWidth ? "" : "Absence Reasons"}
+                icon={<EventBusyRounded />}
+                to="/attendance-report"
+              />
               {school_info.permissions?.includes(SCHOOL_PERMISSION.EVENTS) && (
                 <DrawerItem
                   title={toggleWidth ? "" : "Events"}

@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from "react";
 import {
   Box,
+  Button,
   Card,
   CardContent,
   LinearProgress,
+  MenuItem,
   Skeleton,
   Stack,
   Table,
@@ -20,7 +22,8 @@ import { getAbsenceReasonReport } from "@/api/attendanceAPI";
 import CustomTitle from "@/components/custom/CustomTitle";
 import QueryError from "@/components/QueryError";
 import { formatDate } from "@/lib/dates";
-import { periodProblem, share, topReason } from "@/lib/absenceReportView";
+import { classRows, fileName, periodProblem, share, studentRows, topReason } from "@/lib/absenceReportView";
+import { downloadCsv } from "@/lib/csv";
 
 const Stat = ({ title, value, note }) => (
   <Card variant="outlined">
@@ -57,16 +60,21 @@ const Section = ({ title, children }) => (
 function AbsenceReasons() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [level, setLevel] = useState("");
   const problem = periodProblem(from, to);
 
   const report = useQuery({
-    queryKey: ["absence-reasons", from, to],
-    queryFn: () => getAbsenceReasonReport({ from, to }),
+    queryKey: ["absence-reasons", from, to, level],
+    queryFn: () => getAbsenceReasonReport({ from, to, level }),
     enabled: !problem,
     refetchOnWindowFocus: false,
   });
 
+  // The page keeps the last good answer while a new class loads, so the class list does not vanish
+  const [shown, setShown] = useState(null);
+  if (report.data && report.data !== shown) setShown(report.data);
   const data = report.data;
+  const classes = (report.data || shown)?.classes || [];
   const labels = useMemo(() => Object.fromEntries((data?.byReason || []).map((r) => [r.code, r.label])), [data]);
   const totals = data?.totals;
 
@@ -97,6 +105,20 @@ function AbsenceReasons() {
           helperText={problem || "Leave both blank for the current term"}
           slotProps={{ inputLabel: { shrink: true } }}
         />
+        <TextField
+          select
+          size="small"
+          label="Class"
+          value={level}
+          onChange={(e) => setLevel(e.target.value)}
+          sx={{ minWidth: 180 }}
+          helperText={classes.length ? " " : "Classes with registers appear here"}
+        >
+          <MenuItem value="">All classes</MenuItem>
+          {classes.map((c) => (
+            <MenuItem key={c.levelId} value={c.levelId}>{c.levelName}</MenuItem>
+          ))}
+        </TextField>
       </Stack>
 
       {report.isPending && !problem && <Skeleton variant="rounded" height={260} aria-busy="true" />}
@@ -112,9 +134,20 @@ function AbsenceReasons() {
 
       {data && data.range && totals.marked > 0 && (
         <>
-          <Typography variant="body2" color="text.secondary">
-            {formatDate(data.range.from, "D MMM YYYY")} to {formatDate(data.range.to, "D MMM YYYY")}
-          </Typography>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ sm: "center" }} justifyContent="space-between">
+            <Typography variant="body2" color="text.secondary">
+              {formatDate(data.range.from, "D MMM YYYY")} to {formatDate(data.range.to, "D MMM YYYY")}
+              {level && classes.find((c) => c.levelId === level) ? `, ${classes.find((c) => c.levelId === level).levelName}` : ""}
+            </Typography>
+            <Stack direction="row" spacing={1}>
+              <Button size="small" variant="outlined" onClick={() => downloadCsv(fileName("by-class", data.range), classRows(data))}>
+                Download by class (CSV)
+              </Button>
+              <Button size="small" variant="outlined" onClick={() => downloadCsv(fileName("students", data.range), studentRows(data))}>
+                Download students (CSV)
+              </Button>
+            </Stack>
+          </Stack>
 
           <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" } }}>
             <Stat title="Absences" value={totals.absent} note={`${share(totals.absent, totals.marked)} of ${totals.marked} marks`} />

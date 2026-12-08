@@ -125,7 +125,7 @@ export const shellRoutes = [
     ],
   },
   { path: "/departments-houses", roles: ADMIN, permission: P.DEPARTMENTS_HOUSES, element: <Section /> },
-  { path: "/attendance-report", roles: ADMIN, component: pg.AbsenceReasons },
+  { path: "/attendance-report", roles: ["administrator", "teacher"], component: pg.AbsenceReasons },
   { path: "/promotion", roles: ADMIN, component: pg.Promotion },
   {
     path: "level", roles: ADMIN, component: pg.Level,

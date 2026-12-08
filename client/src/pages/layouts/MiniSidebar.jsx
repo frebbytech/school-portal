@@ -317,6 +317,13 @@ const MiniSidebar = ({ open, setOpen }) => {
               ]}
             />
 
+            <MiniDrawerItem
+              title="Absence Reasons"
+              to="/attendance-report"
+              icon={<EventBusyRounded />}
+              handleClose={handleClose}
+            />
+
             {school_info.permissions?.includes(SCHOOL_PERMISSION.EVENTS) && (
               <MiniDrawerItem
                 title={"Events"}

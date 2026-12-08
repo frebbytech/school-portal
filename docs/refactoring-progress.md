@@ -56,3 +56,7 @@ See row U7c in `ui-refactor-plan.md`. Branch `ui/u7c-promotion-fees`. The promot
 ## 5au. Fees carried to the next term (2026-12-07)
 
 See row U7d in `ui-refactor-plan.md`. Branch `ui/u7d-fees-carry-over`. Owner rule: a student who was in a class in an earlier term owes that term's unpaid fee in the next, even with no fee record; a student who joined later is not charged for earlier terms. Payment screen and promotion preview use one rule. Arrears will rise for students with no records: check a few classes before deploying. Written, not run.
+
+## 5av. Absence report: class filter, CSV, teacher access (2026-12-08)
+
+See row U7e in `ui-refactor-plan.md`. Branch `ui/u7e-absence-extras`. A class box, two CSV downloads (by class, students) and the page for teachers (their own classes only). Written, not run.

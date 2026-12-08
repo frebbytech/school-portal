@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -26,6 +26,7 @@ const report = {
     { code: "travel", label: "Travel", count: 5 },
     { code: "", label: "No reason given", count: 5 },
   ],
+  classes: [{ levelId: "L1", levelName: "Class 1A" }, { levelId: "L2", levelName: "Class 2A" }],
   byLevel: [{ levelId: "L1", levelName: "Class 1A", absent: 20, byReason: { sick: 10, travel: 5, "": 5 } }],
   topStudents: [{ _id: "s1", fullName: "Ama Mensah", levelName: "Class 1A", absent: 4 }],
 };
@@ -69,5 +70,21 @@ describe("absence reasons report", () => {
     server.use(http.get(`${base}/attendances/reasons-report`, () => HttpResponse.json({ message: "Down" }, { status: 500 })));
     renderIt();
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the absence report");
+  });
+
+  it("asks for one class when it is chosen and offers the download buttons", async () => {
+    const asked = [];
+    server.use(
+      http.get(`${base}/attendances/reasons-report`, ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get("level"));
+        return HttpResponse.json(report);
+      })
+    );
+    renderIt();
+    expect(await screen.findByRole("button", { name: "Download by class (CSV)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download students (CSV)" })).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Class"));
+    await userEvent.click(await screen.findByRole("option", { name: "Class 2A" }));
+    await waitFor(() => expect(asked).toContain("L2"));
   });
 });

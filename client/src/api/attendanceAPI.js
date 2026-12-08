@@ -106,12 +106,12 @@ export const getAttendanceHistory = async ({ id, session, term }) => {
 };
 
 // Absences counted by reason (current term unless from/to are given)
-export const getAbsenceReasonReport = async ({ from, to } = {}) => {
+export const getAbsenceReasonReport = async ({ from, to, level } = {}) => {
   try {
     const res = await api({
       method: 'GET',
       url: '/attendances/reasons-report',
-      params: { from: from || undefined, to: to || undefined },
+      params: { from: from || undefined, to: to || undefined, level: level || undefined },
     });
 
     return res.data;

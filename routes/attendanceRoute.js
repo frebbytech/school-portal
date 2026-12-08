@@ -78,26 +78,39 @@ router.get(
     if (from > to) return res.status(400).json("from must not be after to.");
     if (to - from > 366 * 24 * 3600 * 1000) return res.status(400).json("Choose a period of at most one year.");
 
-    let levels = await accessibleLevelIds(req);
+    const allowed = await accessibleLevelIds(req);
+    let levels = allowed;
     if (req.query.level) {
-      if (!isValidObjectId(req.query.level) || !levels.some((id) => String(id) === String(req.query.level))) {
+      if (!isValidObjectId(req.query.level) || !allowed.some((id) => String(id) === String(req.query.level))) {
         return res.status(403).json("You do not have permission to perform this action.");
       }
       levels = [req.query.level];
     }
 
+    // The classes that have a register in this period (whatever class is chosen), so the page
+    // can offer the whole list to pick from.
+    const inPeriod = await Attendance.distinct("level", {
+      date: { $gte: from, $lte: to },
+      level: { $in: allowed },
+      active: true,
+    });
+
     const [registers, levelDocs] = await Promise.all([
       Attendance.find({ date: { $gte: from, $lte: to }, level: { $in: levels }, active: true })
         .select("level status")
         .lean(),
-      Level.find({ _id: { $in: levels } }).select("level").lean(),
+      Level.find({ _id: { $in: [...new Set([...levels, ...inPeriod].map(String))] } }).select("level").lean(),
     ]);
-    const levelNames = Object.fromEntries(
-      levelDocs.map((l) => [String(l._id), `${l.level?.name || ""}${l.level?.type || ""}`])
-    );
+    const nameOf = (l) => `${l.level?.name || ""}${l.level?.type || ""}`;
+    const levelNames = Object.fromEntries(levelDocs.map((l) => [String(l._id), nameOf(l)]));
+    const classes = levelDocs
+      .filter((l) => inPeriod.some((id) => String(id) === String(l._id)))
+      .map((l) => ({ levelId: l._id, levelName: nameOf(l) }))
+      .sort((a, b) => a.levelName.localeCompare(b.levelName, undefined, { numeric: true }));
 
     res.status(200).json({
       range: { from, to },
+      classes,
       ...summarizeAbsences(registers, levelNames),
     });
   })
