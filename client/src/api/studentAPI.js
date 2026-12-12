@@ -222,3 +222,18 @@ export const disableStudentAccount = async ({ id, active }) => {
     throw normalizeApiError(error);
   }
 };
+
+// An administrator sets a student's password by hand. `mustChange` (default true) makes the
+// student choose their own at the next sign-in.
+export const setStudentPassword = async ({ id, password, mustChange = true }) => {
+  try {
+    const res = await api({
+      method: "PUT",
+      url: `/student-auth/${id}/password`,
+      data: { password, mustChange },
+    });
+    return res.data?.message ?? "Password set.";
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};

@@ -13,7 +13,8 @@ const crypto = require("crypto");
 const rateLimit = require("express-rate-limit");
 const { studentLoginLimiter } = require("../middlewares/rateLimiters");
 const { verifyJWT } = require("../middlewares/verifyJWT");
-const { getPrincipal, requireMember } = require("../middlewares/authorize");
+const { getPrincipal, requireMember, requireRoleEnforced } = require("../middlewares/authorize");
+const { logger } = require("../common/logger");
 const { isValidObjectId } = require("mongoose");
 const { refreshCookieOptions, clearCookieOptions } = require("../common/cookies");
 
@@ -491,6 +492,53 @@ router.post(
 
     res.json({ message: "Password changed" });
   }
+);
+
+// An administrator sets a student's password by hand (the student forgot it and cannot use the
+// emailed code, or has no email). `id` is the STUDENT's id (the one in the student page address).
+// Same school only; everything else answers the same 404, so ids cannot be probed. By default the
+// student must choose their own password at the next sign-in (`mustChangePassword`), because the
+// administrator now knows it. Any pending reset code is cancelled. A device the student is already
+// signed in on is not signed out (there is no server-side session list); it keeps working until its
+// refresh cookie expires.
+router.put(
+  "/:id/password",
+  verifyJWT,
+  requireRoleEnforced("administrator"),
+  expressAsyncHandler(async (req, res) => {
+    const { password, mustChange } = req.body || {};
+    if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+      return res.status(400).json({ message: "Password must be 8 to 128 characters." });
+    }
+    if (mustChange !== undefined && typeof mustChange !== "boolean") {
+      return res.status(400).json({ message: "mustChange must be true or false." });
+    }
+
+    const notFound = () => res.status(404).json({ message: "Student not found." });
+    if (!isValidObjectId(req.params.id)) return notFound();
+    const principal = getPrincipal(req);
+    const student = await Student.findOne({ _id: req.params.id, school: principal.schoolId }, "_id");
+    if (!student) return notFound();
+
+    // The sign-in account has the same id as the student (the login looks the student up by it)
+    const auth = await StudentAuth.findOne({ _id: student._id, school: principal.schoolId });
+    if (!auth) {
+      return res.status(404).json({ message: "This student has no sign-in account yet." });
+    }
+
+    auth.password = await bcrypt.hash(password, 10);
+    auth.mustChangePassword = mustChange === undefined ? true : mustChange;
+    clearResetState(auth);
+    await auth.save();
+
+    // Who did it and to whom, never the password
+    logger.info("administrator set a student password", { by: principal.id, student: String(student._id) });
+    res.json({
+      message: auth.mustChangePassword
+        ? "Password set. The student will be asked to choose a new one at the next sign-in."
+        : "Password set.",
+    });
+  })
 );
 
 module.exports = router;

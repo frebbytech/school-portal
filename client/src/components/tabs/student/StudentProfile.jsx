@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, use } from "react";
 import {
   AccountBoxRounded,
   DeleteForeverRounded,
@@ -32,8 +32,12 @@ import ChipItem from "@/components/list/ChipItem";
 import { IconButton, Tooltip, useMediaQuery, useTheme } from "@mui/material";
 import GlobalSpinner from "@/components/spinners/GlobalSpinner";
 import AcademicEdit from "@/pages/student/AcademicEdit";
+import StudentPasswordSection from "@/pages/student/StudentPasswordSection";
+import { UserContext } from "@/context/providers/UserProvider";
+import { USER_ROLE } from "@/mockup/columns/sessionColumns";
 const StudentProfile = ({ levelName, student, parents }) => {
   const { type, studentId } = useParams();
+  const { user } = use(UserContext);
   const { schoolSessionDispatch } = useContext(SchoolSessionContext);
   const { studentDispatch } = useContext(StudentContext);
   const queryClient = useQueryClient();
@@ -282,6 +286,8 @@ const StudentProfile = ({ levelName, student, parents }) => {
             {student?.active ? "Disable Account" : "Enable Account"}
           </Button>
         </Box>
+        {/* only administrators may set a password; the server enforces it too */}
+        {user?.role === USER_ROLE.ADMIN && <StudentPasswordSection student={student} />}
       </Box>
       <StudentEdit />
       <AcademicEdit />

@@ -72,3 +72,7 @@ See row U7f in `ui-refactor-plan.md`. Branch `ui/u7f-a11y-bundle`. Icon-only but
 ## 5ay. Known items closed (2026-12-08)
 
 See row U8 in `ui-refactor-plan.md`. Branch `ui/u8-known-items`. Announcement audience stored and enforced; event photos stored as files (migration 003); receipt balances worked out by the server; the admission form is no longer cleared by a cancelled print; SMS delivery reports (callback with a shared secret) so *accepted* and *delivered* are different. Open: your provider's real field names; report-card publishing is not tracked; email cannot be confirmed. Written, not run.
+
+## 5az. Administrators set a student's password (2026-12-12)
+
+See row U9 in `ui-refactor-plan.md`. Branch `ui/u9-student-password`. New administrator-only route and a Sign-in Password section on the student's profile; the student is asked to choose their own password at the next sign-in unless the box is unticked. Written, not run.
