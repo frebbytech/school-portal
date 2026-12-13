@@ -76,3 +76,7 @@ See row U8 in `ui-refactor-plan.md`. Branch `ui/u8-known-items`. Announcement au
 ## 5az. Administrators set a student's password (2026-12-12)
 
 See row U9 in `ui-refactor-plan.md`. Branch `ui/u9-student-password`. New administrator-only route and a Sign-in Password section on the student's profile; the student is asked to choose their own password at the next sign-in unless the box is unticked. Written, not run.
+
+## 5ba. Password notice and sign-out (2026-12-13)
+
+See row U10 in `ui-refactor-plan.md`. Branch `ui/u10-password-notify-signout`. The admin-set password can be sent by SMS and/or email to the student and/or parents (never stored or logged; the password is set even if sending fails). Sessions are ended with a per-student cut-off (`sessionsValidFrom`), not a per-device list. Written, not run.

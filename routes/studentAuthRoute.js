@@ -15,6 +15,12 @@ const { studentLoginLimiter } = require("../middlewares/rateLimiters");
 const { verifyJWT } = require("../middlewares/verifyJWT");
 const { getPrincipal, requireMember, requireRoleEnforced } = require("../middlewares/authorize");
 const { logger } = require("../common/logger");
+const { issuedBeforeCutoff } = require("../common/studentSessions");
+const School = require("../models/schoolModel");
+const Parent = require("../models/parentModel");
+const sendSMS = require("../config/sms/messenger").sendSMS;
+const sendMail = require("../config/mail/mailer");
+const { deliverMessage } = require("../common/messageDelivery");
 const { isValidObjectId } = require("mongoose");
 const { refreshCookieOptions, clearCookieOptions } = require("../common/cookies");
 
@@ -51,6 +57,64 @@ const codesMatch = (storedHash, code) => {
   const b = Buffer.from(hashResetCode(code), "hex");
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
+
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const NOTIFY_CHANNELS = ["none", "sms", "email", "both"];
+const NOTIFY_TO = ["student", "parents", "both"];
+
+// Send a new password to the student and/or their parents. The text is handed straight to the
+// providers: no Message record is created, so the password is never stored or logged here.
+async function notifyNewPassword({ student, schoolId, password, mustChange, channel, to }) {
+  const wantStudent = to === "student" || to === "both";
+  const wantParents = to === "parents" || to === "both";
+  const numbers = [];
+  const emails = [];
+  if (wantStudent) {
+    if (student.phonenumber) numbers.push(student.phonenumber);
+    if (student.email) emails.push(student.email);
+  }
+  if (wantParents) {
+    const parents = await Parent.find({ student: student._id, school: schoolId, active: { $ne: false } }, "phonenumber email").lean();
+    for (const p of parents) {
+      if (p.phonenumber) numbers.push(p.phonenumber);
+      if (p.email) emails.push(p.email);
+    }
+  }
+  const school = await School.findById(schoolId, "name").lean();
+  const title = "Your new school portal password";
+  const message =
+    `${school?.name ? school.name + ": " : ""}the school portal password for student ${student.indexnumber} ` +
+    `is now ${password}.` +
+    (mustChange ? " You will be asked to choose a new password when you sign in." : "") +
+    " Please keep it private.";
+  const type = channel === "both" ? "both" : channel;
+  const result = await deliverMessage({
+    type,
+    body: { title, message },
+    numbers: [...new Set(numbers)],
+    emails: [...new Set(emails)],
+    // The email body is HTML and the SMS body is plain text, so only the email copy is escaped
+    send: {
+      sms: sendSMS,
+      mail: (body, list) => sendMail({ ...body, message: escapeHtml(body.message) }, list),
+    },
+  });
+  const wording = {
+    sent: "The new password was accepted for delivery.",
+    partial: "The new password was accepted for some recipients, but not all.",
+    failed: "The new password could not be sent. Please give it to the student yourself.",
+    "no-recipients": "Nobody has a contact detail for that, so nothing was sent. Please give the password to the student yourself.",
+  };
+  return {
+    requested: true,
+    status: result.status,
+    sent: result.sent,
+    failed: result.failed,
+    message: wording[result.status] || wording.failed,
+  };
+}
 
 const clearResetState = (student) => {
   student.resetToken = null;
@@ -271,6 +335,10 @@ router.post("/refresh", async (req, res) => {
     const student = await StudentAuth.findById(decoded.id).select("-password");
 
     if (!student) return res.status(401).json({ message: "Invalid token" });
+    // Signed out from the school's side: the cookie must not renew anything
+    if (issuedBeforeCutoff(student.sessionsValidFrom, decoded.iat)) {
+      return res.status(401).json({ message: "Your session was ended. Please sign in again." });
+    }
     const authStudent = await Student.findById(student._id)
        .populate({
         path: "school",
@@ -506,18 +574,30 @@ router.put(
   verifyJWT,
   requireRoleEnforced("administrator"),
   expressAsyncHandler(async (req, res) => {
-    const { password, mustChange } = req.body || {};
+    const { password, mustChange, signOut, notify, notifyTo } = req.body || {};
     if (typeof password !== "string" || password.length < 8 || password.length > 128) {
       return res.status(400).json({ message: "Password must be 8 to 128 characters." });
     }
     if (mustChange !== undefined && typeof mustChange !== "boolean") {
       return res.status(400).json({ message: "mustChange must be true or false." });
     }
+    if (signOut !== undefined && typeof signOut !== "boolean") {
+      return res.status(400).json({ message: "signOut must be true or false." });
+    }
+    if (notify !== undefined && !NOTIFY_CHANNELS.includes(notify)) {
+      return res.status(400).json({ message: "notify must be none, sms, email or both." });
+    }
+    if (notifyTo !== undefined && !NOTIFY_TO.includes(notifyTo)) {
+      return res.status(400).json({ message: "notifyTo must be student, parents or both." });
+    }
 
     const notFound = () => res.status(404).json({ message: "Student not found." });
     if (!isValidObjectId(req.params.id)) return notFound();
     const principal = getPrincipal(req);
-    const student = await Student.findOne({ _id: req.params.id, school: principal.schoolId }, "_id");
+    const student = await Student.findOne(
+      { _id: req.params.id, school: principal.schoolId },
+      "_id indexnumber firstname phonenumber email"
+    );
     if (!student) return notFound();
 
     // The sign-in account has the same id as the student (the login looks the student up by it)
@@ -529,15 +609,63 @@ router.put(
     auth.password = await bcrypt.hash(password, 10);
     auth.mustChangePassword = mustChange === undefined ? true : mustChange;
     clearResetState(auth);
+    // Signing out is the default: whoever held the old password should not stay signed in
+    const endSessions = signOut !== false;
+    if (endSessions) auth.sessionsValidFrom = new Date();
     await auth.save();
 
     // Who did it and to whom, never the password
-    logger.info("administrator set a student password", { by: principal.id, student: String(student._id) });
-    res.json({
-      message: auth.mustChangePassword
+    logger.info("administrator set a student password", {
+      by: principal.id,
+      student: String(student._id),
+      signedOut: endSessions,
+      notify: notify || "none",
+    });
+
+    const parts = [
+      auth.mustChangePassword
         ? "Password set. The student will be asked to choose a new one at the next sign-in."
         : "Password set.",
-    });
+    ];
+    if (endSessions) parts.push("The student was signed out of every device.");
+
+    let notification = { requested: false };
+    if (notify && notify !== "none") {
+      notification = await notifyNewPassword({
+        student,
+        schoolId: principal.schoolId,
+        password,
+        mustChange: auth.mustChangePassword,
+        channel: notify,
+        to: notifyTo || "student",
+      });
+      parts.push(notification.message);
+    }
+
+    res.json({ message: parts.join(" "), signedOut: endSessions, notification });
+  })
+);
+
+// End a student's sessions on every device. There is no per-device list to pick from (see
+// common/studentSessions.js), so this is a cut-off: everything issued before now is refused.
+router.post(
+  "/:id/sign-out",
+  verifyJWT,
+  requireRoleEnforced("administrator"),
+  expressAsyncHandler(async (req, res) => {
+    const notFound = () => res.status(404).json({ message: "Student not found." });
+    if (!isValidObjectId(req.params.id)) return notFound();
+    const principal = getPrincipal(req);
+    const student = await Student.findOne({ _id: req.params.id, school: principal.schoolId }, "_id");
+    if (!student) return notFound();
+    const auth = await StudentAuth.findOne({ _id: student._id, school: principal.schoolId });
+    if (!auth) {
+      return res.status(404).json({ message: "This student has no sign-in account yet." });
+    }
+    auth.sessionsValidFrom = new Date();
+    await auth.save();
+    logger.info("administrator signed a student out", { by: principal.id, student: String(student._id) });
+    res.json({ message: "The student was signed out of every device." });
   })
 );
 

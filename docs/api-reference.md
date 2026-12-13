@@ -283,6 +283,7 @@ Common behaviour:
 |---|---|---|
 | GET | `/api/frebbys/v1/student-auth/:id` | staff or student |
 | PUT | `/api/frebbys/v1/student-auth/:id/password` | role-restricted |
+| POST | `/api/frebbys/v1/student-auth/:id/sign-out` | role-restricted |
 | POST | `/api/frebbys/v1/student-auth/change-password` | signed in |
 | POST | `/api/frebbys/v1/student-auth/confirm-reset-code` | public |
 | POST | `/api/frebbys/v1/student-auth/login` | public |
@@ -352,4 +353,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_212 endpoints._
+_213 endpoints._

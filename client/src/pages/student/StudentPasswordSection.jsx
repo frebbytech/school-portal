@@ -10,11 +10,12 @@ import {
   FormControlLabel,
   IconButton,
   InputAdornment,
+  MenuItem,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
-import { KeyRounded, VisibilityOffRounded, VisibilityRounded } from "@mui/icons-material";
+import { KeyRounded, LogoutRounded, VisibilityOffRounded, VisibilityRounded } from "@mui/icons-material";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -23,7 +24,7 @@ import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
 import ChipItem from "@/components/list/ChipItem";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import { setStudentPassword } from "@/api/studentAPI";
+import { setStudentPassword, signOutStudent } from "@/api/studentAPI";
 import { thrownMessage } from "@/lib/formErrors";
 
 export const studentPasswordSchema = object().shape({
@@ -35,9 +36,23 @@ export const studentPasswordSchema = object().shape({
     .required("Required*")
     .oneOf([ref("password"), null], "Passwords do not match"),
   mustChange: boolean(),
+  signOut: boolean(),
+  notify: string().oneOf(["none", "sms", "email", "both"]),
+  notifyTo: string().oneOf(["student", "parents", "both"]),
 });
 
-const EMPTY = { password: "", confirmPassword: "", mustChange: true };
+const EMPTY = {
+  password: "",
+  confirmPassword: "",
+  mustChange: true,
+  signOut: true,
+  notify: "none",
+  notifyTo: "student",
+};
+
+// Sending failed or reached nobody: the password is set, but the admin has to pass it on.
+const sendProblem = (notification) =>
+  !!notification?.requested && notification.status !== "sent";
 
 /** Administrators only: set a student's sign-in password by hand. */
 function StudentPasswordSection({ student }) {
@@ -49,6 +64,7 @@ function StudentPasswordSection({ student }) {
     control,
     handleSubmit,
     reset,
+    watch,
     setError,
     clearErrors,
     formState: { errors },
@@ -63,15 +79,24 @@ function StudentPasswordSection({ student }) {
   }, [open, reset]);
 
   const { mutate, isPending } = useMutation({ mutationFn: setStudentPassword });
+  const { mutate: signOutNow, isPending: signingOut } = useMutation({ mutationFn: signOutStudent });
   const close = () => setOpen(false);
+  const notify = watch("notify");
 
-  const onSubmit = ({ password, mustChange }) => {
+  const onSignOut = () =>
+    signOutNow(student?._id, {
+      onSuccess: (message) => schoolSessionDispatch(alertSuccess(message)),
+      onError: (error) => schoolSessionDispatch(alertError(error)),
+    });
+
+  const onSubmit = ({ password, mustChange, signOut, notify, notifyTo }) => {
     clearErrors("root.server");
     mutate(
-      { id: student?._id, password, mustChange },
+      { id: student?._id, password, mustChange, signOut, notify, notifyTo },
       {
-        onSuccess: (message) => {
-          schoolSessionDispatch(alertSuccess(message));
+        onSuccess: ({ message, notification }) => {
+          // A failed or empty send is shown as a warning so the admin passes the password on
+          schoolSessionDispatch(sendProblem(notification) ? alertError(message) : alertSuccess(message));
           close();
         },
         onError: (error) => {
@@ -109,7 +134,10 @@ function StudentPasswordSection({ student }) {
         If a student cannot sign in or cannot use the emailed reset code, you can set a new
         password for them here.
       </Typography>
-      <Box sx={{ display: "flex", justifyContent: "flex-end", py: 1 }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, py: 1, flexWrap: "wrap" }}>
+        <Button variant="outlined" startIcon={<LogoutRounded />} disabled={signingOut} onClick={onSignOut}>
+          {signingOut ? "Signing out..." : "Sign Out of All Devices"}
+        </Button>
         <Button variant="outlined" startIcon={<KeyRounded />} onClick={() => setOpen(true)}>
           Set Password
         </Button>
@@ -157,6 +185,48 @@ function StudentPasswordSection({ student }) {
                   />
                 )}
               />
+              <Controller
+                name="signOut"
+                control={control}
+                render={({ field: f }) => (
+                  <FormControlLabel
+                    control={<Checkbox checked={!!f.value} onChange={(e) => f.onChange(e.target.checked)} />}
+                    label="Sign the student out of all devices"
+                  />
+                )}
+              />
+              <Controller
+                name="notify"
+                control={control}
+                render={({ field: f }) => (
+                  <TextField {...f} select fullWidth size="small" label="Send the new password by">
+                    <MenuItem value="none">Do not send it</MenuItem>
+                    <MenuItem value="sms">SMS</MenuItem>
+                    <MenuItem value="email">Email</MenuItem>
+                    <MenuItem value="both">SMS and email</MenuItem>
+                  </TextField>
+                )}
+              />
+              {notify !== "none" && (
+                <>
+                  <Controller
+                    name="notifyTo"
+                    control={control}
+                    render={({ field: f }) => (
+                      <TextField {...f} select fullWidth size="small" label="Send it to">
+                        <MenuItem value="student">The student</MenuItem>
+                        <MenuItem value="parents">The student's parents</MenuItem>
+                        <MenuItem value="both">The student and parents</MenuItem>
+                      </TextField>
+                    )}
+                  />
+                  <Typography variant="caption" color="text.secondary">
+                    The message contains the password in plain text, so anyone who can read that phone
+                    or inbox will see it. It uses the contact details saved on the student and parent
+                    records. If nobody has one, the password is still set and you will be told.
+                  </Typography>
+                </>
+              )}
             </Stack>
           </DialogContent>
           <DialogActions>

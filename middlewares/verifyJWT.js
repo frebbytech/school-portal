@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const _ = require("lodash");
 const User = require("../models/userModel");
 const StudentAuth = require("../models/studentAuthModel");
+const { studentSessionEnded } = require("../common/studentSessions");
 
 const verifyJWT = (req, res, next) => {
   const authHeader =
@@ -24,6 +25,18 @@ const verifyJWT = (req, res, next) => {
   jwt.verify(token, process.env.JWT_SECRET, async (err, user) => {
     if (err) {
       return res.status(403).json("Session has expired.Please login again");
+    }
+
+    // A student token has no role. An administrator can end a student's sessions, so a student
+    // token is also checked against the student's cut-off time.
+    if (!user.role) {
+      try {
+        if (await studentSessionEnded(user)) {
+          return res.status(401).json("Your session was ended. Please sign in again.");
+        }
+      } catch (error) {
+        return next(error);
+      }
     }
 
     req.user = user;

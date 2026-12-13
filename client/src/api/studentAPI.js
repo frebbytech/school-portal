@@ -223,16 +223,40 @@ export const disableStudentAccount = async ({ id, active }) => {
   }
 };
 
-// An administrator sets a student's password by hand. `mustChange` (default true) makes the
-// student choose their own at the next sign-in.
-export const setStudentPassword = async ({ id, password, mustChange = true }) => {
+// An administrator sets a student's password by hand.
+//  - `mustChange` (default true): the student chooses their own at the next sign-in.
+//  - `signOut` (default true): the student is signed out of every device.
+//  - `notify` ("none" | "sms" | "email" | "both") and `notifyTo` ("student" | "parents" | "both"):
+//    send the new password by SMS and/or email. The password is set even if sending fails.
+// Resolves to { message, signedOut, notification } so the caller can tell whether sending worked.
+export const setStudentPassword = async ({
+  id,
+  password,
+  mustChange = true,
+  signOut = true,
+  notify = "none",
+  notifyTo = "student",
+}) => {
   try {
-    const res = await api({
-      method: "PUT",
-      url: `/student-auth/${id}/password`,
-      data: { password, mustChange },
-    });
-    return res.data?.message ?? "Password set.";
+    const data = { password, mustChange, signOut, notify };
+    if (notify !== "none") data.notifyTo = notifyTo;
+    const res = await api({ method: "PUT", url: `/student-auth/${id}/password`, data });
+    return {
+      message: res.data?.message ?? "Password set.",
+      signedOut: !!res.data?.signedOut,
+      notification: res.data?.notification ?? { requested: false },
+    };
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// Sign a student out of every device. There is no per-device list: everything issued before now
+// is refused, and the student can simply sign in again.
+export const signOutStudent = async (id) => {
+  try {
+    const res = await api({ method: "POST", url: `/student-auth/${id}/sign-out` });
+    return res.data?.message ?? "The student was signed out of every device.";
   } catch (error) {
     throw normalizeApiError(error);
   }

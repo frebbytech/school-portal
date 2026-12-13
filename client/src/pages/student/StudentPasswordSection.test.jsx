@@ -57,7 +57,7 @@ describe("StudentPasswordSection", () => {
     expect(screen.getByText("AMA MENSAH")).toBeInTheDocument();
     await fill("Fresh-pass-1");
     await userEvent.click(screen.getAllByRole("button", { name: "Set Password" }).at(-1));
-    await waitFor(() => expect(sent).toEqual({ password: "Fresh-pass-1", mustChange: true }));
+    await waitFor(() => expect(sent).toEqual({ password: "Fresh-pass-1", mustChange: true, signOut: true, notify: "none" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(dispatch).toHaveBeenCalled();
   });
@@ -68,9 +68,9 @@ describe("StudentPasswordSection", () => {
     setup();
     await openDialog();
     await fill("Fresh-pass-2");
-    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(screen.getByRole("checkbox", { name: /choose a new password/ }));
     await userEvent.click(screen.getAllByRole("button", { name: "Set Password" }).at(-1));
-    await waitFor(() => expect(sent).toEqual({ password: "Fresh-pass-2", mustChange: false }));
+    await waitFor(() => expect(sent).toEqual({ password: "Fresh-pass-2", mustChange: false, signOut: true, notify: "none" }));
   });
 
   it("does not send a short password or one that does not match", async () => {
@@ -109,5 +109,61 @@ describe("StudentPasswordSection", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await openDialog();
     expect(screen.getByLabelText("New Password")).toHaveValue("");
+  });
+
+  it("sends the new password by SMS to the parents when asked, and can leave sessions alone", async () => {
+    let sent;
+    server.use(
+      http.put(`${base}/student-auth/s1/password`, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ message: "Password set. The new password was accepted for delivery.", signedOut: false, notification: { requested: true, status: "sent" } });
+      })
+    );
+    const { dispatch } = setup();
+    await openDialog();
+    expect(screen.queryByLabelText("Send it to")).not.toBeInTheDocument();
+    await fill("Fresh-pass-5");
+    await userEvent.click(screen.getByRole("checkbox", { name: /signed out|Sign the student out/ }));
+    await userEvent.click(screen.getByLabelText("Send the new password by"));
+    await userEvent.click(await screen.findByRole("option", { name: "SMS" }));
+    await userEvent.click(await screen.findByLabelText("Send it to"));
+    await userEvent.click(await screen.findByRole("option", { name: "The student's parents" }));
+    expect(screen.getByText(/in plain text/)).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole("button", { name: "Set Password" }).at(-1));
+    await waitFor(() =>
+      expect(sent).toEqual({ password: "Fresh-pass-5", mustChange: true, signOut: false, notify: "sms", notifyTo: "parents" })
+    );
+    await waitFor(() => expect(dispatch.mock.calls[0][0].payload.severity).toBe("info"));
+  });
+
+  it("raises the alert as an error when the password could not be sent, but still closes", async () => {
+    server.use(
+      http.put(`${base}/student-auth/s1/password`, () =>
+        HttpResponse.json({
+          message: "Password set. Nobody has a contact detail for that, so nothing was sent. Please give the password to the student yourself.",
+          signedOut: true,
+          notification: { requested: true, status: "no-recipients" },
+        })
+      )
+    );
+    const { dispatch } = setup();
+    await openDialog();
+    await fill("Fresh-pass-6");
+    await userEvent.click(screen.getByLabelText("Send the new password by"));
+    await userEvent.click(await screen.findByRole("option", { name: "Email" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Set Password" }).at(-1));
+    await waitFor(() => expect(dispatch).toHaveBeenCalled());
+    expect(dispatch.mock.calls[0][0].payload.severity).toBe("error");
+    expect(dispatch.mock.calls[0][0].payload.message).toMatch(/give the password to the student yourself/);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("signs the student out of every device from the section", async () => {
+    let called = 0;
+    server.use(http.post(`${base}/student-auth/s1/sign-out`, () => (called++, HttpResponse.json({ message: "The student was signed out of every device." }))));
+    const { dispatch } = setup();
+    await userEvent.click(screen.getByRole("button", { name: "Sign Out of All Devices" }));
+    await waitFor(() => expect(called).toBe(1));
+    await waitFor(() => expect(dispatch.mock.calls[0][0].payload.message).toMatch(/signed out/));
   });
 });

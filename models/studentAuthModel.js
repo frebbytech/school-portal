@@ -22,6 +22,9 @@ const StudentAuthSchema = new mongoose.Schema(
     // True while the password is the system-generated default (phone / index number).
     // Informational: the portal can prompt for a change; cleared on password reset.
     mustChangePassword: { type: Boolean, default: false },
+    // Sessions (access and refresh tokens) issued before this moment are refused; set when an
+    // administrator signs the student out of every device (see common/studentSessions.js).
+    sessionsValidFrom: Date,
     // SHA-256 hash of the 6-digit reset code (never the code itself)
     resetToken: String,
     resetTokenExpiry: Date,
