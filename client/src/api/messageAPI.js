@@ -47,6 +47,17 @@ export const postMessage = async (newMessage) => {
   }
 };
 
+// Ask the SMS provider what happened to this message's SMS that are still "accepted".
+// Resolves to { checked, updated, tally, message }.
+export const refreshMessageDelivery = async (id) => {
+  try {
+    const res = await api({ method: "POST", url: `/messages/${id}/refresh-delivery` });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
 export const resendMessage = async (messageInfo) => {
   try {
     const res = await api({

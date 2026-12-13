@@ -107,6 +107,19 @@ A message now shows what the SMS provider said happened after it accepted the me
    names: send me one real request and one real callback body (hide the phone numbers) and
    the reader in `common/deliveryReports.js` gets those names.
 
+### Arkesel: no callback needed (checking on request)
+
+Arkesel can also be asked directly. A message's dialog shows **Check delivery status** while
+some SMS are still waiting; it calls Arkesel's *Batch SMS Report*
+(`POST <SMS_URL's host>/api/v2/sms/message-reports`, body `{ "msg_ids": [...] }`, `api-key`
+header, up to 1,000 ids per request) with the message ids saved when the message was sent, and
+moves each SMS to delivered or failed. It needs only the `SMS_URL` and `SMS_API_KEY` already
+set; `SMS_REPORT_URL` overrides the address if Arkesel's differs. Arkesel's statuses:
+DELIVERED counts as delivered; NOT_DELIVERED, PROHIBITED and EXPIRED as failed; SUBMITTED and
+QUEUED stay waiting. Arkesel's own callback (`callback_url`, a signed GET with `sms_id` and
+`status`) is **not** wired up: `DELIVERY_WEBHOOK_SECRET` and the route above expect a POST and
+do not match it, so leave the secret unset when using Arkesel.
+
 Email cannot be confirmed: a mail server only says it accepted the message.
 
 ## Migration 003: event photos

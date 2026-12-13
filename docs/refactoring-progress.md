@@ -84,3 +84,7 @@ See row U10 in `ui-refactor-plan.md`. Branch `ui/u10-password-notify-signout`. T
 ## 5bb. Fix: Edit Student Save Changes did nothing (2026-12-13)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/student-edit-save`. The edit form's validation schema checked level, house and department, which the dialog does not show, so submit failed silently. Schema trimmed to visible fields, invalid forms report themselves, photo uploads as a file after the details. Written, not run.
+
+## 5bc. Delivery status from Arkesel (2026-12-13)
+
+See row U11 in `ui-refactor-plan.md`. Branch `ui/u11-arkesel-status`. The owner uses Arkesel, whose callback differs from the one built in U8, so delivery is now checked on request: a button in the message dialog asks Arkesel's batch report for the SMS still waiting. Written, not run; the send answer's real fields are still to be confirmed with one real send.

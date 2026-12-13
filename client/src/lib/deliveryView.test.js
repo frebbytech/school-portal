@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deliveryLines, statusLabel } from "./deliveryView";
+import { deliveryLines, hasWaitingReports, statusLabel } from "./deliveryView";
 
 describe("statusLabel", () => {
   it("says accepted, never 'delivered'", () => {
@@ -34,5 +34,15 @@ describe("deliveryLines", () => {
     expect(deliveryLines({ sent: { email: 2 } })).toEqual([
       "Email: accepted by the mail server for 2 addresses. Whether it reached an inbox cannot be confirmed.",
     ]);
+  });
+});
+
+describe("hasWaitingReports", () => {
+  it("is true only while some tracked SMS have no final state", () => {
+    expect(hasWaitingReports({ sent: { sms: 3 }, tally: { tracked: 3, delivered: 1, failed: 0 } })).toBe(true);
+    expect(hasWaitingReports({ sent: { sms: 3 }, tally: { tracked: 3, delivered: 2, failed: 1 } })).toBe(false);
+    expect(hasWaitingReports({ sent: { sms: 3 }, tally: { tracked: 0, delivered: 0, failed: 0 } })).toBe(false);
+    expect(hasWaitingReports({ sent: { email: 2 } })).toBe(false);
+    expect(hasWaitingReports(undefined)).toBe(false);
   });
 });

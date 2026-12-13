@@ -1,4 +1,4 @@
-const { providerIdsFrom, parseReports, normalizeStatus, tally } = require("../../common/deliveryReports");
+const { providerIdsFrom, parseReports, parseLookup, normalizeStatus, tally } = require("../../common/deliveryReports");
 
 describe("deliveryReports", () => {
   it("finds the message ids in a provider's answer, whatever the shape", () => {
@@ -29,3 +29,33 @@ describe("deliveryReports", () => {
     expect(tally(undefined)).toEqual({ tracked: 0, delivered: 0, failed: 0, pending: 0 });
   });
 });
+
+describe("Arkesel status words and look-up answers", () => {
+  it("reads Arkesel's statuses: NOT_DELIVERED, PROHIBITED and EXPIRED are failures, SUBMITTED and QUEUED are still waiting", () => {
+    expect(["DELIVERED", "NOT_DELIVERED", "PROHIBITED", "EXPIRED", "SUBMITTED", "QUEUED"].map(normalizeStatus)).toEqual([
+      "delivered", "failed", "failed", "failed", "pending", "pending",
+    ]);
+  });
+
+  it("reads the batch report, where the message id is the KEY of each entry", () => {
+    const answer = {
+      status: "success",
+      data: { "id-1": { status: "DELIVERED", recipient: "233" }, "id-2": { status: "NOT_DELIVERED" }, "id-3": { recipient: "233" } },
+    };
+    expect(parseLookup(answer)).toEqual([
+      { providerId: "id-1", status: "delivered" },
+      { providerId: "id-2", status: "failed" },
+    ]);
+  });
+
+  it("copes with anything else the provider might answer", () => {
+    for (const odd of [undefined, null, "oops", { data: [] }, { data: "x" }, { status: "error" }]) {
+      expect(parseLookup(odd)).toEqual([]);
+    }
+  });
+
+  it("finds ids in a send answer written as id or ID", () => {
+    expect(providerIdsFrom({ status: "success", data: [{ id: "u1" }, { ID: "u2" }] })).toEqual(["u1", "u2"]);
+  });
+});
+

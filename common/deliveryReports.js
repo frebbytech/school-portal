@@ -7,13 +7,14 @@
 // Providers differ in field names, so reading their answers is deliberately tolerant. If your
 // provider uses other names, add them to ID_KEYS / STATUS_KEYS below.
 
-const ID_KEYS = ["id", "message_id", "messageId", "msgid", "msg_id", "sms_id", "smsId"];
+const ID_KEYS = ["id", "ID", "uuid", "message_id", "messageId", "msgid", "msg_id", "sms_id", "smsId"];
 const STATUS_KEYS = ["status", "delivery_status", "deliveryStatus", "state", "dlr_status"];
 
 const DELIVERED = new Set(["delivered", "delivrd", "success", "successful", "received", "sent_delivered"]);
 const FAILED = new Set([
   "failed", "fail", "undelivered", "undeliv", "rejected", "rejectd", "expired", "expird",
   "error", "unknown_subscriber", "absent_subscriber", "blocked", "deleted", "invalid",
+  "not_delivered", "prohibited", // Arkesel's words for a message that did not arrive
 ]);
 
 const idOf = (obj) => {
@@ -73,6 +74,20 @@ const parseReports = (body) =>
     .filter((r) => r.providerId && r.known)
     .map(({ providerId, status }) => ({ providerId, status }));
 
+/**
+ * Arkesel's answer to a status look-up (POST /api/v2/sms/message-reports) is
+ *   { status: "success", data: { "<message id>": { status: "DELIVERED", recipient, ... }, ... } }
+ * with the message id as the KEY of each entry. Returns [{ providerId, status }] for every entry
+ * that names a status; anything else in the answer is ignored.
+ */
+const parseLookup = (body) => {
+  const data = body?.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return [];
+  return Object.entries(data)
+    .filter(([, entry]) => entry && typeof entry === "object" && entry.status !== undefined)
+    .map(([providerId, entry]) => ({ providerId: String(providerId).slice(0, 200), status: normalizeStatus(entry.status) }));
+};
+
 /** Counts for one message: how many were tracked and what is known about them. */
 const tally = (deliveries) => {
   const list = Array.isArray(deliveries) ? deliveries : [];
@@ -81,4 +96,4 @@ const tally = (deliveries) => {
   return { tracked: list.length, delivered, failed, pending: list.length - delivered - failed };
 };
 
-module.exports = { providerIdsFrom, parseReports, normalizeStatus, tally };
+module.exports = { providerIdsFrom, parseReports, parseLookup, normalizeStatus, tally };

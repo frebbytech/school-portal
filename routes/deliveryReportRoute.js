@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const asyncHandler = require("express-async-handler");
 const Message = require("../models/messageModel");
 const { parseReports } = require("../common/deliveryReports");
+const { applyDeliveryReports } = require("../common/applyDeliveryReports");
 const { logger } = require("../common/logger");
 
 /**
@@ -34,15 +35,7 @@ router.post(
     if (!sameSecret(given, expected)) return res.status(401).json("Unauthorized.");
 
     const reports = parseReports(req.body).filter((r) => r.status !== "pending");
-    let updated = 0;
-    for (const { providerId, status } of reports.slice(0, 5000)) {
-      // Only an entry still waiting (accepted) can move to its final state
-      const done = await Message.updateOne(
-        { deliveries: { $elemMatch: { providerId, status: "accepted" } } },
-        { $set: { "deliveries.$.status": status, "deliveries.$.at": new Date() }, $inc: { [`tally.${status}`]: 1 } }
-      );
-      updated += done.modifiedCount || 0;
-    }
+    const updated = await applyDeliveryReports(reports);
     if (reports.length && !updated) logger.info("delivery report matched no message", { reports: reports.length });
     res.status(200).json({ updated });
   })
