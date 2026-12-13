@@ -190,6 +190,7 @@ Common behaviour:
 |---|---|---|
 | GET | `/api/frebbys/v1/messages` | staff |
 | DELETE | `/api/frebbys/v1/messages/:id` | staff + role-restricted |
+| POST | `/api/frebbys/v1/messages/:id/refresh-delivery` | staff |
 | POST | `/api/frebbys/v1/messages/bulk` | staff + role-restricted |
 | POST | `/api/frebbys/v1/messages/quick` | staff |
 | POST | `/api/frebbys/v1/messages/resend` | staff |
@@ -353,4 +354,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_213 endpoints._
+_214 endpoints._

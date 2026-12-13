@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import {
+  Button,
   Chip,
   Dialog,
   DialogContent,
@@ -12,11 +13,11 @@ import {
 import Swal from "sweetalert2";
 import dayjs from "@/lib/dates";
 import { sanitizeHtml } from "@/lib/safeHtml";
-import { deliveryLines, statusLabel } from "@/lib/deliveryView";
+import { deliveryLines, hasWaitingReports, statusLabel } from "@/lib/deliveryView";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import { deleteMessage, resendMessage } from "@/api/messageAPI";
+import { deleteMessage, refreshMessageDelivery, resendMessage } from "@/api/messageAPI";
 import Transition from "@/components/animations/Transition";
 import CustomDialogTitle from "@/components/dialog/CustomDialogTitle";
 import { DeleteForeverRounded, RefreshRounded } from "@mui/icons-material";
@@ -75,6 +76,21 @@ function SMSView() {
       if (isConfirmed) sendAgain();
     });
   };
+
+  // Ask the SMS provider for the delivery state of what it accepted, then show the new counts
+  const { mutate: checkDelivery, isPending: checking } = useMutation({ mutationFn: refreshMessageDelivery });
+  const onCheckDelivery = () =>
+    checkDelivery(data?._id, {
+      onSuccess: (result) => {
+        schoolSessionDispatch({
+          type: "viewMessage",
+          payload: { open: true, data: { ...data, tally: result?.tally ?? data?.tally } },
+        });
+        queryClient.invalidateQueries({ queryKey: ["messages"] });
+        schoolSessionDispatch(alertSuccess(result?.message || "Delivery status checked."));
+      },
+      onError: (error) => schoolSessionDispatch(alertError(error)),
+    });
 
   const { mutate: deleteMutateAsync, isPending: dLoading } = useMutation({
     mutationFn: deleteMessage,
@@ -158,6 +174,11 @@ function SMSView() {
             {line}
           </Typography>
         ))}
+        {hasWaitingReports(data) && (
+          <Button size="small" variant="outlined" sx={{ mt: 1 }} disabled={checking} onClick={onCheckDelivery}>
+            {checking ? "Checking..." : "Check delivery status"}
+          </Button>
+        )}
         <Stack>
           <ListItemText
             primary="Date of Issue"

@@ -7,6 +7,13 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** The status badge text for a message. */
 export const statusLabel = (message) => (message?.active ? "Accepted for delivery" : "Not sent");
 
+/** True when some SMS of this message are still "accepted" with no final report, so a check can change something. */
+export const hasWaitingReports = (message) => {
+  const t = message?.tally;
+  if (!message?.sent?.sms || !t?.tracked) return false;
+  return t.tracked - (Number(t.delivered) || 0) - (Number(t.failed) || 0) > 0;
+};
+
 /** Lines for the message dialog, e.g. "SMS: accepted for 12 phone numbers; 9 delivered, 1 failed, 2 awaiting a report". */
 export const deliveryLines = (message) => {
   const sent = message?.sent;

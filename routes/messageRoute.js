@@ -18,6 +18,8 @@ const { validate, text, oneOfValues, objectId, phone, email } = require("../comm
 const { withPagination } = require("../common/pagination");
 const { deliverMessage, summarize, clean, plainText, TYPES } = require("../common/messageDelivery");
 const { providerIdsFrom } = require("../common/deliveryReports");
+const { applyDeliveryReports } = require("../common/applyDeliveryReports");
+const { fetchSmsStatuses } = require("../config/sms/status");
 
 const MESSAGE_TYPES = ["sms", "email", "both"];
 const MESSAGE_GROUPS = ["students", "teachers", "parents"];
@@ -183,6 +185,36 @@ router.post(
     return sendAndAnswer(res, message, { individual: false });
   })
 );
+// Ask the SMS provider what happened to a message's SMS that are still "accepted". Used by the
+// "Check delivery status" button; it never changes a final state and never sends anything.
+router.post(
+  "/:id/refresh-delivery",
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const message = isValidObjectId(id)
+      ? await Message.findOne({ _id: id, school: getPrincipal(req).schoolId }).select("+deliveries")
+      : null;
+    if (!message) return res.status(404).json("Message not found.");
+
+    const waiting = (message.deliveries || []).filter((d) => d.status === "accepted").map((d) => d.providerId);
+    if (!waiting.length) {
+      return res.status(200).json({ checked: 0, updated: 0, tally: message.tally || null, message: "Nothing is waiting for a report." });
+    }
+    const answer = await fetchSmsStatuses(waiting);
+    if (!answer.ok) {
+      return res.status(502).json("The SMS provider could not be reached. Try again later.");
+    }
+    const updated = await applyDeliveryReports(answer.reports, { _id: message._id, school: message.school });
+    const fresh = await Message.findById(message._id).select("tally");
+    res.status(200).json({
+      checked: waiting.length,
+      updated,
+      tally: fresh?.tally || null,
+      message: updated ? `${updated} message${updated === 1 ? "" : "s"} updated.` : "No new reports from the provider yet.",
+    });
+  })
+);
+
 //DELETE message
 
 router.delete(
