@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { getStudentFeeHistory } from "@/api/currentFeeAPI";
 import QueryError from "@/components/QueryError";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { useReactToPrint } from "react-to-print";
 import { STUDENT_FEES_HISTORY } from "@/mockup/columns/sessionColumns";
 import { PrintRounded } from "@mui/icons-material";
@@ -67,7 +67,7 @@ const StudentFeesHistory = () => {
 
       <Box>
         <>
-          <CustomizedMaterialTable
+          <DataTable
             title="Fees History"
             subtitle="Showing details of student fees transactions"
             search

@@ -12,7 +12,7 @@ import {
   getAllTerms,
   switchTerm,
 } from "@/api/termAPI";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EMPTY_IMAGES } from "@/config/images";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
 import CustomTitle from "@/components/custom/CustomTitle";
@@ -191,7 +191,7 @@ const Sessions = () => {
           color="primary.main"
         />
 
-        <CustomizedMaterialTable
+        <DataTable
           title="Sessions"
           icon={session_icon}
           isPending={sessions.isPending}

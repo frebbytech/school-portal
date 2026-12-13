@@ -3,7 +3,7 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Container } from "@mui/material";
 import CustomTitle from "@/components/custom/CustomTitle";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import QueryError from "@/components/QueryError";
 import { TEACHER_ASSIGNED_COURSES_COLUMNS } from "@/mockup/columns/teacherColumn";
 
@@ -27,7 +27,7 @@ const TutorAssignedCourses = () => {
         <QueryError what="the assigned courses" error={courses.error} onRetry={courses.refetch} />
       )}
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Assigned Courses"
         // icon={teacher_icon}
         isPending={courses.isPending}

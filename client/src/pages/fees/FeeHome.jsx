@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Container, IconButton, ListItemText } from "@mui/material";
 import FeesDashboardCard from "@/components/cards/FeesDashboardCard";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { getAllCurrentFeesSummary } from "@/api/currentFeeAPI";
 import { UserContext } from "@/context/providers/UserProvider";
 import { EMPTY_IMAGES } from "@/config/images";
@@ -91,7 +91,7 @@ const FeeHome = () => {
         <WeeklyFeePaymentChart data={feeSummary?.data?.weeklyProjection} />
       </Box>
 
-      <CustomizedMaterialTable
+      <DataTable
         isPending={feeSummary.isPending}
         title="Recent Payments"
         subtitle="Recent payment made within the term / semester"

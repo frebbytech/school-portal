@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, IconButton } from "@mui/material";
 import React, { useMemo } from "react";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import score_icon from "@/assets/images/header/score_ico.svg";
 import { getColumns, getResults } from "@/config/generateScoreSheet";
 import CustomTitle from "@/components/custom/CustomTitle";
@@ -40,7 +40,7 @@ const ViewScoreSheet = ({ open, setOpen, reportDetails }) => {
       />
 
       <DialogContent>
-        <CustomizedMaterialTable
+        <DataTable
           icon={score_icon}
           exportFileName="Score Sheet"
           columns={details?.columns}

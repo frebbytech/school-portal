@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import Button from "@mui/material/Button";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { getAllCurrentFeesPaymentHistoryByDate } from "@/api/currentFeeAPI";
 import CustomDatePicker from "@/components/inputs/CustomDatePicker";
 import dayjs from "@/lib/dates";
@@ -75,7 +75,7 @@ function FeePaymentHistory() {
         </Box>
 
         {fees.isError && <QueryError what="these payments" error={fees.error} onRetry={fees.refetch} />}
-        <CustomizedMaterialTable
+        <DataTable
           isPending={fees.isPending || fees.isLoading}
           icon={fee_icon}
           title={`Fee Payment on ${date.format("LL")}`}

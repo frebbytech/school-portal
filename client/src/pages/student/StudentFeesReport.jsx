@@ -3,7 +3,7 @@ import { Avatar, Box, Button, Container } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useParams } from "react-router-dom";
 import { getStudentFeeHistory } from "@/api/currentFeeAPI";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { useReactToPrint } from "react-to-print";
 import { STUDENT_FEES_HISTORY } from "@/mockup/columns/sessionColumns";
 import { PrintRounded } from "@mui/icons-material";
@@ -84,7 +84,7 @@ const StudentFeesReport = () => {
 
       <Box>
         <>
-          <CustomizedMaterialTable
+          <DataTable
             title="Fees History"
             subtitle="Showing details of student fees transactions"
             search

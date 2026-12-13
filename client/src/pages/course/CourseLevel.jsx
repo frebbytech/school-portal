@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from "react";
 import CustomTitle from "@/components/custom/CustomTitle";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { Button, Stack } from "@mui/material";
 import { EMPTY_IMAGES } from "@/config/images";
 import { COURSE_LEVEL_COLUMNS } from "@/mockup/columns/sessionColumns";
@@ -59,7 +59,7 @@ function CourseLevel() {
         color="primary.main"
       />
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Levels"
         isPending={levelLoading}
         columns={columns}

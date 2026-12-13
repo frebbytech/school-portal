@@ -1,7 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAllUsers } from "@/api/userAPI";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { USERS_COLUMNS } from "@/mockup/columns/sessionColumns";
 import users_icon from "@/assets/images/header/users_ico.svg";
 import { EMPTY_IMAGES } from "@/config/images";
@@ -30,7 +30,7 @@ function UserTab() {
     {users.isError && (
       <QueryError what="the users" error={users.error} onRetry={() => users.refetch()} />
     )}
-    <CustomizedMaterialTable
+    <DataTable
       isPending={users.isPending}
       title="Users"
       icon={users_icon}

@@ -10,9 +10,8 @@ import CustomDialogTitle from "../../components/dialog/CustomDialogTitle";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { getSubjectsForLevel } from "../../api/levelAPI";
-import MaterialTable from "material-table";
+import DataTable from "@/components/tables/DataTable";
 import * as XLSX from "xlsx";
-import { tableIcons } from "../../config/tableIcons";
 
 const ViewRawSheet = ({ open, setOpen, students }) => {
   const { levelId } = useParams();
@@ -138,18 +137,18 @@ const ViewRawSheet = ({ open, setOpen, students }) => {
         />
         <Button onClick={downloadSheet}>Download SBA</Button>
 
-        <MaterialTable
+        <DataTable
           exportFileName={subject}
-          icons={tableIcons}
           columns={columns}
           data={data ?? []}
           title={subject}
+          addButtonMessage="There are no scores to show."
           options={{
             search: false,
-            exportAllData: true,
+            selection: false,
+            columnsButton: false,
             exportButton: true,
             pageSize: 10,
-            paginationType: "stepped",
             pageSizeOptions: [10, 20, 40, 60, 100],
           }}
         />

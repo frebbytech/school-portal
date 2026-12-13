@@ -1,5 +1,5 @@
 import React from "react";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EXAMS_COLUMNS } from "@/mockup/columns/sessionColumns";
 import { useNavigate } from "react-router-dom";
 import useLevel from "@/components/hooks/useLevel";
@@ -29,7 +29,7 @@ const ExamsHome = () => {
         color="primary.main"
       />
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Current Levels"
         search
         icon={exams_icon}

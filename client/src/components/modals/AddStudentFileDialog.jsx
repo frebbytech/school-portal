@@ -15,7 +15,7 @@ import useLevel from "../hooks/useLevel";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
 import { UserContext } from "@/context/providers/UserProvider";
 import { IMPORT_STUDENT_COLUMNS } from "@/mockup/columns/studentColumns";
-import CustomizedMaterialTable from "../tables/CustomizedMaterialTable";
+import DataTable from "../tables/DataTable";
 import { EMPTY_IMAGES } from "@/config/images";
 import CustomDialogTitle from "../dialog/CustomDialogTitle";
 import { ImportExport } from "@mui/icons-material";
@@ -138,7 +138,7 @@ function AddStudentFileDialog() {
         {fileData.data?.length === 0 ? (
           <Typography>No data available</Typography>
         ) : (
-          <CustomizedMaterialTable
+          <DataTable
             title={fieldValue?.type || "Students"}
             subtitle="List of imported students"
             icon={EMPTY_IMAGES.student}

@@ -28,7 +28,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import GroupIcon from "@mui/icons-material/Group";
 import CustomTitle from "@/components/custom/CustomTitle";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { STUDENT_RESULT_COLUMNS } from "@/mockup/columns/studentColumns";
 import _ from "lodash";
 import { useQuery } from "@tanstack/react-query";
@@ -362,7 +362,7 @@ function AssignedCoursesResults() {
         </CardContent>
       </Card>
 
-      <CustomizedMaterialTable
+      <DataTable
         search={true}
         isPending={scores.isPending}
         title={levelName}

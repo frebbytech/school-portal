@@ -7,7 +7,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { STUDENTS_COLUMN } from "@/mockup/columns/studentColumns";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import FileDialog from "@/components/modals/FileDialog";
 import useLevelById from "@/components/hooks/useLevelById";
 import student_icon from "@/assets/images/header/student_ico.svg";
@@ -321,7 +321,7 @@ const CurrentLevelTab = () => {
         </CardContent>
       </Card>
 
-      <CustomizedMaterialTable
+      <DataTable
         search={true}
         isPending={levelLoading}
         title={levelName}

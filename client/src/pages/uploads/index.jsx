@@ -21,7 +21,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
 import { Add, AddAPhoto, UploadFileRounded } from "@mui/icons-material";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EMPTY_IMAGES, IMAGES } from "@/config/images";
 import { UserContext } from "@/context/providers/UserProvider";
 import CustomTitle from "@/components/custom/CustomTitle";
@@ -570,7 +570,7 @@ const Uploads = () => {
         )}
 
         {dataType === "personal-data" ? (
-          <CustomizedMaterialTable
+          <DataTable
             icon={EMPTY_IMAGES.score}
             search={true}
             // isPending={isPending}

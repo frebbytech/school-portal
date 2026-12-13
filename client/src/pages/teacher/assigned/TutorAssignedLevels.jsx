@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Button, Container } from "@mui/material";
 import CustomTitle from "@/components/custom/CustomTitle";
 import useLevel from "@/components/hooks/useLevel";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { TEACHER_ASSIGNED_LEVELS_COLUMNS } from "@/mockup/columns/teacherColumn";
 import _ from "lodash";
 
@@ -43,7 +43,7 @@ const TutorAssignedLevels = () => {
         <QueryError what="the classes" error={levelError} onRetry={levelRefetch} />
       )}
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Assigned Levels"
         subtitle="Manage Levels Assigned to Tutors"
         showAddButton={true}

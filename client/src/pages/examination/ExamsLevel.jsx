@@ -29,7 +29,7 @@ import {
   Book,
   Score,
 } from "@mui/icons-material";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { STUDENTS_EXAMS_COLUMN } from "@/mockup/columns/studentColumns";
 import { getExamsDetails } from "@/api/ExaminationAPI";
 import student_icon from "@/assets/images/header/student_ico.svg";
@@ -383,7 +383,7 @@ const ExamsLevel = ({ type }) => {
         </CardContent>
       </Card>
 
-      <CustomizedMaterialTable
+      <DataTable
         title={level ?? "Students"}
         icon={student_icon}
         isPending={examDetails.isPending}

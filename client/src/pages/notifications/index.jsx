@@ -9,7 +9,7 @@ import {
 } from "../../api/notificationAPI";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import CustomizedMaterialTable from "../../components/tables/CustomizedMaterialTable";
+import DataTable from "../../components/tables/DataTable";
 import { NOTIFICATIONS } from "../../mockup/columns/sessionColumns";
 import { SchoolSessionContext } from "../../context/providers/SchoolSessionProvider";
 import {
@@ -89,7 +89,7 @@ function Notifications() {
         backColor="#012e54"
       />
 
-      <CustomizedMaterialTable
+      <DataTable
         isPending={notifications.isPending || isPending}
         columns={NOTIFICATIONS(
           handleViewNotification,

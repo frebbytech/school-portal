@@ -21,7 +21,7 @@ import {
 } from "react-router-dom";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EMPTY_IMAGES } from "@/config/images";
 import { postBulkExams } from "@/api/ExaminationAPI";
 import { generateCustomGrade } from "@/config/generateCustomGrade";
@@ -332,7 +332,7 @@ const UploadSingleSubject = () => {
 
       <Box>
         <>
-          <CustomizedMaterialTable
+          <DataTable
             icon={EMPTY_IMAGES.score}
             search={true}
             exportFileName={`${searchParams.get("sub")} - `}

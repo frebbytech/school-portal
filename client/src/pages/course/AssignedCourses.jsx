@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import CustomTitle from "@/components/custom/CustomTitle";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { Button } from "@mui/material";
 import { EMPTY_IMAGES } from "@/config/images";
 import { ASSIGNED_COURSE_COLUMNS } from "@/mockup/columns/sessionColumns";
@@ -60,7 +60,7 @@ function AssignCourses() {
         color="primary.main"
       />
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Courses"
         subtitle="A list of all courses assigned to you."
         isPending={courses.isPending}

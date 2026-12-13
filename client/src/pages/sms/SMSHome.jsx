@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { useNavigate } from "react-router-dom";
 import { MESSAGE_COLUMNS } from "@/mockup/columns/sessionColumns";
 import { useQuery } from "@tanstack/react-query";
@@ -43,7 +43,7 @@ const SMSHome = () => {
         <QueryError what="the messages" error={messages.error} onRetry={messages.refetch} />
       )}
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Recent Messages"
         icon={sms_icon}
         isPending={messages.isPending}

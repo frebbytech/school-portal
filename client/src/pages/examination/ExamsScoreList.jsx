@@ -1,5 +1,5 @@
 import { Button } from "@mui/material";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 
 import student_icon from "../../assets/images/header/student_ico.svg";
 import { gradeColor } from "../../config/gradeColor";
@@ -48,7 +48,7 @@ function ExamsScoreList({ details }) {
   ];
 
   return (
-    <CustomizedMaterialTable
+    <DataTable
       icon={details?.profile || <School />}
       title={details?.fullName || "Student"}
       columns={columns}

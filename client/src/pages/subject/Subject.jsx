@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import Swal from "sweetalert2";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EMPTY_IMAGES } from "@/config/images";
 import AddSubject from "./AddSubject";
 import { SUBJECT_COLUMNS } from "@/mockup/columns/sessionColumns";
@@ -96,7 +96,7 @@ function Subject() {
 
   return (
     <div>
-      <CustomizedMaterialTable
+      <DataTable
         search
         title="Subjects"
         icon={EMPTY_IMAGES.subject}

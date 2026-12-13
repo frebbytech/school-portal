@@ -16,7 +16,7 @@ vi.mock("@/components/custom/CustomTitle", () => ({ default: ({ title }) => <h1>
 vi.mock("@/components/dialog/CustomDialogTitle", () => ({ default: ({ title }) => <h2>{title}</h2> }));
 vi.mock("./TeacherAdd", () => ({ default: () => null }));
 // The table is not what is under test: show its rows and the buttons the screens give it
-vi.mock("@/components/tables/CustomizedMaterialTable", () => ({
+vi.mock("@/components/tables/DataTable", () => ({
   default: ({ data = [], onRowClick }) => (
     <ul>
       {data.map((row) => (

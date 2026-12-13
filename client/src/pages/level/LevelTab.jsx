@@ -8,7 +8,7 @@ import { SCHOOL_LEVELS } from "@/mockup/columns/sessionColumns";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { useNavigate } from "react-router-dom";
 import { deleteLevel, deleteManyLevels } from "@/api/levelAPI";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EMPTY_IMAGES } from "@/config/images";
 import level_icon from "@/assets/images/header/level_ico.svg";
 import ActionItem from "@/components/items/ActionItem";
@@ -202,7 +202,7 @@ const LevelTab = () => {
 
   return (
     <Box pt={2}>
-      <CustomizedMaterialTable
+      <DataTable
         title="Levels"
         icon={level_icon}
         search={true}

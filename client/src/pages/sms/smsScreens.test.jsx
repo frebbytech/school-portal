@@ -27,7 +27,7 @@ vi.mock("@/components/custom/TextEditor", () => ({
     </div>
   ),
 }));
-vi.mock("@/components/tables/CustomizedMaterialTable", () => ({
+vi.mock("@/components/tables/DataTable", () => ({
   default: ({ data = [] }) => <ul>{data.map((m) => <li key={m._id}>{m.body?.title}</li>)}</ul>,
 }));
 

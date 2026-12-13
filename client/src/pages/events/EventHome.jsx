@@ -10,7 +10,7 @@ import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider"
 import { deleteEvents, getAllEvents } from "@/api/eventAPI";
 import CustomTitle from "@/components/custom/CustomTitle";
 import EventSkeleton from "@/components/skeleton/EventSkeleton";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EVENTS } from "@/mockup/columns/sessionColumns";
 import { useAuth } from "@/hooks/useAuth";
 import { alertError, alertSuccess } from "@/context/actions/globalAlertActions";
@@ -97,7 +97,7 @@ function EventHome() {
         <QueryError what="the events" error={events.error} onRetry={events.refetch} />
       )}
 
-      <CustomizedMaterialTable
+      <DataTable
         isPending={events.isPending || isPending}
         columns={EVENTS(handleViewEvent, handleEditEvent, handleDeleteEvent)}
         data={events.data ?? []}

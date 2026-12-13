@@ -27,7 +27,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import CustomDatePicker from "@/components/inputs/CustomDatePicker";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import Back from "@/components/Back";
 import CustomTitle from "@/components/custom/CustomTitle";
 import LoadingSpinner from "@/components/spinners/LoadingSpinner";
@@ -241,7 +241,7 @@ function NewAttendance({ to }) {
       </Divider>
 
       {/* Table */}
-      <CustomizedMaterialTable
+      <DataTable
         search
         title={`Attendance for ${levelName}`}
         exportFileName={`Attendance-${levelName}-${date}`}

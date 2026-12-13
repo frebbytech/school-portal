@@ -6,7 +6,7 @@ import {
   Typography,
 } from '@mui/material';
 import React, { useState } from 'react';
-import CustomizedMaterialTable from '../../components/tables/CustomizedMaterialTable';
+import DataTable from '../../components/tables/DataTable';
 import useLevel from '../../components/hooks/useLevel';
 
 const LevelFeeInformation = () => {
@@ -47,7 +47,7 @@ const LevelFeeInformation = () => {
         />
       </Stack>
 
-      <CustomizedMaterialTable
+      <DataTable
         columns={[]}
         data={[]}
         actions={[]}

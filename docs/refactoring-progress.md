@@ -92,3 +92,7 @@ See row U11 in `ui-refactor-plan.md`. Branch `ui/u11-arkesel-status`. The owner 
 ## 5bd. Fix: four test mistakes (2026-12-13)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/test-failures-after-u11`. Only tests changed: a missing session and term, an `undefined` that became a default argument, a duplicated amount on the receipt, and multipart parsing under jsdom. Written, not run.
+
+## 5be. Admin app: plain tables (2026-12-13)
+
+See row U12 in `ui-refactor-plan.md`. Branch `ui/u12-data-table`. `material-table` replaced by `DataTable` on all 33 files that used it, keeping sorting, search, paging, selection and Delete, column picker, CSV download, refresh, add and expandable rows. Open: `npm uninstall material-table @mui/styles` in `client/`. Written, not run.

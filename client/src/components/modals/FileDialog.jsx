@@ -11,8 +11,7 @@ import Swal from 'sweetalert2';
 import Button from "@mui/material/Button";
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { SchoolSessionContext } from '../../context/providers/SchoolSessionProvider';
-import MaterialTable from 'material-table';
-import { tableIcons } from '../../config/tableIcons';
+import DataTable from '../tables/DataTable';
 import { useLocation } from 'react-router-dom';
 import { postManyStudents } from '../../api/studentAPI';
 import { UserContext } from '../../context/providers/UserProvider';
@@ -119,13 +118,15 @@ function FileDialog() {
         {fileData.data?.length === 0 ? (
           <Typography>No data available</Typography>
         ) : (
-          <MaterialTable
+          <DataTable
             title='Students'
             isPending={isPending}
-            icons={tableIcons}
             columns={columns}
             data={fileData.data}
             options={{
+              selection: false,
+              columnsButton: false,
+              exportButton: false,
               pageSize: 10,
               pageSizeOptions: [10, 20, 30, 50],
             }}

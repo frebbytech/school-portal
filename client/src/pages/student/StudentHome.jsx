@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Container, Divider, IconButton, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { RECENT_STUDENTS_COLUMN } from "@/mockup/columns/studentColumns";
 import StudentDashboardBarChart from "@/components/cards/StudentDashboardBarChart";
 import StudentDashboardPieChart from "@/components/cards/StudentDashboardPieChart";
@@ -155,7 +155,7 @@ const StudentHome = () => {
           gap: 2,
         }}
       > */}
-      {/* <CustomizedMaterialTable
+      {/* <DataTable
           title="Recently Added Students"
           icon={student_icon}
           isPending={studentDetails.isPending}
@@ -187,7 +187,7 @@ const StudentHome = () => {
           }}
         /> */}
 
-      <CustomizedMaterialTable
+      <DataTable
         title="Recently Added Students"
         icon={student_icon}
         isPending={studentDetails.isPending}

@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { deleteFee, getAllFees } from "@/api/feeAPI";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import { SCHOOL_FEES_COLUMNS } from "@/mockup/columns/sessionColumns";
 import AddFee from "./AddFee";
@@ -93,7 +93,7 @@ const FeeNew = () => {
           color="primary.main"
         />
 
-        <CustomizedMaterialTable
+        <DataTable
           title="School Fees"
           icon={fee_icon}
           columns={SCHOOL_FEES_COLUMNS(handleView, handleEdit, handleDeleteFee)}

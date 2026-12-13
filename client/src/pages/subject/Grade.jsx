@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import Swal from "sweetalert2";
-import CustomizedMaterialTable from "@/components/tables/CustomizedMaterialTable";
+import DataTable from "@/components/tables/DataTable";
 import { EMPTY_IMAGES } from "@/config/images";
 
 import AddGrade from "./AddGrade";
@@ -162,7 +162,7 @@ function Grade() {
 
   return (
     <>
-      <CustomizedMaterialTable
+      <DataTable
         title="Grading System"
         icon={EMPTY_IMAGES.grade}
         isPending={grades.isPending}
