@@ -16,7 +16,7 @@ import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import dayjs from "@/lib/dates";
 
-import { putStudent } from "@/api/studentAPI";
+import { saveStudentEdit } from "@/api/studentAPI";
 import CustomFormControl from "@/components/inputs/CustomFormControl";
 import CustomDatePicker from "@/components/inputs/CustomDatePicker";
 import CustomImageChooser from "@/components/inputs/CustomImageChooser";
@@ -32,7 +32,8 @@ import { TOWNS } from "@/mockup/data/towns";
 const StudentEdit = () => {
   const queryClient = useQueryClient();
   const [dob, setDob] = useState(null);
-  const [profileImage, setProfileImage] = useState(null);
+  const [profileImage, setProfileImage] = useState(null); // what the avatar shows
+  const [newPhoto, setNewPhoto] = useState(null); // the file chosen, uploaded on Save Changes
 
   const { schoolSessionDispatch } = useContext(SchoolSessionContext);
   const {
@@ -61,6 +62,7 @@ const StudentEdit = () => {
       const born = student?.dateofbirth ? dayjs(student.dateofbirth) : null;
       setDob(born?.isValid() ? born : null);
       setProfileImage(student?.profile);
+      setNewPhoto(null);
     }
   }, [student, reset]);
 
@@ -73,7 +75,7 @@ const StudentEdit = () => {
   };
 
   // Update student mutation
-  const { mutate, isPending } = useMutation({ mutationFn: putStudent });
+  const { mutate, isPending } = useMutation({ mutationFn: saveStudentEdit });
 
   const onSubmit = (values) => {
     if (!dob || !dayjs(dob).isValid()) {
@@ -82,8 +84,11 @@ const StudentEdit = () => {
     }
     clearErrors("dateofbirth");
 
+    // The photo goes up as a file (see saveStudentEdit); `profile` is left out of the details so
+    // the old picture address is never overwritten by preview data.
+    const { profile: _unchanged, ...details } = values;
     mutate(
-      { ...values, dateofbirth: dayjs(dob).format("L"), profile: profileImage },
+      { details: { ...details, dateofbirth: dayjs(dob).format("L") }, photo: newPhoto },
       {
         onSuccess: (data) => {
           queryClient.invalidateQueries({ queryKey: ["student-profile"] });
@@ -99,10 +104,17 @@ const StudentEdit = () => {
     );
   };
 
+  // A field with a problem the person cannot see must still be reported, never ignored
+  const onInvalid = (problems) => {
+    const names = Object.keys(problems).join(", ");
+    schoolSessionDispatch(alertError(`Please correct the form before saving (${names}).`));
+  };
+
   // Choose a new photo: it is only previewed here and saved with Save Changes
   const uploadProfile = (e) => {
     const profile = e.target?.files?.[0];
     if (!profile) return;
+    setNewPhoto(profile);
     const reader = new FileReader();
     reader.onload = (event) => setProfileImage(event.target?.result);
     reader.onerror = () =>
@@ -118,7 +130,7 @@ const StudentEdit = () => {
         onClose={handleClose}
       />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
         <DialogContent sx={{ p: 1.5 }}>
           <Stack spacing={1}>
             {/* Profile */}

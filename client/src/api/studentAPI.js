@@ -193,6 +193,41 @@ export const putStudent = async (updatedStudent) => {
   }
 };
 
+// Change a student's photo. Sent as a file (like the admission form), not as text inside the
+// student's details.
+export const putStudentProfilePhoto = async ({ id, file }) => {
+  const formData = new FormData();
+  formData.append("_id", id);
+  formData.append("profile", file);
+  try {
+    const res = await api({
+      method: "PUT",
+      url: `/students/profile`,
+      data: formData,
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// The Edit Student dialog: save the details, then the new photo if one was chosen. If the
+// details save but the photo does not, the error says so, so nobody thinks nothing was saved.
+export const saveStudentEdit = async ({ details, photo }) => {
+  const message = await putStudent(details);
+  if (!photo) return message;
+  try {
+    await putStudentProfilePhoto({ id: details._id, file: photo });
+  } catch (error) {
+    const reason = typeof error?.message === "string" ? error.message : "Try again later.";
+    const failure = new Error(`The details were saved, but the photo was not: ${reason}`);
+    failure.status = error?.status;
+    throw failure;
+  }
+  return message;
+};
+
 export const deleteStudent = async (id) => {
   try {
     const res = await api({

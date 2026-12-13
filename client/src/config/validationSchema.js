@@ -103,18 +103,9 @@ export const studentEditValidationSchema = object().shape({
   address: string().required("Required*"),
   residence: string().required("Required*"),
   nationality: string().required("Required*"),
-  department: object({
-    _id: string().required("Required*"),
-    name: string().required("Required*"),
-  }).optional(),
-  house: object({
-    _id: string().required("Required*"),
-    name: string().required("Required*"),
-  }).optional(),
-  level: object({
-    _id: string().required("Required*"),
-    type: string().required("Required*"),
-  }),
+  // Only the fields the Edit Student dialog shows are checked. The dialog also receives the
+  // student's level, house and department, but has no inputs for them: checking them here made
+  // the form fail with no visible message, so Save Changes appeared to do nothing.
 });
 
 export const teacherValidationSchema = object().shape({
