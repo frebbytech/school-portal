@@ -589,8 +589,10 @@ describe("remaining routers: roles, school scope and allow-lists (Stage 4d)", ()
       });
 
       it("an announcement tells only its audience", async () => {
-        await post("announcements", { title: "OnlyTeachers", description: "d", group: "teachers" });
-        await post("announcements", { title: "OnlyStudents", description: "d", group: "students" });
+        // Notifications need a session and a term (the model requires both)
+        const when = { session: sessionA._id, term: termA._id };
+        expect((await post("announcements", { title: "OnlyTeachers", description: "d", group: "teachers", ...when })).status).toBe(200);
+        expect((await post("announcements", { title: "OnlyStudents", description: "d", group: "students", ...when })).status).toBe(200);
         expect(await Notification.countDocuments({ user: teacherA._id, title: "OnlyTeachers" })).toBe(1);
         expect(await Notification.countDocuments({ user: teacherA._id, title: "OnlyStudents" })).toBe(0);
       });

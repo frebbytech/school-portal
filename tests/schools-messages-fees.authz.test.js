@@ -173,8 +173,9 @@ describe("schools, messages and fees authorization (finding C-6)", () => {
           expect(res.status).toBe(200);
           return Message.findOne({ school: schoolA._id }).sort({ createdAt: -1 }).select("+deliveries");
         };
+        // key: a string, or null for "send no key at all" (undefined would fall back to the default)
         const report = (payload, key = KEY) =>
-          request(app).post(`${base}/delivery-reports/sms${key === undefined ? "" : `?key=${key}`}`).send(payload);
+          request(app).post(`${base}/delivery-reports/sms${key === null ? "" : `?key=${key}`}`).send(payload);
         beforeEach(() => { process.env.DELIVERY_WEBHOOK_SECRET = KEY; });
         afterEach(() => { delete process.env.DELIVERY_WEBHOOK_SECRET; });
 
@@ -218,7 +219,7 @@ describe("schools, messages and fees authorization (finding C-6)", () => {
 
         it("needs the shared secret, and does not exist when none is set", async () => {
           expect((await report({ id: "x", status: "delivered" }, "wrong")).status).toBe(401);
-          expect((await report({ id: "x", status: "delivered" }, undefined)).status).toBe(401);
+          expect((await report({ id: "x", status: "delivered" }, null)).status).toBe(401);
           const viaHeader = await request(app).post(`${base}/delivery-reports/sms`).set("x-webhook-secret", KEY).send({ id: "x", status: "delivered" });
           expect(viaHeader.status).toBe(200);
           delete process.env.DELIVERY_WEBHOOK_SECRET;
