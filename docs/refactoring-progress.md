@@ -80,3 +80,7 @@ See row U9 in `ui-refactor-plan.md`. Branch `ui/u9-student-password`. New admini
 ## 5ba. Password notice and sign-out (2026-12-13)
 
 See row U10 in `ui-refactor-plan.md`. Branch `ui/u10-password-notify-signout`. The admin-set password can be sent by SMS and/or email to the student and/or parents (never stored or logged; the password is set even if sending fails). Sessions are ended with a per-student cut-off (`sessionsValidFrom`), not a per-device list. Written, not run.
+
+## 5bb. Fix: Edit Student Save Changes did nothing (2026-12-13)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/student-edit-save`. The edit form's validation schema checked level, house and department, which the dialog does not show, so submit failed silently. Schema trimmed to visible fields, invalid forms report themselves, photo uploads as a file after the details. Written, not run.
