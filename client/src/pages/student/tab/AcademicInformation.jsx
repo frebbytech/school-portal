@@ -113,7 +113,7 @@ const AcademicInformation = ({ watch, control, setValue, errors }) => {
         Previous School Records
       </Typography>
       <Typography variant="caption" color="text.secondary">
-        Provide details about the student's previous school.
+        Provide details about the student&apos;s previous school.
       </Typography>
 
       <Input

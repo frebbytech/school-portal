@@ -220,16 +220,16 @@ const About = () => {
             </Typography>
             
             <Typography variant="body1" sx={{ lineHeight: 1.8 }}>
-              We understand the unique challenges faced by educators and administrators. That's why 
-              we've built a system that not only handles the complexities of student information 
+              We understand the unique challenges faced by educators and administrators. That&apos;s why 
+              we&apos;ve built a system that not only handles the complexities of student information 
               management but also provides actionable insights through advanced analytics and 
               reporting tools.
             </Typography>
 
             <Box sx={{ bgcolor: 'grey.50', p: 3, borderRadius: 2 }}>
               <Typography variant="body1" sx={{ lineHeight: 1.8, fontStyle: 'italic' }}>
-                "Our user-centric design philosophy ensures that every feature is crafted with 
-                educators in mind. We believe technology should empower, not complicate."
+                &ldquo;Our user-centric design philosophy ensures that every feature is crafted with 
+                educators in mind. We believe technology should empower, not complicate.&rdquo;
               </Typography>
             </Box>
 

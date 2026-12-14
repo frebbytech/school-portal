@@ -59,7 +59,7 @@ const UserEdit = () => {
   // Fill the form when the record arrives, but never overwrite what is being typed
   useEffect(() => {
     if (user.data && !isDirty) reset(editDefaults(user.data));
-  }, [user.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user.data]);
 
   const { mutate, isPending } = useMutation({ mutationFn: putUser });
 

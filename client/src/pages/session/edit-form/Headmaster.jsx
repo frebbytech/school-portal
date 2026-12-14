@@ -33,7 +33,7 @@ const Headmaster = ({ control, watch, setValue }) => {
         fontStyle="italic"
         mb={3}
       >
-        Provide the headmaster's information, including their full name and
+        Provide the headmaster&apos;s information, including their full name and
         phone number. This information is essential for official communication
         and documentation purposes.
       </Typography>
