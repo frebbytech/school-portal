@@ -106,7 +106,11 @@ const Announcement = () => {
             boxShadow: 24,
             p: 2,
             borderRadius: 2,
-            minWidth: 320,
+            width: { xs: "calc(100% - 32px)", sm: 400 },
+            maxWidth: 560,
+            maxHeight: "85vh",
+            overflowY: "auto",
+            overflowWrap: "anywhere",
           }}
         >
           {selectedAnnouncement && (

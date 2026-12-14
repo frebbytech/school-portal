@@ -113,3 +113,7 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/lint-and-css-cleanup`. Eig
 ## 5bi. Report-card delivery tracking (2026-12-14)
 
 See the U14 row in `ui-refactor-plan.md`. Branch `ui/u14-report-delivery`. Per-student delivery record, a status check against Arkesel, resend to failed only, and a Delivery details dialog on the report screens. Written, not run.
+
+## 5bj. Fix: student app on a phone (2026-12-14)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/student-phone-layout`. Two pop-ups and two profile-row components made to fit a phone screen. Found by reading the code, not by looking at a phone. Written, not run.

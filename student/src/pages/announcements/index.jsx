@@ -338,8 +338,13 @@ const Announcements = () => {
             transform: "translate(-50%, -50%)",
             bgcolor: "background.paper",
             boxShadow: 24,
-            p: 4,
+            p: { xs: 2, sm: 4 },
             borderRadius: 2,
+            width: { xs: "calc(100% - 32px)", sm: 480 },
+            maxWidth: 560,
+            maxHeight: "85vh",
+            overflowY: "auto",
+            overflowWrap: "anywhere",
           }}
         >
           {selectedAnnouncement && (
