@@ -100,3 +100,8 @@ See row U12 in `ui-refactor-plan.md`. Branch `ui/u12-data-table`. `material-tabl
 ## 5bf. Fix: two test mistakes and three lint errors (2026-12-14)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/test-failures-after-u12`. Tests and three small lint errors in my own code only. Written, not run.
+
+
+## 5bg. Admin app: smaller first download (2026-12-14)
+
+See the U13 row in `ui-refactor-plan.md`. Branch `ui/u13-bundle-split`. More screens load when opened, Chart.js is registered by the chart components instead of `App.jsx`, `vite.config.js` splits big libraries into their own files, and a guard test keeps heavy libraries out of the first download. Written, not run; the new sizes need the owner's `npm run build`.

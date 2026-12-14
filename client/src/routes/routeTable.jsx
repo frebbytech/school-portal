@@ -2,12 +2,6 @@ import { lazy } from "react";
 import { SCHOOL_PERMISSION as P } from "@/mockup/columns/sessionColumns";
 import EventSkeleton from "@/components/skeleton/EventSkeleton";
 import DashboardSkeleton from "@/components/skeleton/DashboardSkeleton";
-import MoreAnnouncements from "@/pages/announcement/MoreAnnouncements";
-import AddSession from "@/pages/session/AddSession";
-import Receipt from "@/pages/fees/Receipt";
-import StudentFeesReport from "@/pages/student/StudentFeesReport";
-import Event from "@/pages/events";
-import Section from "@/pages/sections";
 
 // The one place that lists the signed-in screens, who may open them and which school
 // module they need. Order inside a group is the order they were declared in before.
@@ -16,7 +10,8 @@ import Section from "@/pages/sections";
 //   permission  a school module that must be switched on (SCHOOL_PERMISSION)
 //   component   a lazily loaded page; `props` are passed to it, `fallback` is shown while
 //               it loads (default: a spinner)
-//   element     a page that is loaded up front instead of lazily
+//   element     a page that is loaded up front instead of lazily (keep this for tiny pages only:
+//               anything imported here is downloaded before the first screen can show)
 //   children    nested routes (the parent page must render an <Outlet />)
 
 const ADMIN = ["administrator"];
@@ -26,6 +21,12 @@ const l = (loader) => lazy(loader);
 
 export const lazyPages = {
   Dashboard: l(() => import("@/pages/Dashboard")),
+  MoreAnnouncements: l(() => import("@/pages/announcement/MoreAnnouncements")),
+  AddSession: l(() => import("@/pages/session/AddSession")),
+  Receipt: l(() => import("@/pages/fees/Receipt")),
+  StudentFeesReport: l(() => import("@/pages/student/StudentFeesReport")),
+  Events: l(() => import("@/pages/events")),
+  Sections: l(() => import("@/pages/sections")),
   About: l(() => import("@/pages/About")),
   Profile: l(() => import("@/pages/profile")),
   Settings: l(() => import("@/pages/settings/Settings")),
@@ -110,7 +111,7 @@ export const shellRoutes = [
   { path: "/about", component: pg.About },
 
   // ---- administrators and teachers
-  { path: "/announcements", permission: P.ANNOUNCEMENTS, roles: ["administrator", "teacher"], component: MoreAnnouncements, fallback: <EventSkeleton /> },
+  { path: "/announcements", permission: P.ANNOUNCEMENTS, roles: ["administrator", "teacher"], component: pg.MoreAnnouncements, fallback: <EventSkeleton /> },
   { path: "/profile", roles: ["administrator", "teacher"], component: pg.Profile, props: { path: "/profile" } },
   { path: "/notes", permission: P.NOTES_BOARD, roles: ["administrator", "teacher"], component: pg.NotesBoard },
 
@@ -119,12 +120,12 @@ export const shellRoutes = [
     path: "/session", roles: ADMIN, component: pg.Session,
     children: [
       { index: true, component: pg.Sessions },
-      { path: "new", element: <AddSession /> },
+      { path: "new", component: pg.AddSession },
       { path: ":id", component: pg.ViewSession },
       { path: ":id/edit", component: pg.EditSession },
     ],
   },
-  { path: "/departments-houses", roles: ADMIN, permission: P.DEPARTMENTS_HOUSES, element: <Section /> },
+  { path: "/departments-houses", roles: ADMIN, permission: P.DEPARTMENTS_HOUSES, component: pg.Sections },
   { path: "/attendance-report", roles: ["administrator", "teacher"], component: pg.AbsenceReasons },
   { path: "/promotion", roles: ADMIN, component: pg.Promotion },
   {
@@ -146,7 +147,7 @@ export const shellRoutes = [
       { path: "edit", component: pg.StudentEdit },
       { path: "view", component: pg.StudentView },
       { path: "view/:studentId", component: pg.StudentDetails },
-      { path: "view/:studentId/fees", element: <StudentFeesReport /> },
+      { path: "view/:studentId/fees", component: pg.StudentFeesReport },
     ],
   },
   {
@@ -180,8 +181,8 @@ export const shellRoutes = [
       { path: "history", component: pg.FeePaymentHistory },
       { path: "payment/:student", component: pg.StudentFeesHistory },
       { path: "level", component: pg.LevelFeeInformation },
-      { path: "receipt", element: <Receipt /> },
-      { path: "receipt/:invoice", element: <Receipt /> },
+      { path: "receipt", component: pg.Receipt },
+      { path: "receipt/:invoice", component: pg.Receipt },
     ],
   },
   {
@@ -204,7 +205,7 @@ export const shellRoutes = [
     ],
   },
   {
-    path: "/events", roles: ADMIN, permission: P.EVENTS, element: <Event />,
+    path: "/events", roles: ADMIN, permission: P.EVENTS, component: pg.Events,
     children: [
       { index: true, component: pg.EventHome },
       { path: "new", component: pg.NewEvent },

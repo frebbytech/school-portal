@@ -1,3 +1,4 @@
+import "@/lib/chartSetup";
 import { useContext, useEffect, useState } from "react";
 import BarChartRounded from "@mui/icons-material/BarChartRounded";
 import Card from "@mui/material/Card";

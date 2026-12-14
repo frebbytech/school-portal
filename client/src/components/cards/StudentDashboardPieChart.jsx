@@ -1,3 +1,4 @@
+import "@/lib/chartSetup";
 import PivotTableChartRounded from "@mui/icons-material/PivotTableChartRounded";
 import { Box, Typography, useTheme, useMediaQuery } from "@mui/material";
 import Card from "@mui/material/Card";

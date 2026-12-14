@@ -1,3 +1,4 @@
+import "@/lib/chartSetup";
 import { Bar } from "react-chartjs-2";
 import { Box, Typography , useTheme, useMediaQuery } from "@mui/material";
 import BarChartRounded from "@mui/icons-material/BarChartRounded";

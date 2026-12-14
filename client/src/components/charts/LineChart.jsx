@@ -1,3 +1,4 @@
+import "@/lib/chartSetup";
 import { Line } from "react-chartjs-2";
 import { useTheme, useMediaQuery } from "@mui/material";
 import Box from "@mui/material/Box";

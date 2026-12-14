@@ -1,3 +1,4 @@
+import "@/lib/chartSetup";
 import Box from "@mui/material/Box";
 import { useTheme, useMediaQuery } from "@mui/material";
 import { Radar } from "react-chartjs-2";

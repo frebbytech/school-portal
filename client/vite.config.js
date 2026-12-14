@@ -21,4 +21,25 @@ export default defineConfig({
       '@': '/src', // Add this alias
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Big libraries go in files of their own so the browser can cache them (an app update
+        // does not re-download React or MUI) and so a screen only fetches what it draws with.
+        // The groups below that only some screens use (charts, calendar, spreadsheets, the
+        // editor) are downloaded when one of those screens opens, not at the start.
+        manualChunks(id) {
+          if (!id.includes('node_modules/')) return undefined;
+          const pkg = id.split('node_modules/').pop();
+          if (/^(react|react-dom|scheduler|react-router|react-router-dom)\//.test(pkg)) return 'react';
+          if (/^(@mui\/(material|system|styled-engine|utils|private-theming)|@emotion\/[^/]+)\//.test(pkg)) return 'mui';
+          if (/^(chart\.js|chartjs-plugin-datalabels|react-chartjs-2|@kurkle\/[^/]+)\//.test(pkg)) return 'charts';
+          if (/^@fullcalendar\//.test(pkg)) return 'calendar';
+          if (/^xlsx\//.test(pkg)) return 'xlsx';
+          if (/^(quill|react-quill-new|parchment|quill-delta)\//.test(pkg)) return 'editor';
+          return undefined;
+        },
+      },
+    },
+  },
 });

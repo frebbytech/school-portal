@@ -1,3 +1,4 @@
+import "@/lib/chartSetup";
 import React, { useEffect, useState } from "react";
 import PieChartRounded from "@mui/icons-material/PieChartRounded";
 import Box from "@mui/material/Box";

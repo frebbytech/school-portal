@@ -1,7 +1,5 @@
 import React from "react";
 import Scrollbars from "react-custom-scrollbars";
-import { Chart, registerables } from "chart.js";
-import ChartDataLabels from "chartjs-plugin-datalabels";
 import StudentProvider from "./context/providers/StudentProvider";
 import RealtimeProvider from "./realtime/RealtimeProvider";
 import {
@@ -15,9 +13,6 @@ import Root from "./pages/layouts/Root";
 import SchoolSessionProvider from "./context/providers/SchoolSessionProvider";
 import UserProvider from "./context/providers/UserProvider";
 import Error from "./pages/Error";
-
-Chart.register(...registerables);
-Chart.register(ChartDataLabels);
 
 // Created once for the whole app. Creating it inside App() made a new, empty cache every
 // time App re-rendered.
