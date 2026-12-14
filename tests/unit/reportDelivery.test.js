@@ -1,4 +1,12 @@
-const { channelsFor, deliverReports, summarizeDelivery, failureMessage } = require("../../common/reportDelivery");
+const {
+  channelsFor,
+  deliverReports,
+  summarizeDelivery,
+  failureMessage,
+  toEntries,
+  tallyEntries,
+  resendPlan,
+} = require("../../common/reportDelivery");
 
 const students = () => [
   { fullName: "Ama", phonenumber: "0240000001", email: "ama@x.com", report_id: "a" },
@@ -76,5 +84,93 @@ describe("delivery", () => {
     });
     expect(mail).not.toHaveBeenCalled();
     expect(summarizeDelivery(outcomes, { total: 4, type: "email" }).allFailed).toBe(true);
+  });
+});
+
+describe("the per-student record", () => {
+  const people = () => [
+    { _id: "1", fullName: "Ama", indexnumber: "A1", phonenumber: "0240000001", email: "ama@x.com", report_id: "a" },
+    { _id: "2", fullName: "Kofi", indexnumber: "K2", phonenumber: "0240000002", email: "", report_id: "b" },
+    { _id: "3", fullName: "Esi", indexnumber: "E3", phonenumber: "0240000003", email: "esi@x.com", report_id: "c" },
+  ];
+  const send = {
+    sms: async (r) => (r._id === "3" ? { status: "error" } : { status: "success", data: [{ id: `m-${r._id}` }] }),
+    mail: async () => "queued",
+  };
+  const run = async (extra = {}) =>
+    deliverReports({ results: people(), type: "both", send, prepare: async (rs) => rs.map((r) => r.report_id), ...extra });
+
+  it("keeps the SMS provider's id for each accepted text", async () => {
+    const entries = toEntries(await run());
+    const sms = Object.fromEntries(entries.filter((e) => e.channel === "sms").map((e) => [e.name, e]));
+    expect(sms.Ama).toMatchObject({ status: "accepted", providerId: "m-1", examination: "1" });
+    expect(sms.Kofi).toMatchObject({ status: "accepted", providerId: "m-2" });
+    expect(sms.Esi.status).toBe("failed");
+    expect(sms.Esi.providerId).toBeUndefined();
+  });
+
+  it("counts a provider answer of status: error as a failure, not a send", async () => {
+    const s = summarizeDelivery(await run(), { total: 3, type: "both" });
+    expect(s.sms).toEqual({ sent: 2, failed: 1, skipped: 0 });
+  });
+
+  it("marks people without an email as skipped, and email as accepted only", async () => {
+    const entries = toEntries(await run());
+    const email = Object.fromEntries(entries.filter((e) => e.channel === "email").map((e) => [e.name, e.status]));
+    expect(email).toEqual({ Ama: "accepted", Kofi: "skipped", Esi: "accepted" });
+    expect(entries.filter((e) => e.channel === "email").every((e) => e.providerId === undefined)).toBe(true);
+  });
+
+  it("tallies per channel, separating texts that can still be checked from those that cannot", () => {
+    const t = tallyEntries([
+      { channel: "sms", status: "accepted", providerId: "x" },
+      { channel: "sms", status: "accepted" },
+      { channel: "sms", status: "delivered", providerId: "y" },
+      { channel: "sms", status: "failed" },
+      { channel: "email", status: "accepted" },
+      { channel: "email", status: "skipped" },
+    ]);
+    expect(t.sms).toMatchObject({ accepted: 2, delivered: 1, failed: 1, waiting: 1, untracked: 1 });
+    expect(t.email).toMatchObject({ accepted: 1, skipped: 1, waiting: 0 });
+    expect(tallyEntries()).toEqual({});
+  });
+
+  it("plans a resend from failures only: skipped and accepted are left alone", () => {
+    const plan = resendPlan([
+      { examination: "1", channel: "sms", status: "failed" },
+      { examination: "1", channel: "email", status: "failed" },
+      { examination: "2", channel: "sms", status: "skipped" },
+      { examination: "3", channel: "sms", status: "accepted" },
+      { examination: "4", channel: "email", status: "failed" },
+    ]);
+    expect(plan.only).toEqual([
+      { examination: "1", channels: ["sms", "email"] },
+      { examination: "4", channels: ["email"] },
+    ]);
+    expect(plan.type).toBe("both");
+    expect(resendPlan([{ examination: "1", channel: "sms", status: "failed" }]).type).toBe("sms");
+    expect(resendPlan([{ examination: "1", channel: "email", status: "failed" }]).type).toBe("email");
+    expect(resendPlan([{ examination: "1", channel: "sms", status: "accepted" }])).toEqual({ only: [], type: null });
+  });
+
+  it("sends only the wanted student and channel pairs", async () => {
+    const sms = jest.fn().mockResolvedValue({ data: [{ id: "z" }] });
+    const mail = jest.fn().mockResolvedValue("ok");
+    const wanted = new Map([["3", new Set(["sms"])], ["1", new Set(["email"])]]);
+    const outcomes = await deliverReports({
+      results: people(), type: "both", send: { sms, mail }, prepare: async (rs) => rs.map((r) => r.report_id), wanted,
+    });
+    expect(sms).toHaveBeenCalledTimes(1);
+    expect(sms.mock.calls[0][0].fullName).toBe("Esi");
+    expect(mail).toHaveBeenCalledTimes(1);
+    expect(mail.mock.calls[0][0].fullName).toBe("Ama");
+    expect(outcomes).toHaveLength(2);
+  });
+
+  it("makes PDFs only for the wanted email recipients", async () => {
+    const prepare = jest.fn().mockResolvedValue(["a"]);
+    const wanted = new Map([["1", new Set(["email"])]]);
+    await deliverReports({ results: people(), type: "email", send: { mail: async () => "ok" }, prepare, wanted });
+    expect(prepare.mock.calls[0][0].map((r) => r.fullName)).toEqual(["Ama"]);
   });
 });
