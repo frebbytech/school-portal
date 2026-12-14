@@ -26,10 +26,10 @@ const show = (state, path = "/fee/receipt/INV-9") =>
 
 describe("fee receipt", () => {
   it("shows the amounts and the real balance, not a fixed zero", () => {
-    show({ fee: { id: "INV-9", createdAt: "2026-11-13T10:00:00Z", paid: 200, feePaid: 100, outstanding: 300, fee: 600, arreas: 0, paymentMethod: "Cash", payer: { name: "Ama", phonenumber: "0240000000" } } });
+    show({ fee: { id: "INV-9", createdAt: "2026-11-13T10:00:00Z", paid: 200, paidThisTerm: 300, outstanding: 300, fee: 600, arreas: 0, paymentMethod: "Cash", payer: { name: "Ama", phonenumber: "0240000000" } } });
     expect(screen.getByText("INV-9")).toBeInTheDocument();
-    expect(screen.getAllByText("GHS 300.00").length).toBeGreaterThanOrEqual(2); // balance column + outstanding
-    expect(screen.getAllByText("GHS 200.00").length).toBeGreaterThanOrEqual(1); // shown more than once (amount paid, balance)
+    expect(screen.getAllByText("GHS 300.00").length).toBeGreaterThanOrEqual(2); // paid this term + outstanding
+    expect(screen.getAllByText("GHS 200.00").length).toBeGreaterThanOrEqual(1); // the amount paid now
     expect(screen.getByText("Paid This Term :").nextSibling).toHaveTextContent("GHS 300.00");
   });
   it("says where a payment split over terms went", () => {

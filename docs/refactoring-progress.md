@@ -96,3 +96,7 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/test-failures-after-u11`. 
 ## 5be. Admin app: plain tables (2026-12-13)
 
 See row U12 in `ui-refactor-plan.md`. Branch `ui/u12-data-table`. `material-table` replaced by `DataTable` on all 33 files that used it, keeping sorting, search, paging, selection and Delete, column picker, CSV download, refresh, add and expandable rows. Open: `npm uninstall material-table @mui/styles` in `client/`. Written, not run.
+
+## 5bf. Fix: two test mistakes and three lint errors (2026-12-14)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/test-failures-after-u12`. Tests and three small lint errors in my own code only. Written, not run.

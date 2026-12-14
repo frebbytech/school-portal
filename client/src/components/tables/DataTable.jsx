@@ -163,7 +163,6 @@ function DataTable({
       onSelectionChangeRef.current?.(keyed.filter(({ key }) => kept.has(key)).map(({ row }) => row));
       return kept;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 
   const rowsFor = (keys) => keyed.filter(({ key }) => keys.has(key)).map(({ row }) => row);

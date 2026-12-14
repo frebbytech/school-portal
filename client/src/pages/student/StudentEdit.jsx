@@ -86,7 +86,8 @@ const StudentEdit = () => {
 
     // The photo goes up as a file (see saveStudentEdit); `profile` is left out of the details so
     // the old picture address is never overwritten by preview data.
-    const { profile: _unchanged, ...details } = values;
+    const details = { ...values };
+    delete details.profile;
     mutate(
       { details: { ...details, dateofbirth: dayjs(dob).format("L") }, photo: newPhoto },
       {

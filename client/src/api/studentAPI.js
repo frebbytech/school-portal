@@ -220,7 +220,8 @@ export const saveStudentEdit = async ({ details, photo }) => {
   try {
     await putStudentProfilePhoto({ id: details._id, file: photo });
   } catch (error) {
-    const reason = typeof error?.message === "string" ? error.message : "Try again later.";
+    // the server's reason arrives as a plain string or as { message }
+    const reason = typeof error === "string" ? error : typeof error?.message === "string" ? error.message : "Try again later.";
     const failure = new Error(`The details were saved, but the photo was not: ${reason}`);
     failure.status = error?.status;
     throw failure;

@@ -215,7 +215,7 @@ function StudentPasswordSection({ student }) {
                     render={({ field: f }) => (
                       <TextField {...f} select fullWidth size="small" label="Send it to">
                         <MenuItem value="student">The student</MenuItem>
-                        <MenuItem value="parents">The student's parents</MenuItem>
+                        <MenuItem value="parents">The student&apos;s parents</MenuItem>
                         <MenuItem value="both">The student and parents</MenuItem>
                       </TextField>
                     )}
