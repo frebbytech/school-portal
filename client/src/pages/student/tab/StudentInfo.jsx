@@ -408,7 +408,7 @@ const StudentInfo = () => {
                     )}
                   </Stack>
                   <Typography variant="caption" color="text.secondary">
-                    Enter the parent's or guardian's personal details.
+                    Enter the parent&apos;s or guardian&apos;s personal details.
                   </Typography>
                   <ParentInfo
                     key={index}

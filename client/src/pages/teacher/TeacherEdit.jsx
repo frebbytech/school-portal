@@ -60,7 +60,7 @@ const TeacherEdit = () => {
   // Fill the form when the record arrives, but never overwrite what is being typed
   useEffect(() => {
     if (teacher.data && !isDirty) reset(teacherDefaults(teacher.data));
-  }, [teacher.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [teacher.data]);
 
   const { mutate, isPending } = useMutation({ mutationFn: putTeacher });
 

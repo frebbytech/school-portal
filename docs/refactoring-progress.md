@@ -105,3 +105,7 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/test-failures-after-u12`. 
 ## 5bg. Admin app: smaller first download (2026-12-14)
 
 See the U13 row in `ui-refactor-plan.md`. Branch `ui/u13-bundle-split`. More screens load when opened, Chart.js is registered by the chart components instead of `App.jsx`, `vite.config.js` splits big libraries into their own files, and a guard test keeps heavy libraries out of the first download. Written, not run; the new sizes need the owner's `npm run build`.
+
+## 5bh. Fix: older lint errors and a stray CSS line (2026-12-14)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/lint-and-css-cleanup`. Eight files and one CSS line; text unchanged on screen. Written, not run.

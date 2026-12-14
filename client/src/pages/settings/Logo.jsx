@@ -62,7 +62,7 @@ function Logo() {
           School Logo
         </Typography>
         <Typography variant="caption" color="text.secondary" fontStyle="italic">
-          Upload or change your school's official logo or badge.
+          Upload or change your school&apos;s official logo or badge.
         </Typography>
         <Divider />
       </Box>
