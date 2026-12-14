@@ -77,7 +77,7 @@ const ExamsReport = ({ student }) => {
           </Button>
         </DialogActions>
         <DialogContent>
-          <PublishStatus publication={publication} />
+          <PublishStatus publication={publication} levelId={student?.levelId} />
           <ReportCard student={student} />
         </DialogContent>
       </Dialog>

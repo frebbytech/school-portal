@@ -228,7 +228,7 @@ const ViewExamsReports = () => {
               {publishIsPending ? "Publishing..." : "Publish Reports"}
             </Button>
           </ButtonGroup>
-          <PublishStatus publication={publication} />
+          <PublishStatus publication={publication} levelId={levelId} />
           <TextField
             placeholder="Search for Report"
             value={searchTerm}

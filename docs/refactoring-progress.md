@@ -109,3 +109,7 @@ See the U13 row in `ui-refactor-plan.md`. Branch `ui/u13-bundle-split`. More scr
 ## 5bh. Fix: older lint errors and a stray CSS line (2026-12-14)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/lint-and-css-cleanup`. Eight files and one CSS line; text unchanged on screen. Written, not run.
+
+## 5bi. Report-card delivery tracking (2026-12-14)
+
+See the U14 row in `ui-refactor-plan.md`. Branch `ui/u14-report-delivery`. Per-student delivery record, a status check against Arkesel, resend to failed only, and a Delivery details dialog on the report screens. Written, not run.
