@@ -121,6 +121,36 @@ export const getPublications = async ({ levelId, termId }) => {
   }
 };
 
+// Delivery details of one publication: who was sent what, and what is known about it.
+export const getPublicationDetails = async ({ id, levelId }) => {
+  try {
+    const res = await api({ method: "GET", url: `/examinations/publications/${id}`, params: { levelId } });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// Ask the SMS provider what happened to the texts it accepted.
+export const refreshPublicationDelivery = async ({ id, levelId }) => {
+  try {
+    const res = await api({ method: "POST", url: `/examinations/publications/${id}/refresh-delivery`, data: { levelId } });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
+// Send again to the students (and channels) that failed, and only those.
+export const resendFailedReports = async ({ id, levelId }) => {
+  try {
+    const res = await api({ method: "POST", url: `/examinations/publications/${id}/resend-failed`, data: { levelId } });
+    return res.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+};
+
 //Add new Exams
 export const postExamsRemarks = async (comments) => {
   try {

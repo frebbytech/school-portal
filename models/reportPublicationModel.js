@@ -29,6 +29,40 @@ const ReportPublicationSchema = new mongoose.Schema(
     total: { type: Number, default: 0 },
     // Counts per channel and the names of those who missed out (see common/reportDelivery.js)
     summary: { type: mongoose.SchemaTypes.Mixed },
+    // One entry per student and channel: who was sent what, and (for SMS) the provider's message
+    // id, so delivery reports can be matched later. Not loaded unless asked for (it can be long).
+    deliveries: {
+      type: [
+        new mongoose.Schema(
+          {
+            examination: { type: mongoose.SchemaTypes.ObjectId, ref: "Examination" },
+            name: String,
+            indexnumber: String,
+            channel: { type: String, enum: ["sms", "email"] },
+            status: { type: String, enum: ["accepted", "delivered", "failed", "skipped"] },
+            providerId: String,
+            at: Date,
+          },
+          { _id: false }
+        ),
+      ],
+      select: false,
+      default: undefined,
+    },
+    // Set when this publication only resends to those an earlier one could not reach
+    retryOf: { type: mongoose.SchemaTypes.ObjectId, ref: "ReportPublication" },
+    only: {
+      type: [
+        new mongoose.Schema(
+          {
+            examination: { type: mongoose.SchemaTypes.ObjectId, ref: "Examination" },
+            channels: [{ type: String, enum: ["sms", "email"] }],
+          },
+          { _id: false }
+        ),
+      ],
+      default: undefined,
+    },
     message: { type: String },
     startedAt: Date,
     finishedAt: Date,

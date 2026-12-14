@@ -6,7 +6,13 @@
 // attempted on its own and counted: sent, failed, or skipped (no phone / email on record).
 // Pure apart from the injected `send` and `prepare` functions, so it is easy to test.
 
+const { providerIdsFrom } = require("./deliveryReports");
+
 const CHANNELS = { sms: ["sms"], email: ["email"], both: ["sms", "email"] };
+// A provider can answer HTTP 200 and still say it refused ({ status: "error" }).
+const REFUSED = new Set(["error", "failed", "fail", "rejected"]);
+const refused = (out) =>
+  out === undefined || out === null || out === false || (typeof out === "object" && REFUSED.has(String(out.status).toLowerCase()));
 
 const channelsFor = (type) => CHANNELS[type] || null;
 
@@ -23,16 +29,23 @@ const MISSING = { sms: "without a phone number", email: "without an email addres
  *   prepare  async (results) -> array of report_id whose PDF exists (needed for email)
  *   limit    optional concurrency limiter, (fn) => Promise
  *   onProgress  optional, called after each message with ({ done, total })
+ *   wanted   optional Map of String(result._id) -> Set of channels. When given, only those
+ *            student/channel pairs are attempted (used to resend to the ones that failed).
+ * Each outcome is { channel, result, status, providerId? }; providerId is the SMS provider's
+ * id for an accepted text, so its delivery report can be matched later.
  */
-async function deliverReports({ results, type, send, prepare, limit = (fn) => fn(), onProgress = () => {} }) {
+async function deliverReports({ results, type, send, prepare, limit = (fn) => fn(), onProgress = () => {}, wanted = null }) {
   const channels = channelsFor(type);
   if (!channels) throw new Error(`Unknown publish type: ${type}`);
+  const isWanted = (channel, result) => !wanted || Boolean(wanted.get(String(result?._id))?.has(channel));
 
   let ready = new Set();
   if (channels.includes("email")) {
     try {
       // Only people who can receive it need their PDF made.
-      ready = new Set(await prepare(results.filter((r) => r?.email && String(r.email).trim())));
+      ready = new Set(
+        await prepare(results.filter((r) => r?.email && String(r.email).trim() && isWanted("email", r)))
+      );
     } catch {
       ready = new Set();
     }
@@ -40,34 +53,35 @@ async function deliverReports({ results, type, send, prepare, limit = (fn) => fn
 
   const attempt = async (channel, result) => {
     const address = channel === "sms" ? result?.phonenumber : result?.email;
-    if (!address || !String(address).trim()) return "skipped";
-    if (channel === "email" && !ready.has(result?.report_id)) return "failed";
+    if (!address || !String(address).trim()) return { status: "skipped" };
+    if (channel === "email" && !ready.has(result?.report_id)) return { status: "failed" };
     try {
       const out = await (channel === "sms" ? send.sms(result) : send.mail(result));
-      return out === undefined || out === null || out === false ? "failed" : "sent";
+      if (refused(out)) return { status: "failed" };
+      return { status: "sent", providerId: channel === "sms" ? providerIdsFrom(out)[0] || null : null };
     } catch {
-      return "failed";
+      return { status: "failed" };
     }
   };
 
-  const total = results.length * channels.length;
+  const pairs = [];
+  for (const result of results) for (const channel of channels) if (isWanted(channel, result)) pairs.push([result, channel]);
+  const total = pairs.length;
   let done = 0;
   const tasks = [];
-  for (const result of results) {
-    for (const channel of channels) {
-      tasks.push(
-        limit(async () => {
-          const outcome = { channel, result, status: await attempt(channel, result) };
-          done += 1;
-          try {
-            onProgress({ done, total });
-          } catch {
-            // a progress listener must never stop the sending
-          }
-          return outcome;
-        })
-      );
-    }
+  for (const [result, channel] of pairs) {
+    tasks.push(
+      limit(async () => {
+        const outcome = { channel, result, ...(await attempt(channel, result)) };
+        done += 1;
+        try {
+          onProgress({ done, total });
+        } catch {
+          // a progress listener must never stop the sending
+        }
+        return outcome;
+      })
+    );
   }
   return Promise.all(tasks);
 }
@@ -123,4 +137,65 @@ function failureMessage(summary, type) {
     : `None of the ${summary.total} students has ${what} on record, so nothing was sent.`;
 }
 
-module.exports = { channelsFor, deliverReports, summarizeDelivery, failureMessage };
+// --- The per-student record --------------------------------------------------------------
+// One entry per student and channel, saved on the publication so the screen can say who got
+// what, check the SMS provider later, and resend to just the ones that failed.
+//   status: "accepted" (the provider or mail server took it), "delivered" / "failed" (the SMS
+//   provider said so later, or it was refused at once), "skipped" (no phone number / email).
+
+/** Outcomes -> entries to store. Pure. */
+function toEntries(outcomes, now = new Date()) {
+  return outcomes.map(({ channel, result, status, providerId }) => ({
+    examination: result?._id,
+    name: nameOf(result),
+    indexnumber: result?.indexnumber || undefined,
+    channel,
+    status: status === "sent" ? "accepted" : status,
+    ...(providerId ? { providerId } : {}),
+    at: now,
+  }));
+}
+
+/**
+ * Counts for the screen, per channel. For SMS, "waiting" are accepted texts whose delivery
+ * report can still be asked for, and "untracked" are accepted texts the provider gave no id
+ * for (nothing to check). Email can only ever be "accepted": a mail server does not tell us
+ * whether it reached the inbox.
+ */
+function tallyEntries(entries = []) {
+  const out = {};
+  for (const e of entries) {
+    const c = (out[e.channel] ||= { accepted: 0, delivered: 0, failed: 0, skipped: 0, waiting: 0, untracked: 0 });
+    c[e.status] = (c[e.status] || 0) + 1;
+    if (e.channel === "sms" && e.status === "accepted") c[e.providerId ? "waiting" : "untracked"] += 1;
+  }
+  return out;
+}
+
+/** The entries that can be tried again: refused outright, or reported failed later. */
+const failedEntries = (entries = []) => entries.filter((e) => e.status === "failed");
+
+/** What a resend needs: [{ examination, channels }] and the publish type that covers them. */
+function resendPlan(entries = []) {
+  const byStudent = new Map();
+  for (const e of failedEntries(entries)) {
+    const key = String(e.examination);
+    if (!byStudent.has(key)) byStudent.set(key, new Set());
+    byStudent.get(key).add(e.channel);
+  }
+  const only = [...byStudent].map(([examination, channels]) => ({ examination, channels: [...channels] }));
+  const all = new Set(only.flatMap((o) => o.channels));
+  const type = all.has("sms") && all.has("email") ? "both" : all.has("email") ? "email" : all.has("sms") ? "sms" : null;
+  return { only, type };
+}
+
+module.exports = {
+  channelsFor,
+  deliverReports,
+  summarizeDelivery,
+  failureMessage,
+  toEntries,
+  tallyEntries,
+  failedEntries,
+  resendPlan,
+};

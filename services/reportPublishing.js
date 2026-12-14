@@ -12,7 +12,7 @@ const { sendReportSMS } = require("../config/sms/messenger");
 const { sendReportMail } = require("../config/mail/mail2");
 const { getMyPosition } = require("../config/helpers/examination");
 const { studentReportDetails } = require("./studentReport");
-const { deliverReports, summarizeDelivery, failureMessage } = require("../common/reportDelivery");
+const { deliverReports, summarizeDelivery, failureMessage, toEntries } = require("../common/reportDelivery");
 const { logger } = require("../common/logger");
 const pLimit = require("p-limit");
 
@@ -49,6 +49,8 @@ const recordsFor = async (publication) => {
     publication.scope === "student"
       ? { _id: publication.examination }
       : { session: publication.session, term: publication.term, level: publication.level };
+  // A resend reaches only the students an earlier publication could not
+  if (publication.only?.length) query._id = { $in: publication.only.map((o) => o.examination) };
 
   return Examination.find({ ...query, school: publication.school })
     .populate("term")
@@ -128,7 +130,13 @@ async function runPublication(publicationId, ctx = {}) {
 
     // Email needs each report's PDF first
     const wantsEmail = type === "email" || type === "both";
-    const emailTotal = results.filter((r) => r?.email && String(r.email).trim()).length;
+    // A resend sends only the student/channel pairs that failed before
+    const wanted = publication.only?.length
+      ? new Map(publication.only.map((o) => [String(o.examination), new Set(o.channels)]))
+      : null;
+    const emailTotal = results.filter(
+      (r) => r?.email && String(r.email).trim() && (!wanted || wanted.get(String(r._id))?.has("email"))
+    ).length;
     let prepared = 0;
     if (wantsEmail) await report("preparing", 0, emailTotal);
 
@@ -159,6 +167,7 @@ async function runPublication(publicationId, ctx = {}) {
       type,
       limit,
       prepare,
+      wanted,
       onProgress: ({ done, total }) => {
         report("sending", done, total);
       },
@@ -186,7 +195,15 @@ async function runPublication(publicationId, ctx = {}) {
       message = failureMessage(summary, type);
     }
 
-    const done = await finish(publication, { status, phase: undefined, summary, message, done: results.length, total: results.length });
+    const done = await finish(publication, {
+      status,
+      phase: undefined,
+      summary,
+      deliveries: toEntries(outcomes),
+      message,
+      done: results.length,
+      total: results.length,
+    });
     return resultOf(done, { summary });
   } catch (error) {
     logger.error("publishing report cards failed", { err: error, publicationId: String(publicationId) });

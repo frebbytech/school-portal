@@ -12,7 +12,9 @@ const generateTotalGrade = require("../config/generateTotalGrade");
 const generateRemarks = require("../config/generateRemarks");
 const { SUBJECT_OPTIONS } = require("../config/helper");
 const { studentReportDetails } = require("../services/studentReport");
-const { channelsFor } = require("../common/reportDelivery");
+const { channelsFor, tallyEntries, resendPlan } = require("../common/reportDelivery");
+const { fetchSmsStatuses } = require("../config/sms/status");
+const { applyReportDeliveryReports } = require("../common/applyReportDeliveryReports");
 const ReportPublication = require("../models/reportPublicationModel");
 const { enqueue } = require("../jobs/queue");
 const {
@@ -257,8 +259,9 @@ const PUBLISH_IN_PROGRESS = "Report cards for this class are already being sent.
 // Queues a publication and answers at once (202). Sending takes minutes, so it runs in the
 // background (see jobs/queue.js); progress and the result reach the browser over the socket
 // and can always be read back from GET /examinations/publications.
-const startPublication = async (req, res, { scope, sessionId, termId, levelId, examination }) => {
-  const type = req.body?.type || "sms";
+const startPublication = async (req, res, { scope, sessionId, termId, levelId, examination, retry = null }) => {
+  // A resend names its own channels (the ones that failed); otherwise the person chose them
+  const type = retry?.type || req.body?.type || "sms";
   if (!channelsFor(type)) return res.status(400).json(PUBLISH_TYPE_MESSAGE);
 
   const school = req.user.school;
@@ -271,8 +274,8 @@ const startPublication = async (req, res, { scope, sessionId, termId, levelId, e
   }
 
   // Sending the same thing again has to be a decision, not an accident
-  const resend = req.body?.resend === true;
-  const earlier = await ReportPublication.findOne({
+  const resend = req.body?.resend === true || Boolean(retry);
+  const earlier = retry ? null : await ReportPublication.findOne({
     ...sameClass,
     scope,
     type,
@@ -297,7 +300,8 @@ const startPublication = async (req, res, { scope, sessionId, termId, levelId, e
     scope,
     type,
     requestedBy: req.user.id,
-    resend: Boolean(earlier),
+    resend: Boolean(earlier) || Boolean(retry),
+    ...(retry ? { retryOf: retry.of, only: retry.only } : {}),
   });
 
   try {
@@ -367,6 +371,107 @@ router.get(
       .select("scope examination type status phase done total summary message startedAt finishedAt createdAt requestedBy")
       .populate("requestedBy", "fullname");
     return res.status(200).json(publications);
+  })
+);
+
+// --- Delivery details of one publication --------------------------------------------------
+// The level the caller may reach comes in as ?levelId= (or in the body), so the usual level
+// guard applies; the publication must belong to that level and school.
+const publicationLevel = (req) => req.query?.levelId || req.body?.levelId;
+
+const findPublication = async (req) => {
+  const { id } = req.params;
+  const levelId = publicationLevel(req);
+  if (!isValidObjectId(id) || !isValidObjectId(levelId)) return null;
+  return ReportPublication.findOne({ _id: id, school: req.user.school, level: levelId }).select("+deliveries");
+};
+
+const detailsOf = (publication) => {
+  const entries = publication.deliveries || [];
+  return {
+    id: String(publication._id),
+    type: publication.type,
+    status: publication.status,
+    // Publications sent before delivery was recorded have no entries
+    tracked: entries.length > 0,
+    tally: tallyEntries(entries),
+    entries: entries.map((e) => ({
+      name: e.name,
+      indexnumber: e.indexnumber,
+      channel: e.channel,
+      status: e.status,
+      waiting: e.channel === "sms" && e.status === "accepted" && Boolean(e.providerId),
+    })),
+    canResend: publication.status !== "queued" && publication.status !== "running" && resendPlan(entries).only.length > 0,
+  };
+};
+
+// Who was sent what, and what is known about it
+router.get(
+  "/publications/:id",
+  requireStaff,
+  requireLevelAccess(publicationLevel, { full: true }),
+  asyncHandler(async (req, res) => {
+    const publication = await findPublication(req);
+    if (!publication) return res.status(404).json("This publication was not found.");
+    return res.status(200).json(detailsOf(publication));
+  })
+);
+
+// Ask the SMS provider what happened to the texts it accepted. Never sends anything and never
+// changes a final state.
+router.post(
+  "/publications/:id/refresh-delivery",
+  requireStaff,
+  requireLevelAccess(publicationLevel, { full: true }),
+  asyncHandler(async (req, res) => {
+    const publication = await findPublication(req);
+    if (!publication) return res.status(404).json("This publication was not found.");
+
+    const waiting = (publication.deliveries || [])
+      .filter((e) => e.channel === "sms" && e.status === "accepted" && e.providerId)
+      .map((e) => e.providerId);
+    if (!waiting.length) {
+      return res.status(200).json({ checked: 0, updated: 0, message: "Nothing is waiting for a report.", details: detailsOf(publication) });
+    }
+
+    const answer = await fetchSmsStatuses(waiting);
+    if (!answer.ok) return res.status(502).json("The SMS provider could not be reached. Try again later.");
+
+    const updated = await applyReportDeliveryReports(answer.reports, { _id: publication._id, school: publication.school });
+    const fresh = await ReportPublication.findById(publication._id).select("+deliveries");
+    return res.status(200).json({
+      checked: waiting.length,
+      updated,
+      message: updated ? `${updated} text${updated === 1 ? "" : "s"} updated.` : "No new reports from the provider yet.",
+      details: detailsOf(fresh),
+    });
+  })
+);
+
+// Send again to the students (and channels) that failed, and only those
+router.post(
+  "/publications/:id/resend-failed",
+  requireStaff,
+  requireLevelAccess(publicationLevel, { full: true }),
+  asyncHandler(async (req, res) => {
+    const publication = await findPublication(req);
+    if (!publication) return res.status(404).json("This publication was not found.");
+    if (publication.status === "queued" || publication.status === "running") {
+      return res.status(409).json({ message: PUBLISH_IN_PROGRESS, code: "PUBLISH_IN_PROGRESS", publicationId: String(publication._id) });
+    }
+
+    const plan = resendPlan(publication.deliveries || []);
+    if (!plan.only.length) return res.status(400).json("Nothing failed, so there is nothing to resend.");
+
+    return startPublication(req, res, {
+      scope: publication.scope,
+      sessionId: publication.session,
+      termId: publication.term,
+      levelId: publication.level,
+      examination: publication.examination,
+      retry: { of: publication._id, only: plan.only, type: plan.type },
+    });
   })
 );
 
