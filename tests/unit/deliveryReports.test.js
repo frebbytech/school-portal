@@ -48,6 +48,28 @@ describe("Arkesel status words and look-up answers", () => {
     ]);
   });
 
+  it("reads Arkesel's real answer, where each entry's status is message_status", () => {
+    const answer = {
+      status: "success",
+      data: {
+        "3d121553-5e82-46c9-bf09-052c9cd733ea": {
+          senderID: "NEC", receiver: "XXXXXXXXXX", message_status: "DELIVERED",
+          message: "Dear parent, your results are ...", message_count: 3, sent_at_time: "2026-12-15T23:32:39.000000Z",
+        },
+        "id-2": { message_status: "NOT_DELIVERED" },
+        "id-3": { message_status: "SUBMITTED" },
+        "id-4": { message_status: "PROHIBITED" },
+        "id-5": { receiver: "XXXXXXXXXX" },
+      },
+    };
+    expect(parseLookup(answer)).toEqual([
+      { providerId: "3d121553-5e82-46c9-bf09-052c9cd733ea", status: "delivered" },
+      { providerId: "id-2", status: "failed" },
+      { providerId: "id-3", status: "pending" },
+      { providerId: "id-4", status: "failed" },
+    ]);
+  });
+
   it("copes with anything else the provider might answer", () => {
     for (const odd of [undefined, null, "oops", { data: [] }, { data: "x" }, { status: "error" }]) {
       expect(parseLookup(odd)).toEqual([]);

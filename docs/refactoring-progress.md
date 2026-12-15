@@ -129,3 +129,8 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/u14-test-and-api-docs`. A 
 ## 5bm. Fix: student app pages too wide for a phone (2026-12-15)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/student-phone-overflow`. One layout bug (the page column could not shrink below its widest table) made the fee history and My Result pages scroll sideways; fixed in `Root.jsx`, plus two small tidy-ups. Found from the owner's phone screenshots. Written, not run.
+
+
+## 5bn. Fix: Arkesel delivery status check read the wrong field (2026-12-15)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/arkesel-message-status`. The owner's real report-card SMS was delivered, but "Check Delivery Status" answered "No new reports from provider yet". Arkesel's batch status reply keeps each message's state in `message_status`; `parseLookup` only looked for `status`. It now reads `message_status` first. Confirmed against the real reply the owner pasted. Applies to both staff messages and report-card publications, which share the reader. Written, not run.

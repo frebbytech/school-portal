@@ -8,7 +8,7 @@
 // provider uses other names, add them to ID_KEYS / STATUS_KEYS below.
 
 const ID_KEYS = ["id", "ID", "uuid", "message_id", "messageId", "msgid", "msg_id", "sms_id", "smsId"];
-const STATUS_KEYS = ["status", "delivery_status", "deliveryStatus", "state", "dlr_status"];
+const STATUS_KEYS = ["message_status", "status", "delivery_status", "deliveryStatus", "state", "dlr_status"];
 
 const DELIVERED = new Set(["delivered", "delivrd", "success", "successful", "received", "sent_delivered"]);
 const FAILED = new Set([
@@ -76,16 +76,22 @@ const parseReports = (body) =>
 
 /**
  * Arkesel's answer to a status look-up (POST /api/v2/sms/message-reports) is
- *   { status: "success", data: { "<message id>": { status: "DELIVERED", recipient, ... }, ... } }
- * with the message id as the KEY of each entry. Returns [{ providerId, status }] for every entry
- * that names a status; anything else in the answer is ignored.
+ *   { status: "success", data: { "<message id>": { message_status: "DELIVERED", receiver, message, ... }, ... } }
+ * with the message id as the KEY of each entry. The status of one message is in `message_status`
+ * (the top-level `status` is only "success" for the whole request). Returns [{ providerId, status }]
+ * for every entry that names a status; anything else in the answer is ignored.
  */
+const entryStatus = (entry) => {
+  const key = STATUS_KEYS.find((k) => entry[k] !== undefined && entry[k] !== null);
+  return key === undefined ? undefined : entry[key];
+};
+
 const parseLookup = (body) => {
   const data = body?.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) return [];
   return Object.entries(data)
-    .filter(([, entry]) => entry && typeof entry === "object" && entry.status !== undefined)
-    .map(([providerId, entry]) => ({ providerId: String(providerId).slice(0, 200), status: normalizeStatus(entry.status) }));
+    .filter(([, entry]) => entry && typeof entry === "object" && entryStatus(entry) !== undefined)
+    .map(([providerId, entry]) => ({ providerId: String(providerId).slice(0, 200), status: normalizeStatus(entryStatus(entry)) }));
 };
 
 /** Counts for one message: how many were tracked and what is known about them. */
