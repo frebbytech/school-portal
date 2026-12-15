@@ -412,6 +412,7 @@ router.post(
 
         // Examination and fee records for each student of the level
         const records = studentIds.map((student) => ({
+          school: schoolId,
           session: sessionId,
           term: newTerm._id,
           level: newLevel._id,

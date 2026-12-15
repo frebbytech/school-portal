@@ -52,7 +52,10 @@ const recordsFor = async (publication) => {
   // A resend reaches only the students an earlier publication could not
   if (publication.only?.length) query._id = { $in: publication.only.map((o) => o.examination) };
 
-  return Examination.find({ ...query, school: publication.school })
+  // Records saved before they carried a school have none (null matches a missing field). The
+  // level or examination was already checked to be this school's when the publication was
+  // made, so they still belong to it.
+  return Examination.find({ ...query, school: { $in: [publication.school, null] } })
     .populate("term")
     .populate({ path: "level", select: ["level", "students", "grades"] })
     .populate({ path: "student", select: STUDENT_FIELDS });
