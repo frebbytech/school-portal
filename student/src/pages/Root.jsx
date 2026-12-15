@@ -43,7 +43,8 @@ function Root() {
         }}
       >
         <Sidebar />
-        <Box sx={{ flex: 1, bgcolor: "#ffffff" }}>
+        {/* minWidth: 0 lets this column shrink to the screen; without it a wide table makes the whole page wider than a phone and it scrolls sideways (the table scrolls inside its own box instead) */}
+        <Box sx={{ flex: 1, minWidth: 0, bgcolor: "#ffffff" }}>
           <Header />
           <Content>
             <Box

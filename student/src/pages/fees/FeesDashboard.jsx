@@ -16,7 +16,6 @@ import {
   TablePagination,
   TextField,
   InputAdornment,
-  useMediaQuery,
   useTheme,
   Container,
 } from "@mui/material";
@@ -42,7 +41,6 @@ import QueryError from "@/components/QueryError";
 const FeesDashboard = () => {
   const { user } = useAuth();
   const theme = useTheme();
-  const isTablet = useMediaQuery(theme.breakpoints.down("md"));
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchTerm, setSearchTerm] = useState("");
@@ -456,7 +454,6 @@ const FeesDashboard = () => {
                 </InputAdornment>
               ),
             } }}
-            // sx={{ width: isTablet ? "100%" : 300, mt: isTablet ? 2 : 0 }}
           />
         </Box>
 
@@ -467,7 +464,7 @@ const FeesDashboard = () => {
             boxShadow: "none",
             border: "1px solid rgba(0, 0, 0, 0.05)",
             p: 0,
-            width: isTablet ? 300 : "100%",
+            width: "100%",
             mx: "auto",
             overflowX: "auto",
           }}

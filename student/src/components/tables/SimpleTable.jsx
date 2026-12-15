@@ -63,7 +63,7 @@ function SimpleTable({
   }
 
   return (
-    <Box sx={{ width: "100%", py: 2 }}>
+    <Box sx={{ width: "100%", minWidth: 0, py: 2 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ p: 2 }}>
         {title ? <CustomTableTitle title={title} subtitle={subtitle} /> : <span />}
         <Stack direction="row" alignItems="center" gap={1} className="hide-on-print">

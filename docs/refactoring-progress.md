@@ -125,3 +125,7 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/publish-no-school-records`
 ## 5bl. Fix: delivery-tracking test and API reference (2026-12-15)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/u14-test-and-api-docs`. A test used the wrong name format; the generated API reference was refreshed. No app code changed. Written, not run.
+
+## 5bm. Fix: student app pages too wide for a phone (2026-12-15)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/student-phone-overflow`. One layout bug (the page column could not shrink below its widest table) made the fee history and My Result pages scroll sideways; fixed in `Root.jsx`, plus two small tidy-ups. Found from the owner's phone screenshots. Written, not run.

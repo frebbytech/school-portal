@@ -237,7 +237,7 @@ function Result() {
                   <Grid size={{ xs: 6, md: 4 }}>
                     <Box textAlign="center">
                       <GroupIcon color="success" />
-                      <Typography variant="body1" color="success">
+                      <Typography variant="body1" color="success" sx={{ overflowWrap: "anywhere" }}>
                         {subjectText(exams.data?.entry?.bestScoreSubject)}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
@@ -248,7 +248,7 @@ function Result() {
                   <Grid size={{ xs: 6, md: 4 }}>
                     <Box textAlign="center">
                       <AssignmentTurnedInIcon color="error" />
-                      <Typography variant="body1" color="error">
+                      <Typography variant="body1" color="error" sx={{ overflowWrap: "anywhere" }}>
                         {subjectText(exams.data?.entry?.worstScoreSubject)}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
