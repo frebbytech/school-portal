@@ -180,4 +180,57 @@ describe("publishing report cards (queued)", () => {
     expect(res.status).toBe(405);
     expect(sendReportSMS).not.toHaveBeenCalled();
   });
+
+  // Records made before they carried a school (and, until this fix, those made by starting a term
+  // or promoting a class) have none. Publishing used to look records up by school and said
+  // "nothing to publish" for them.
+  describe("records saved without a school", () => {
+    let legacyLevel, legacy;
+    beforeAll(async () => {
+      const maths = await make(Subject, { school: school._id, name: uniq("M"), subject: "Maths" });
+      const student = await make(Student, {
+        indexnumber: uniq("l"), school: school._id, firstname: "Yaw", surname: "L", gender: "male", phonenumber: "0240000009",
+      });
+      legacyLevel = await make(Level, { school: school._id, session: session._id, term: term._id, subjects: [maths._id], students: [student._id] });
+      legacy = await make(Examination, {
+        session: session._id, term: term._id, level: legacyLevel._id, student: student._id, createdBy: admin._id,
+        scores: [{ _id: maths._id, subject: "Maths", classScore: 20, examsScore: 40, totalScore: 60 }], overallScore: 60,
+      });
+    });
+
+    it("has no school on the record, as in the older data", () => {
+      expect(legacy.school).toBeUndefined();
+    });
+
+    it("publishes the class", async () => {
+      sendReportSMS.mockResolvedValue({ status: "ok" });
+      const res = await publish(body(legacyLevel));
+      expect(res.status).toBe(202);
+      const done = await settle(res);
+      expect(done.message).not.toMatch(/nothing to publish/);
+      expect(done.status).toBe("completed");
+      expect(sendReportSMS).toHaveBeenCalledTimes(1);
+    });
+
+    it("publishes one student's report card", async () => {
+      sendReportSMS.mockResolvedValue({ status: "ok" });
+      const res = await request(app)
+        .post(`${base}/examinations/${legacy._id}/publish`)
+        .set("Authorization", `Bearer ${tok}`)
+        .send({ type: "sms" });
+      expect(res.status).toBe(202);
+      const done = await settle(res);
+      expect(done.message).not.toMatch(/nothing to publish/);
+      expect(done.status).toBe("completed");
+    });
+
+    it("still keeps another school out: its class cannot be published from here", async () => {
+      const other = await createSchool();
+      const otherLevel = await make(Level, { school: other._id, session: oid(), term: oid(), subjects: [], students: [] });
+      await make(Examination, { session: oid(), term: oid(), level: otherLevel._id, student: oid(), createdBy: oid(), scores: [], overallScore: 0 });
+      const res = await publish(body(otherLevel));
+      expect(res.status).toBe(403);
+      expect(await ReportPublication.countDocuments({ level: otherLevel._id })).toBe(0);
+    });
+  });
 });

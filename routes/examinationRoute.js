@@ -329,7 +329,9 @@ router.post(
       return res.status(400).json("Choose the session, term and class to publish.");
     }
 
-    const anyResults = await Examination.exists({ school: req.user.school, session: sessionId, term: termId, level: levelId });
+    // Records saved before they carried a school have none (null matches a missing field); the
+    // level was already checked to be this school's, so they still belong here.
+    const anyResults = await Examination.exists({ school: { $in: [req.user.school, null] }, session: sessionId, term: termId, level: levelId });
     if (!anyResults) {
       return res.status(404).json("No results have been entered for this class this term, so there is nothing to publish.");
     }

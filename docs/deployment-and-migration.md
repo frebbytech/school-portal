@@ -128,3 +128,12 @@ Email cannot be confirmed: a mail server only says it accepted the message.
 record to uploaded files (storage settings as for the API). Take a backup, run it without
 `--apply` to see how many events and how many MB are affected, then with `--apply`. It is
 safe to run twice. Events keep working before and after it.
+
+## Migration 004: examination records without a school
+
+`scripts/migrations/004-examination-school.js` fills in the school on examination records that
+have none (older records, and those made by starting a term or promoting a class before this
+fix), taking it from the record's class. Publishing report cards said "nothing to publish" for
+such records. Take a backup, run it without `--apply` to see how many records are affected (and
+any whose class is missing, which are left alone), then with `--apply`. It never changes a record
+that already has a school, and is safe to run twice. Run it on every database.

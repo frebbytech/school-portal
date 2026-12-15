@@ -792,6 +792,7 @@ router.post(
     const newStudents = newLevels.flatMap(({ _id, students }) => {
       return students.map((student) => {
         return {
+          school: schoolOf(req),
           session: sessionId,
           term: termId,
           level: _id,
