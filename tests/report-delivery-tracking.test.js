@@ -68,7 +68,7 @@ describe("report card delivery tracking", () => {
 
   // Ama's text is accepted (id a-1), Kofi's is refused outright
   const publishWithOneRefused = async () => {
-    sendReportSMS.mockImplementation(async (r) => (r.fullName.startsWith("Kofi") ? { status: "error" } : { status: "success", data: [{ id: "a-1" }] }));
+    sendReportSMS.mockImplementation(async (r) => (/kofi/i.test(r.fullName) ? { status: "error" } : { status: "success", data: [{ id: "a-1" }] }));
     const res = await as(request(app).post(`${base}/publish`), tok).send({
       sessionId: String(session._id), termId: String(term._id), levelId: String(level._id), type: "sms",
     });
@@ -85,7 +85,8 @@ describe("report card delivery tracking", () => {
     const res = await get(id);
     expect(res.status).toBe(200);
     expect(res.body.tracked).toBe(true);
-    const byName = Object.fromEntries(res.body.entries.map((e) => [e.name.split(" ")[0], e]));
+    // a full name is upper case with the surname first ("T AMA"), so match the first name anywhere in it
+    const byName = Object.fromEntries(["Ama", "Kofi"].map((first) => [first, res.body.entries.find((e) => e.name.toUpperCase().includes(first.toUpperCase()))]));
     expect(byName.Ama).toMatchObject({ channel: "sms", status: "accepted", waiting: true });
     expect(byName.Kofi).toMatchObject({ channel: "sms", status: "failed", waiting: false });
     expect(res.body.tally.sms).toMatchObject({ accepted: 1, failed: 1, waiting: 1 });
@@ -136,7 +137,7 @@ describe("report card delivery tracking", () => {
     await getQueue().drain();
 
     expect(sendReportSMS).toHaveBeenCalledTimes(1);
-    expect(sendReportSMS.mock.calls[0][0].fullName).toMatch(/^Kofi/);
+    expect(sendReportSMS.mock.calls[0][0].fullName).toMatch(/kofi/i);
     const retry = await ReportPublication.findById(res.body.publicationId).select("+deliveries");
     expect(retry.status).toBe("completed");
     expect(String(retry.retryOf)).toBe(first);

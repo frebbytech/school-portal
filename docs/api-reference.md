@@ -106,6 +106,9 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/examinations/comments` | staff + class access (via record) |
 | GET | `/api/frebbys/v1/examinations/details` | staff + class access |
 | GET | `/api/frebbys/v1/examinations/publications` | staff + class access |
+| GET | `/api/frebbys/v1/examinations/publications/:id` | staff + class access |
+| POST | `/api/frebbys/v1/examinations/publications/:id/refresh-delivery` | staff + class access |
+| POST | `/api/frebbys/v1/examinations/publications/:id/resend-failed` | staff + class access |
 | POST | `/api/frebbys/v1/examinations/publish` | staff + class access |
 | GET | `/api/frebbys/v1/examinations/reports` | staff + class access |
 | POST | `/api/frebbys/v1/examinations/student/academics` | staff + class access + student in school |
@@ -354,4 +357,4 @@ Common behaviour:
 | PUT | `/api/frebbys/v1/users/school` | role-restricted |
 | POST | `/api/frebbys/v1/users/verify` | refresh cookie |
 
-_214 endpoints._
+_217 endpoints._

@@ -121,3 +121,7 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/student-phone-layout`. Two
 ## 5bk. Fix: publishing found no results for records with no school (2026-12-15)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/publish-no-school-records`. Two routes now set the school on the records they create, publishing accepts older records without one, and migration 004 fills the school in on existing records. Written, not run.
+
+## 5bl. Fix: delivery-tracking test and API reference (2026-12-15)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/u14-test-and-api-docs`. A test used the wrong name format; the generated API reference was refreshed. No app code changed. Written, not run.
