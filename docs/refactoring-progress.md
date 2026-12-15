@@ -117,3 +117,7 @@ See the U14 row in `ui-refactor-plan.md`. Branch `ui/u14-report-delivery`. Per-s
 ## 5bj. Fix: student app on a phone (2026-12-14)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/student-phone-layout`. Two pop-ups and two profile-row components made to fit a phone screen. Found by reading the code, not by looking at a phone. Written, not run.
+
+## 5bk. Fix: publishing found no results for records with no school (2026-12-15)
+
+See the fix row in `ui-refactor-plan.md`. Branch `fix/publish-no-school-records`. Two routes now set the school on the records they create, publishing accepts older records without one, and migration 004 fills the school in on existing records. Written, not run.
