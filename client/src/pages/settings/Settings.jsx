@@ -19,7 +19,7 @@ const Settings = () => {
         title="Settings"
         subtitle="Customize and configure system settings to tailor the platform to your school's specific needs."
         img={settings_icon}
-        backColor="#012e54"
+        backColor="#009fb7"
       />
 
       <TabContext value={st}>

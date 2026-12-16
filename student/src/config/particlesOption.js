@@ -1,5 +1,5 @@
-const primary = "#012E54";
-// const secondary = "#ffc09f";
+const primary = "#009fb7";
+// const secondary = "#f59e0b";
 
 export const particlesOptions = {
   fullScreen: {

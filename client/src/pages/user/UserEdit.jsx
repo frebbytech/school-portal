@@ -110,7 +110,7 @@ const UserEdit = () => {
 
   return (
     <>
-      <Back color="#012e54" to={`/users/${id}`} />
+      <Back color="#009fb7" to={`/users/${id}`} />
       <CustomTitle
         title="Update User Information"
         subtitle="Make Changes to user profile information using the form below."

@@ -20,15 +20,15 @@ const TeacherNav = () => {
               bgcolor: "white",
             }}
           >
-            <NavLinkItem to="/teacher" color="#012e54" text="All Teachers" />
+            <NavLinkItem to="/teacher" color="#009fb7" text="All Teachers" />
             <NavLinkItem
               to="/teacher/levels"
-              color="#012e54"
+              color="#009fb7"
               text="Assigned Levels"
             />
             <NavLinkItem
               to="/teacher/courses"
-              color="#012e54"
+              color="#009fb7"
               text="Assigned Courses"
             />
           </Container>

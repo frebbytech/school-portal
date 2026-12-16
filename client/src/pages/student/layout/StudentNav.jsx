@@ -20,13 +20,13 @@ const StudentNav = () => {
               bgcolor: "white",
             }}
           >
-            <NavLinkItem to="/student" color="#012e54" text="Home" />
+            <NavLinkItem to="/student" color="#009fb7" text="Home" />
             <NavLinkItem
               to="/student/view"
-              color="#012e54"
+              color="#009fb7"
               text="All Students"
             />
-            <NavLinkItem to="/student/new" color="#012e54" text="New Student" />
+            <NavLinkItem to="/student/new" color="#009fb7" text="New Student" />
           </Container>
         </Toolbar>
       </AppBar>

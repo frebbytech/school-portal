@@ -65,7 +65,7 @@ export function generateRandomRGBAColors(count = 10) {
     colors.push(`rgb(${r}, ${g}, ${b})`);
   }
 
-  return ["rgb(255, 192, 159)", " rgb(1, 46, 84)", ...colors];
+  return ["rgb(245, 158, 11)", " rgb(0, 159, 183)", ...colors];
 }
 
 export function generateRGBAColorsBetween(

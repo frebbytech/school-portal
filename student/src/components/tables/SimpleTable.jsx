@@ -102,7 +102,7 @@ function SimpleTable({
             <TableRow sx={{ bgcolor: "whitesmoke" }}>
               {detailPanel && <TableCell sx={{ width: 40 }} />}
               {shown.map((c) => (
-                <TableCell key={c.field} sx={{ fontWeight: 700, color: "rgb(1, 46, 84)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                <TableCell key={c.field} sx={{ fontWeight: 700, color: "rgb(0, 159, 183)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                   {c.title}
                 </TableCell>
               ))}

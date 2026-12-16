@@ -181,7 +181,7 @@ const ExamsLevel = ({ type }) => {
           subtitle="Plan, Conduct, and Analyze Student Performance"
           img={exams_icon}
           // showBack={true}
-          backColor="#012e54"
+          backColor="#009fb7"
         />
         {/* <Typography
           sx={{ display: { size: "none", md: "inline-flex" } }}

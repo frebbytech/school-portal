@@ -37,7 +37,7 @@ function StudentCountChart({ data }) {
                 {
                   label: "Active Students",
                   data: [data.male, data.female],
-                  backgroundColor: ["#012e54", "#ffc09f"],
+                  backgroundColor: ["#009fb7", "#f59e0b"],
                   // barThickness: 20,
                   borderRadius: 10,
                 },

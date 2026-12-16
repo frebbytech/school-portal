@@ -14,7 +14,7 @@ function ExamsHomeCard({ title, value, icon, color, hint }) {
         py:2,
         borderRadius: 2,
         boxShadow: '20px 20px 60px #d9d9d9,-20px -20px 60px #ffffff',
-        // borderLeft: `2px solid #012E54`,
+        // borderLeft: `2px solid #009fb7`,
       }}
     >
       <Avatar

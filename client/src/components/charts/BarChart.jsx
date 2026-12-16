@@ -34,7 +34,7 @@ const LineChart = ({ data }) => {
             {
               label: "No of Students",
               data: dataset,
-              backgroundColor: [" rgb(1, 46, 84)", "rgb(255, 192, 159)"],
+              backgroundColor: [" rgb(0, 159, 183)", "rgb(245, 158, 11)"],
               barThickness: 10,
               borderRadius: 10,
             },

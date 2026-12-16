@@ -105,7 +105,7 @@ function NewEvent() {
         title="New Event"
         subtitle="Add an event to the school calendar. Staff are notified when it is created."
         color="text.main"
-        backColor="#012e54"
+        backColor="#009fb7"
       />
       <Stack
         px={2}

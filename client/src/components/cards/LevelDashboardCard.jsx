@@ -16,7 +16,7 @@ const LevelDashboardCard = ({ title, value }) => {
         borderBlockStart: '2px solid',
         borderTopLeftRadius: '8px',
         borderImageSource:
-          'radial-gradient(circle at top left,#012E54,transparent 50%)',
+          'radial-gradient(circle at top left,#009fb7,transparent 50%)',
         borderImageSlice: '1',
       }}
       justifyContent='center'

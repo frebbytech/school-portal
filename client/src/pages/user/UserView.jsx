@@ -149,7 +149,7 @@ const UserView = () => {
   return (
     <>
       <>
-        <Back color="#012e54" to={"/users"} />
+        <Back color="#009fb7" to={"/users"} />
         <CustomTitle
           title="User Information"
           subtitle="Track,manage and control courses assigned to you"

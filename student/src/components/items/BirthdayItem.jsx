@@ -20,7 +20,7 @@ function BirthdayItem({ profile, fullname, dob }) {
         } years old`}
         primaryTypographyProps={{
           fontSize: 12,
-          color: "#012e54",
+          color: "#009fb7",
           fontWeight: "bold",
         }}
         secondaryTypographyProps={{

@@ -17,7 +17,7 @@ const Section = () => {
         title="Departments & Houses/Sections"
         subtitle="Manage departments and houses/sections within the school."
         img={section_icon}
-        backColor="#012e54"
+        backColor="#009fb7"
       />
 
       <TabContext value={st}>

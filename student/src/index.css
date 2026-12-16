@@ -1,7 +1,7 @@
 :root {
   /* --primary: #3b82f6; */
   --primary: #009fb7;
-  /* --secondary: #ffc09f; */
+  /* --secondary: #f59e0b; */
   --secondary: #f59e0b;
   /* --secondary: #32d583; */
   --button-background: dodgerblue;
@@ -172,7 +172,7 @@ body {
   padding-inline: 10px;
   padding-block: 6px;
   text-decoration: none;
-  color: #012e54;
+  color: #009fb7;
 }
 .mini-drawer-link:hover {
   background-color: rgba(1, 47, 84, 0.27) !important;

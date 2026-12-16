@@ -1,6 +1,6 @@
 :root {
-  --primary: #012e54;
-  --secondary: #ffc09f;
+  --primary: #009fb7;
+  --secondary: #f59e0b;
   /* --secondary: #32d583; */
   --button-background: dodgerblue;
   --button-color: white;
@@ -144,7 +144,7 @@ input {
   padding-inline: 10px;
   padding-block: 6px;
   text-decoration: none;
-  color: #012e54;
+  color: #009fb7;
 }
 .mini-drawer-link:hover {
   background-color: rgba(1, 47, 84, 0.27) !important;
@@ -365,7 +365,7 @@ tbody tr:hover .delete {
 }
 
 tbody tr:hover svg {
-  fill: rgb(1, 46, 84) !important;
+  fill: rgb(0, 159, 183) !important;
 }
 
 .truncate-lines {
@@ -515,8 +515,8 @@ tbody tr:hover svg {
   -webkit-mask: radial-gradient(farthest-side, #0000 40%, #ffffff 41%);
   background: linear-gradient(
         0deg,
-        /* rgba(1, 46, 84, 0.9) 50%,
-        rgba(1, 46, 84, 1) 0 */
+        /* rgba(0, 159, 183, 0.9) 50%,
+        rgba(0, 159, 183, 1) 0 */
           rgba(255, 255, 255, 0.9) 50%,
         rgb(255, 255, 255) 0
       )
@@ -525,8 +525,8 @@ tbody tr:hover svg {
         90deg,
         rgba(255, 255, 255, 0.36) 50%,
         rgba(255, 255, 255, 0.75) 0
-          /* rgba(1, 46, 84, 0.25) 50%,
-        rgba(1, 46, 84, 0.75) 0 */
+          /* rgba(0, 159, 183, 0.25) 50%,
+        rgba(0, 159, 183, 0.75) 0 */
       )
       center/100% 4.5px;
   background-repeat: no-repeat;

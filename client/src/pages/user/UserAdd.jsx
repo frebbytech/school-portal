@@ -95,7 +95,7 @@ function UserAdd() {
 
   return (
     <>
-      <Back color="#012e54" />
+      <Back color="#009fb7" />
       <CustomTitle
         title="New User"
         subtitle="Add a new user to the system by filling out the form below. They will be asked to choose their own password the first time they sign in."

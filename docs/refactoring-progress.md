@@ -139,3 +139,8 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/arkesel-message-status`. T
 ## 5bo. U3d step 1: drift guard for files shared by the two apps (2026-12-16)
 
 See the U3d row in `ui-refactor-plan.md`. Branch `ui/u15-shared-kit`. Measured first: 46 theme and component files are identical in `client/` and `student/`; 6 theme files differ (the palette, the theme set-up, global styles, type scale, and the Button and Input overrides). Added `tests/unit/sharedUiFiles.test.js` to keep the 46 in step (line endings ignored). Chosen over a shared folder because the apps are separate builds on different MUI versions (6 and 7) and I cannot run a build here. The owner wants one palette for both apps; the colour choice is pending. Written, not run.
+
+
+## 5bp. U3d step 2: one palette for both apps (2026-12-16)
+
+See the U3d row in `ui-refactor-plan.md`. Branch `ui/u15-shared-kit`. The owner chose the student app's teal `#009fb7` for both. The admin app moves from navy (`#012E54`, shades `#345876`, `#678298`, `#012543`, `#011c32`) and peach (`#ffc09f` and shades) to the student palette's teal and amber (`#f59e0b`) shades. `palette.js` is identical in both apps and on the drift guard's list. The student app also had hard-coded navy in several places (calendar and date-picker CSS, `NavLinkItem`, `BirthdayItem`, the particles config and two pages); those are now teal too, so the student app no longer mixes two blues. Note: white text on `#009fb7` has a contrast ratio of about 3.2:1, which passes for large text and controls but not for small text (4.5:1). The `dark` shade, `#007f92`, passes at about 4.7:1. Written, not run.

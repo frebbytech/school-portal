@@ -24,9 +24,9 @@ const CourseNav = () => {
               bgcolor: "white",
             }}
           >
-            <NavLinkItem to="" color="#012e54" text="Overview" />
-            <NavLinkItem to="level" color="#012e54" text="Levels" />
-            <NavLinkItem to="assign" color="#012e54" text="Courses" />
+            <NavLinkItem to="" color="#009fb7" text="Overview" />
+            <NavLinkItem to="level" color="#009fb7" text="Levels" />
+            <NavLinkItem to="assign" color="#009fb7" text="Courses" />
             {/* <NavLinkItem to='settings' color='secondary' text='Settings' /> */}
           </Container>
         </Toolbar>

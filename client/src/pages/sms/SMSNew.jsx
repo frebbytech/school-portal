@@ -12,7 +12,7 @@ const SMSNew = () => {
 
   return (
     <>
-      <Back color="#012e54" />
+      <Back color="#009fb7" />
 
       <Typography variant="h5" color="secondary"></Typography>
       <Typography></Typography>

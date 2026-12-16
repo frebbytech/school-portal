@@ -15,8 +15,8 @@ function StudentTotalAttendance({ data }) {
       {
         label: "Attendance",
         data: [],
-        borderColor: "#ffc09f",
-        backgroundColor: "#ffc09f",
+        borderColor: "#f59e0b",
+        backgroundColor: "#f59e0b",
       },
     ],
   });
@@ -33,8 +33,8 @@ function StudentTotalAttendance({ data }) {
         {
           label: "Present Students",
           data: counts,
-          borderColor: "#ffc09f",
-          backgroundColor: "#ffc09f",
+          borderColor: "#f59e0b",
+          backgroundColor: "#f59e0b",
           tension: 0.4,
         },
       ],

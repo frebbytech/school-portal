@@ -18,12 +18,12 @@ const { palette, breakpoints } = useTheme();
       {
         label: "Present",
         data: [0, 0], // Default counts
-        backgroundColor: ["#ffc09f", "#ffc09f"], // Teal for male, Orange for female
+        backgroundColor: ["#f59e0b", "#f59e0b"], // Teal for male, Orange for female
       },
       {
         label: "Absent",
         data: [0, 0], // Default counts
-        backgroundColor: ["#012e54", "#012e54"], // Blue for male, Red for female
+        backgroundColor: ["#009fb7", "#009fb7"], // Blue for male, Red for female
       },
     ],
   });
@@ -37,14 +37,14 @@ const { palette, breakpoints } = useTheme();
           {
             label: "Present",
             data: [data.malePresent, data.femalePresent],
-            backgroundColor: ["#ffc09f", "#ffc09f"],
+            backgroundColor: ["#f59e0b", "#f59e0b"],
             barThickness: 10,
             borderRadius: 10,
           },
           {
             label: "Absent",
             data: [data.maleAbsent, data.femaleAbsent],
-            backgroundColor: ["#012e54", "#012e54"],
+            backgroundColor: ["#009fb7", "#009fb7"],
             barThickness: 10,
             borderRadius: 10,
           },

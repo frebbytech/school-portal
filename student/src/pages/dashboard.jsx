@@ -208,7 +208,7 @@ const Dashboard = () => {
             subtitle=" Access key metrics, recent updates, and important notifications to stay informed about school activities at a glance."
             color="text.main"
             bgColor="transparent"
-            backColor="#012e54"
+            backColor="#009fb7"
             titleVariant="h2"
             bgcolor="#ffffff"
           />

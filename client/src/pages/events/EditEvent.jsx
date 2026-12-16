@@ -129,7 +129,7 @@ function EditEvent() {
         title="Edit Event"
         subtitle="Change the details, dates or photo of this event."
         color="text.main"
-        backColor="#012e54"
+        backColor="#009fb7"
       />
 
       {event.isPending && <LoadingSpinner />}

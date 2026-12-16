@@ -86,7 +86,7 @@ function Notifications() {
         title="Notifications"
         subtitle="Receive notifications and track activities to stay updated on important school events and tasks."
         color="text.main"
-        backColor="#012e54"
+        backColor="#009fb7"
       />
 
       <DataTable

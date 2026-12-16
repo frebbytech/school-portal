@@ -17,21 +17,21 @@ const GREY = {
 };
 
 const PRIMARY = {
-  lighter: "#66c5d4", // lighter shade of #3B82F6
-  light: "#33b2c5", // light shade of #3B82F6
+  lighter: "#66c5d4", // lighter shade of main
+  light: "#33b2c5", // light shade of main
   main: "#009fb7", // main color
-  dark: "#007f92", // dark shade of #3B82F6
-  darker: "#003037", // darker shade of #3B82F6
+  dark: "#007f92", // dark shade of main
+  darker: "#003037", // darker shade of main
   primary: GREY[0],
   contrastText: GREY[0],
 };
 
 const SECONDARY = {
-  lighter: "#fbd89d", // lighter shade of #012e54
-  light: "#f7b13c", // light shade of #012e54
+  lighter: "#fbd89d", // lighter shade of main
+  light: "#f7b13c", // light shade of main
   main: "#f59e0b", // main color
-  dark: "#c47e09", // dark shade of #012e54
-  darker: "#492f03", // darker shade of #012e54
+  dark: "#c47e09", // dark shade of main
+  darker: "#492f03", // darker shade of main
   primary: GREY[0],
   contrastText: GREY[0],
 };

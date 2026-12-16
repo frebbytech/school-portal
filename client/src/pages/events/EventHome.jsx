@@ -90,7 +90,7 @@ function EventHome() {
         title="Events"
         subtitle="Schedule and manage school events to ensure everyone stays informed and engaged."
         color="text.main"
-        backColor="#012e54"
+        backColor="#009fb7"
       />
 
       {events.isError && (

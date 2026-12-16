@@ -1,6 +1,6 @@
 // The admin app (client/) and the student app (student/) are separate builds, so they cannot
 // import from each other. Some theme and component files were copied between them and are still
-// identical. This test keeps those copies from drifting apart by accident.
+// identical (including the colour palette: both apps use the same teal, #009fb7). This test keeps those copies from drifting apart by accident.
 //
 // If it fails, you changed one copy of a shared file:
 //   - change the same file in the other app too (the usual fix), or
@@ -15,6 +15,7 @@ const root = path.join(__dirname, "..", "..");
 const read = (app, file) => fs.readFileSync(path.join(root, app, "src", file), "utf8").replace(/\r\n/g, "\n");
 
 const SHARED = [
+  "theme/palette.js",
   "theme/Calendar.css",
   "theme/css.js",
   "theme/customShadows.js",
@@ -65,7 +66,6 @@ const SHARED = [
 
 // Same name in both apps, different on purpose. Listed so nobody "fixes" them by copying.
 const DIFFERENT_ON_PURPOSE = {
-  "theme/palette.js": "each app has its own brand colours (admin navy, student teal)",
   "theme/index.jsx": "the MUI 6 (admin) and MUI 7 (student) theme set-up differs",
   "theme/globalStyles.jsx": "global styles differ between the two apps",
   "theme/typography.js": "type scale differs between the two apps",

@@ -47,7 +47,7 @@ import { filterRows, rowKey, safeFileName, sortRows, toCsv } from "./tableLogic"
 
 const PAGE_SIZE_OPTIONS = [3, 5, 10, 20, 30, 40, 50, 100];
 const HEADER_STYLE = {
-  color: "rgb(1, 46, 84)",
+  color: "rgb(0, 159, 183)",
   fontWeight: "bold",
   backgroundColor: "whitesmoke",
   textTransform: "uppercase",

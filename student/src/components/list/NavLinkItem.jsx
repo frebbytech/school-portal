@@ -9,7 +9,7 @@ const NavLinkItem = ({ to, text, color }) => {
     return {
       textDecoration: 'none',
       borderBottom: isActive ? `solid 2px ${palette.secondary.main}` : null,
-      color: color || '#012e54',
+      color: color || '#009fb7',
       fontWeight: isActive ? 'bolder' : '400',
       whiteSpace: 'nowrap',
       fontSize: '14px',

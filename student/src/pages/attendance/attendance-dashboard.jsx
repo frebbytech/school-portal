@@ -75,7 +75,7 @@ const AttendanceDashboard = () => {
 
   const barData = {
     labels: summary.months.map((m) => m.label),
-    datasets: [{ label: "Days present (%)", data: summary.months.map((m) => m.percent), backgroundColor: "#012E54", borderRadius: 4 }],
+    datasets: [{ label: "Days present (%)", data: summary.months.map((m) => m.percent), backgroundColor: "#009fb7", borderRadius: 4 }],
   };
   const doughnutData = {
     labels: ["Present", "Absent"],

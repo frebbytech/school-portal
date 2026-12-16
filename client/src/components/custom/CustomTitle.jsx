@@ -83,7 +83,7 @@ function CustomTitle({
               >
                 <IconButton aria-label="Go back"
                   onClick={goBack}
-                  sx={{ bgcolor: "rgba(1, 46, 84,0.1)" }}
+                  sx={{ bgcolor: "rgba(0, 159, 183,0.1)" }}
                 >
                   <ArrowBackRounded sx={{ color: color || "#fff" }} />
                 </IconButton>

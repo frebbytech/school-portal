@@ -49,7 +49,7 @@ const StudentDashboardLineChart = ({ data, academicYear }) => {
                 {
                   label: "Levels",
                   data: dataset,
-                  backgroundColor: ["rgb(255, 192, 159)", " rgb(1, 46, 84)"],
+                  backgroundColor: ["rgb(245, 158, 11)", " rgb(0, 159, 183)"],
                   // backgroundColor: generateRGBAColorsBetween(),
                   barThickness: matches ? 10 : 20,
                   borderRadius: 5,

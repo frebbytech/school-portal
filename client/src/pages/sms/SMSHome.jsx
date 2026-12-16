@@ -36,7 +36,7 @@ const SMSHome = () => {
         subtitle="Send, receive, and manage messages to facilitate effective communication within the school community."
         img={sms_icon}
         color="text.main"
-        backColor="#012e54"
+        backColor="#009fb7"
       />
 
       {messages.isError && !messages.data && (

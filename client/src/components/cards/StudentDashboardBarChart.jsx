@@ -52,7 +52,7 @@ const StudentDashboardBarChart = ({ data }) => {
                 {
                   label: "No. of Students",
                   data: dataset,
-                  backgroundColor: [" rgb(1, 46, 84)", "rgb(255, 192, 159)"],
+                  backgroundColor: [" rgb(0, 159, 183)", "rgb(245, 158, 11)"],
                   barThickness: matches ? 10 : 20,
                   borderRadius: 5,
                 },

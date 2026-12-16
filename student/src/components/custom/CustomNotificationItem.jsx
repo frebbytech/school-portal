@@ -59,7 +59,7 @@ function CustomNotificationItem({
         padding: "0 16px 0 16px",
         borderRadius: "12px",
         cursor: "pointer",
-        backgroundColor: active ? "rgba(255, 192, 159, 0.1)" : "#fff",
+        backgroundColor: active ? "rgba(245, 158, 11, 0.1)" : "#fff",
       }}
     >
       <div {...clickable(handleItemClick)}>
