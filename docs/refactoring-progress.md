@@ -134,3 +134,8 @@ See the fix row in `ui-refactor-plan.md`. Branch `fix/student-phone-overflow`. O
 ## 5bn. Fix: Arkesel delivery status check read the wrong field (2026-12-15)
 
 See the fix row in `ui-refactor-plan.md`. Branch `fix/arkesel-message-status`. The owner's real report-card SMS was delivered, but "Check Delivery Status" answered "No new reports from provider yet". Arkesel's batch status reply keeps each message's state in `message_status`; `parseLookup` only looked for `status`. It now reads `message_status` first. Confirmed against the real reply the owner pasted. Applies to both staff messages and report-card publications, which share the reader. Written, not run.
+
+
+## 5bo. U3d step 1: drift guard for files shared by the two apps (2026-12-16)
+
+See the U3d row in `ui-refactor-plan.md`. Branch `ui/u15-shared-kit`. Measured first: 46 theme and component files are identical in `client/` and `student/`; 6 theme files differ (the palette, the theme set-up, global styles, type scale, and the Button and Input overrides). Added `tests/unit/sharedUiFiles.test.js` to keep the 46 in step (line endings ignored). Chosen over a shared folder because the apps are separate builds on different MUI versions (6 and 7) and I cannot run a build here. The owner wants one palette for both apps; the colour choice is pending. Written, not run.
