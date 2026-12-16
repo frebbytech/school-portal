@@ -1,19 +1,3 @@
-import { Stack } from "@mui/material";
-import React from "react";
-
-const CustomFormControl = ({ children }) => {
-  return (
-    <Stack
-      width="100%"
-      spacing={2}
-      direction={{ xs: "column", sm: "row" }}
-      paddingY={1}
-      justifyContent={{ xs: "center", md: "space-between" }}
-      alignItems="center"
-    >
-      {children}
-    </Stack>
-  );
-};
-
-export default CustomFormControl;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/inputs/CustomFormControl.jsx";

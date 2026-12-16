@@ -1,21 +1,3 @@
-const ReportItem = ({ title, text }) => {
-  return (
-    <div>
-      <span
-        style={{
-          fontWeight: 'bold',
-          fontSize: '12px',
-          paddingRight: '5px',
-          textTransform: 'capitalize',
-        }}
-      >
-        {title}:
-      </span>
-      <span style={{ fontSize: '12px', textTransform: 'capitalize' }}>
-        {text || ''}
-      </span>
-    </div>
-  );
-};
-
-export default ReportItem;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/list/ReportItem.jsx";

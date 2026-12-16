@@ -1,7 +1,3 @@
-import React from "react";
-
-const DashboardProfile = () => {
-  return <div>DashboardProfile</div>;
-};
-
-export default DashboardProfile;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/DashboardProfile.jsx";

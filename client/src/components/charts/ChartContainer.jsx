@@ -1,34 +1,3 @@
-import { BarChartRounded } from "@mui/icons-material";
-import { Box, Typography } from "@mui/material";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import CardHeader from "@mui/material/CardHeader";
-
-const ChartContainer = ({ title, subtitle, children }) => {
-  return (
-    <Card elevation={1}>
-      <CardHeader
-        avatar={<BarChartRounded />}
-        title={title}
-        subheader={
-          <Typography fontSize={12} fontStyle="italic">
-            {subtitle}
-          </Typography>
-        }
-      />
-      <CardContent>
-        <Box
-          sx={{
-            minWidth: 100,
-            width: "100%",
-            height: { xs: 200, md: 400 },
-          }}
-        >
-          {children}
-        </Box>
-      </CardContent>
-    </Card>
-  );
-};
-
-export default ChartContainer;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/charts/ChartContainer.jsx";

@@ -1,12 +1,3 @@
-const CustomDropdown = ({ titleContent, children }) => {
-  return (
-    <details className="dropdown">
-      <summary role="button">
-        <a className="button" role="presentation">{titleContent}</a>
-      </summary>
-      <ul>{children}</ul>
-    </details>
-  );
-};
-
-export default CustomDropdown;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/dropdowns/CustomDropdown.jsx";

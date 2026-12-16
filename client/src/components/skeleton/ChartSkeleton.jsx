@@ -1,23 +1,3 @@
-import { Box, Skeleton } from '@mui/material';
-import React from 'react';
-
-const ChartSkeleton = () => {
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))',
-        backgroundColor: 'transparent',
-        gap: 3,
-        paddingY: 4,
-      }}
-    >
-      <Skeleton variant='rounded' height={200} />
-      <Skeleton variant='rounded' height={200} />
-      <Skeleton variant='rounded' height={200} />
-      <Skeleton variant='rounded' height={200} />
-    </Box>
-  );
-};
-
-export default ChartSkeleton;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/skeleton/ChartSkeleton.jsx";

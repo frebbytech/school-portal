@@ -137,3 +137,13 @@ fix), taking it from the record's class. Publishing report cards said "nothing t
 such records. Take a backup, run it without `--apply` to see how many records are affected (and
 any whose class is missing, which are left alone), then with `--apply`. It never changes a record
 that already has a school, and is safe to run twice. Run it on every database.
+
+
+## Building the front ends from the whole repository (since U16)
+
+`client/` and `student/` now import a folder next to them, `shared/`, as `@shared/...`. A build that is given only the `client/` or only the `student/` folder fails with `Could not resolve "@shared/..."`.
+
+- **Vercel:** in each of the two projects, open Settings, General, Root Directory, and turn on "Include source files outside of the Root Directory in the Build Step". Keep the Root Directory as `client` (or `student`).
+- **Any other host or CI:** check out the whole repository, then run `npm ci && npm run build` inside `client/` (or `student/`).
+- **Local development is unchanged:** `npm run dev` in each app folder.
+- After changing anything in `shared/`, run `npm run build` in **both** apps.

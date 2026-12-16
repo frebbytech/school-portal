@@ -5,6 +5,8 @@ import { join } from "node:path";
 // Static guard so the basics found in the U7f pass stay fixed.
 // Tests run from the app folder (where package.json is).
 const root = join(process.cwd(), "src");
+// Code both apps use lives in ../shared; the same rules apply to it.
+const shared = join(process.cwd(), "..", "shared");
 const walk = (dir) =>
   readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -18,7 +20,7 @@ const TAG = /<(img|IconButton|a|Card|Stack|Box|div|span|li|tr|td|Paper|CardConte
 
 const findings = () => {
   const out = { iconButton: [], img: [], anchor: [], clickable: [] };
-  for (const file of walk(root)) {
+  for (const file of [...walk(root), ...walk(shared)]) {
     const src = stripComments(readFileSync(file, "utf8"));
     for (const m of src.matchAll(TAG)) {
       const [, tag, attrs] = m;

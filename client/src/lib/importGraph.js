@@ -9,7 +9,12 @@ const EXTENSIONS = ["", ".js", ".jsx", "/index.js", "/index.jsx", ".json"];
 const STATIC_IMPORT = /(?:^|\n)\s*(?:import\s+(?:[^"';]*?\s+from\s+)?|export\s+[^"';]*?\s+from\s+)["']([^"']+)["']/g;
 
 const resolveLocal = (spec, from, srcRoot) => {
-  const base = spec.startsWith("@/") ? join(srcRoot, spec.slice(2)) : join(dirname(from), spec);
+  // "@shared/..." is the folder both apps use (repo-root/shared); srcRoot is client/src.
+  const base = spec.startsWith("@/")
+    ? join(srcRoot, spec.slice(2))
+    : spec.startsWith("@shared/")
+      ? join(srcRoot, "..", "..", "shared", spec.slice("@shared/".length))
+      : join(dirname(from), spec);
   for (const ext of EXTENSIONS) {
     const file = base + ext;
     if (existsSync(file) && statSync(file).isFile()) return file;
@@ -31,7 +36,7 @@ export function eagerGraph(entry, srcRoot) {
     const source = readFileSync(file, "utf8");
     for (const match of source.matchAll(STATIC_IMPORT)) {
       const spec = match[1];
-      if (spec.startsWith(".") || spec.startsWith("@/")) {
+      if (spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("@shared/")) {
         const next = resolveLocal(spec, file, srcRoot);
         if (next) queue.push(next);
       } else if (!spec.startsWith("node:")) {

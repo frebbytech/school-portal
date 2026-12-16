@@ -1,16 +1,3 @@
-// ----------------------------------------------------------------------
-
-export default function Paper() {
-  return {
-    MuiPaper: {
-      defaultProps: {
-        elevation: 0,
-      },
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-        },
-      },
-    },
-  };
-}
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/theme/overrides/Paper.js";

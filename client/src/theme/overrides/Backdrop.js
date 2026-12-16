@@ -1,18 +1,3 @@
-import { alpha } from '@mui/material';
-
-// ----------------------------------------------------------------------
-
-export default function Backdrop(theme) {
-  return {
-    MuiBackdrop: {
-      styleOverrides: {
-        root: {
-          backgroundColor: alpha(theme.palette.grey[800], 0.8),
-        },
-        invisible: {
-          background: 'transparent',
-        },
-      },
-    },
-  };
-}
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/theme/overrides/Backdrop.js";

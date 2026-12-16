@@ -1,8 +1,3 @@
-import Slide from "@mui/material/Slide";
-import { forwardRef } from "react";
-
-const Transition = forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
-
-export default Transition;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/animations/Transition.jsx";

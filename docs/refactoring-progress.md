@@ -144,3 +144,24 @@ See the U3d row in `ui-refactor-plan.md`. Branch `ui/u15-shared-kit`. Measured f
 ## 5bp. U3d step 2: one palette for both apps (2026-12-16)
 
 See the U3d row in `ui-refactor-plan.md`. Branch `ui/u15-shared-kit`. The owner chose the student app's teal `#009fb7` for both. The admin app moves from navy (`#012E54`, shades `#345876`, `#678298`, `#012543`, `#011c32`) and peach (`#ffc09f` and shades) to the student palette's teal and amber (`#f59e0b`) shades. `palette.js` is identical in both apps and on the drift guard's list. The student app also had hard-coded navy in several places (calendar and date-picker CSS, `NavLinkItem`, `BirthdayItem`, the particles config and two pages); those are now teal too, so the student app no longer mixes two blues. Note: white text on `#009fb7` has a contrast ratio of about 3.2:1, which passes for large text and controls but not for small text (4.5:1). The `dark` shade, `#007f92`, passes at about 4.7:1. Written, not run.
+
+
+## 5bq. U3d step 3: a shared folder both apps import from (2026-12-16)
+
+See the U3d row in `ui-refactor-plan.md`. Branch `ui/u16-shared-folder`.
+
+**What moved.** Surveyed the 47 files that were identical in `client/` and `student/`. 41 imported only packages or other shared files; of those, one is an empty unused file (`StudentInput.jsx`), so 40 moved to `shared/theme` and `shared/components`. Not moved: the 2 CSS files (a CSS file cannot be re-exported), `theme/overrides/index.js` (imports `Input` and `Button`, which differ), `useGlobalAlertSuccess` (imports an app context), `ExamsScoreItem` (imports an app config file), `DataSkeleton` (imports a sibling that differs), and the empty file. These seven are still identical copies, guarded by `tests/unit/sharedUiFiles.test.js`.
+
+**How the apps reach it.** Each app keeps a two-line file at the old path that re-exports from `@shared/...`, so no existing import had to change. Checked: all 179 imports of moved files, in both apps and their tests, ask only for names the re-exports provide.
+
+**The one technical trap.** Files in `shared/` sit outside both app folders, so a plain `import "@mui/material"` there would be looked up from `shared/` and not found. `shared/viteShared.mjs` lists the 12 packages in `resolve.dedupe`, which makes Vite resolve them from the app being built. Side effects, both wanted: each app keeps its own MUI (6 in admin, 7 in student) and only one copy of React and React Router loads. The same file sets `server.fs.allow` so the dev server may serve files outside the app folder, and the `@shared` alias. Vitest merges the same settings.
+
+**Rule for shared files.** They may import only the listed packages and other shared files, never anything from `client/src` or `student/src` (`shared/README.md`, enforced by `tests/unit/sharedFolder.test.js`).
+
+**Guards.** The guards that scan `src` (MUI 7 patterns, mobile, accessibility, no moment, no formik, no legacy table, calendar props) now also scan `shared/`, because the moved files no longer sit in `src`. The first-download guard's import walker follows `@shared/`: 16 shared files load at start and no heavy library is reached.
+
+**Hosting.** The front ends must now be built from a checkout of the whole repository. On Vercel, turn on "Include source files outside of the Root Directory in the Build Step" for both projects (see `deployment-and-migration.md`).
+
+**Loose end found.** `prop-types` (3 shared files) and `@mui/system` (1) are imported directly but not listed in either app's `package.json`; they work because MUI installs them. Recommended: `npm install prop-types @mui/system` in both apps.
+
+Written, not run: no packages are installed here, so no build or test run was possible. Checked in Node instead: the new and edited test files (94 checks), the first-download walker, and the import/export match above.

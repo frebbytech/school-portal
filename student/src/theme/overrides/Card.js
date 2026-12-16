@@ -1,34 +1,3 @@
-// ----------------------------------------------------------------------
-
-export default function Card(theme) {
-  return {
-    MuiCard: {
-      styleOverrides: {
-        root: {
-          boxShadow: theme.customShadows.card,
-          borderRadius: Number(theme.shape.borderRadius) * 2,
-          position: 'relative',
-          zIndex: 0, // Fix Safari overflow: hidden with border radius
-        },
-      },
-    },
-    MuiCardHeader: {
-      defaultProps: {
-        titleTypographyProps: { variant: 'h6' },
-        subheaderTypographyProps: { variant: 'body2' },
-      },
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(3, 3, 0),
-        },
-      },
-    },
-    MuiCardContent: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(3),
-        },
-      },
-    },
-  };
-}
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/theme/overrides/Card.js";

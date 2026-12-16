@@ -1,13 +1,3 @@
-// ----------------------------------------------------------------------
-
-export default function Autocomplete(theme) {
-  return {
-    MuiAutocomplete: {
-      styleOverrides: {
-        paper: {
-          boxShadow: theme.customShadows.z20,
-        },
-      },
-    },
-  };
-}
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/theme/overrides/Autocomplete.js";

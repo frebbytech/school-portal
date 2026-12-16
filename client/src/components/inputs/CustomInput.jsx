@@ -1,18 +1,3 @@
-import { TextField } from "@mui/material";
-import React, { useState } from "react";
-const CustomInput = () => {
-  const [value, setValue] = useState("");
-
-  return (
-    <TextField
-      label="Firstname"
-      type="text"
-      fullWidth
-      size="small"
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-    />
-  );
-};
-
-export default CustomInput;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/inputs/CustomInput.jsx";

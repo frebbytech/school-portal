@@ -1,9 +1,3 @@
-import React from 'react'
-
-function LoginSkeleton() {
-  return (
-    <div>LoginSkeleton</div>
-  )
-}
-
-export default LoginSkeleton
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/skeleton/LoginSkeleton.jsx";

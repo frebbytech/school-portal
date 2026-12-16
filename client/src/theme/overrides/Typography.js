@@ -1,16 +1,3 @@
-// ----------------------------------------------------------------------
-
-export default function Typography(theme) {
-  return {
-    MuiTypography: {
-      styleOverrides: {
-        paragraph: {
-          marginBottom: theme.spacing(2),
-        },
-        gutterBottom: {
-          marginBottom: theme.spacing(1),
-        },
-      },
-    },
-  };
-}
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/theme/overrides/Typography.js";

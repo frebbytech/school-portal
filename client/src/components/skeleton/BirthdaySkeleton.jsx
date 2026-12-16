@@ -1,31 +1,3 @@
-import { Skeleton, Stack } from '@mui/material';
-
-function BirthdaySkeleton() {
-  return (
-    <div>
-      <Stack direction='row' columnGap={2} paddingBottom={2}>
-        <Skeleton variant='circular' width={40} height={40} />
-        <Stack >
-          <Skeleton variant='text' width={120} />
-          <Skeleton variant='text' width={120} />
-        </Stack>
-      </Stack>
-      <Stack direction='row' columnGap={2} paddingBottom={2}>
-        <Skeleton variant='circular' width={40} height={40} />
-        <Stack >
-          <Skeleton variant='text' width={120} />
-          <Skeleton variant='text' width={120} />
-        </Stack>
-      </Stack>
-      <Stack direction='row' columnGap={2} paddingBottom={2}>
-        <Skeleton variant='circular' width={40} height={40} />
-        <Stack >
-          <Skeleton variant='text' width={120} />
-          <Skeleton variant='text' width={120} />
-        </Stack>
-      </Stack>
-    </div>
-  );
-}
-
-export default BirthdaySkeleton;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/skeleton/BirthdaySkeleton.jsx";

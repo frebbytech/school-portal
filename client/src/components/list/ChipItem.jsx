@@ -1,25 +1,3 @@
-import { Chip, Divider } from '@mui/material';
-import React from 'react';
-
-const ChipItem = ({ divider, label, icon }) => {
-  return divider ? (
-    <Divider textAlign='left'>
-      <Chip
-        label={label}
-        size='small'
-        color='primary'
-        icon={icon ? icon : null}
-        sx={{ bgcolor: 'info.lighter',color:'info.darker' }}
-      />
-    </Divider>
-  ) : (
-    <Chip
-      label={label}
-      size='small'
-      color='primary'
-      icon={icon ? icon : null}
-    />
-  );
-};
-
-export default ChipItem;
+// This file now lives in shared/ and is used by both the admin and the student app.
+// It only re-exports it, so every existing import keeps working. Edit the shared copy.
+export { default } from "@shared/components/list/ChipItem.jsx";

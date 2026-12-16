@@ -27,6 +27,8 @@ describe("MUI 7", () => {
       }
     };
     walk(root);
+    // Code both apps use lives in shared/; the same rules apply to it.
+    walk(path.resolve(__dirname, "../../../shared"));
     expect(offenders).toEqual([]);
   });
 });
