@@ -100,9 +100,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Inter:wght@100..900&display=swap"
       rel="stylesheet"
     />
+    <!-- Apply the saved light/dark choice before the page paints, so a dark-mode user never sees a white flash. -->
+    <script>
+      try {
+        var m = localStorage.getItem("school-portal-color-mode");
+        if (m === "dark" || m === "light") {
+          document.documentElement.dataset.theme = m;
+          document.documentElement.style.colorScheme = m;
+          if (m === "dark") document.documentElement.style.backgroundColor = "#111827";
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

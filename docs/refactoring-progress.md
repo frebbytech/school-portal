@@ -165,3 +165,23 @@ See the U3d row in `ui-refactor-plan.md`. Branch `ui/u16-shared-folder`.
 **Loose end found.** `prop-types` (3 shared files) and `@mui/system` (1) are imported directly but not listed in either app's `package.json`; they work because MUI installs them. Recommended: `npm install prop-types @mui/system` in both apps.
 
 Written, not run: no packages are installed here, so no build or test run was possible. Checked in Node instead: the new and edited test files (94 checks), the first-download walker, and the import/export match above.
+
+## 5br. U17: the Uko-style theme for both apps, in teal (2026-12-17)
+
+The owner chose the Uko admin template as the design, keeping the school's teal and copying the layout, starting with the admin app and then the student app, including dark mode. The design system is saved as `docs/uko-design-system.md` (with a note on what differs and why).
+
+**What was built (all in `shared/theme/`, so both apps get it):**
+- `tokens.js`: colours for light and dark, the teal ramp, the radius scale (2/4/6/8/12/50%) and the two elevation shadows.
+- `palette.js`, `shadows.js`, `customShadows.js`, `typography.js`: now take a mode (light or dark). Type is Public Sans on a 14px body; the student app's type scale (it used /15) is now the same as the admin's, so student text is about 7% larger.
+- `overrides/`: Button, Input, Card, Paper, Table, Tabs, Chip, Dialog, Menu, Link, Divider rewritten or added; Tooltip and Backdrop restyled. The old `Label` and `Backdrop` overrides both styled `MuiBackdrop`, and the old merge kept only one; the new `index.js` merges them.
+- `createAppTheme(mode)`, `ThemeProvider`, `ColorModeProvider`, `useColorMode()`, `colorMode.js`: the light and dark switch. The choice is saved in `localStorage` (inside try/catch), applied to the page as `data-theme`, and an inline script in both `index.html` files applies it before the first paint. A first visit starts in light; following the device setting waits until every screen has been checked in dark mode.
+- The old per-app `theme/index.jsx`, `globalStyles.jsx`, `typography.js`, `overrides/Button.js`, `Input.js`, `index.js` are two-line re-exports. The one difference between the apps' global styles is gone: number-input spinners are hidden in both, and the student theme's `direction: 'ltr'` was dropped (it is the default).
+
+**Contrast decisions.** Teal `#009fb7` is 3.2:1 on white, below the 4.5:1 small text needs. So filled buttons use `#007f92` (4.7:1), teal text on light surfaces uses `#007a8d` (5.0:1), light-mode secondary text moved from `#6b7280` to `#656c79`, and status chips use the dark shade of each colour. One accepted miss: teal text on the soft grey `#eceff1` is 4.36:1, a pairing the design does not use. Tests check every pair.
+
+**Tests.** `appTheme.test.jsx` and `colorMode.test.js` in both apps (identical copies, kept in step by the guard). `tests/unit/sharedFolder.test.js` now accepts new shared files with no app copy and checks that every re-export points at a real shared file; `sharedUiFiles.test.js` lists no "different on purpose" files any more.
+
+**What the owner will notice after merging:** Public Sans type, white cards with a thin border, 8px-radius sentence-case buttons, 40px inputs with a teal focus ring, tinted table headers, softer chips and dialogs. The sidebar and top bar do not change yet (U18), and there is no dark-mode button yet.
+
+Written, not run: no packages are installed here, so no build or test run was possible. Checked in Node: all theme and test files parse, and every contrast pair in the tests passes.
+

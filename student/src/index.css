@@ -32,7 +32,7 @@ body {
   min-height: 100vh; /* older browsers */
   min-height: 100svh; /* phones: the visible height, not the height with the address bar hidden */
   flex-direction: column;
-  font-family: "Inter", sans-serif;
+  font-family: "Public Sans", "Inter", sans-serif;
   font-optical-sizing: auto;
   font-style: normal;
   font-variation-settings: "slnt" 0;

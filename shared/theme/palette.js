@@ -1,114 +1,79 @@
 import { alpha } from "@mui/material";
+import { tokens, teal } from "./tokens";
 
 // ----------------------------------------------------------------------
+// The MUI palette for both apps, in light and dark. Colours come from tokens.js.
+// `createPalette(mode)` is what the theme uses; the default export is the light palette, for
+// older code that imports it directly.
 
-// SETUP COLORS
-const GREY = {
+// The grey scale many components use as "grey.200", "grey.500"... In dark mode it is flipped, so
+// a surface written as grey.100 / grey.200 turns dark and text written as grey.700 turns light.
+const GREY_LIGHT = {
   0: "#FFFFFF",
   100: "#F9FAFB",
-  200: "#F4F6F8",
-  300: "#DFE3E8",
-  400: "#94a3b8",
-  500: "#919EAB",
-  600: "#637381",
-  700: "#454F5B",
-  800: "#212B36",
-  900: "#161C24",
+  200: "#F3F4F6",
+  300: "#E5E7EB",
+  400: "#9CA3AF",
+  500: "#6B7280",
+  600: "#4B5563",
+  700: "#374151",
+  800: "#1F2937",
+  900: "#111827",
 };
 
-const PRIMARY = {
-  lighter: "#66c5d4", // lighter shade of main
-  light: "#33b2c5", // light shade of main
-  main: "#009fb7", // main color
-  dark: "#007f92", // dark shade of main
-  darker: "#003037", // darker shade of main
-  primary: GREY[0],
-  contrastText: GREY[0],
+const GREY_DARK = {
+  0: "#111827",
+  100: "#1F2937",
+  200: "#273244",
+  300: "#374151",
+  400: "#6B7280",
+  500: "#9CA3AF",
+  600: "#B6BDC9",
+  700: "#D1D5DB",
+  800: "#E5E7EB",
+  900: "#F9FAFB",
 };
 
-const SECONDARY = {
-  lighter: "#fbd89d", // lighter shade of main
-  light: "#f7b13c", // light shade of main
-  main: "#f59e0b", // main color
-  dark: "#c47e09", // dark shade of main
-  darker: "#492f03", // darker shade of main
-  primary: GREY[0],
-  contrastText: GREY[0],
-};
+const ramp = (main, light, dark, lighter, darker) => ({ lighter, light, main, dark, darker });
 
-const INFO = {
-  lighter: "#D0F2FF",
-  light: "#74CAFF",
-  main: "#1890FF",
-  dark: "#0C53B7",
-  darker: "#04297A",
-  primary: GREY[0],
-  contrastText: GREY[0],
-};
+export function createPalette(mode = "light") {
+  const t = tokens[mode === "dark" ? "dark" : "light"];
+  const isDark = t.mode === "dark";
+  const s = t.status;
+  return {
+    mode: t.mode,
+    common: { black: "#000", white: "#fff" },
+    // contrastText is left for MUI to work out (the theme sets contrastThreshold to 4.5), so text on
+    // the teal and on the amber is dark where white would be too faint to read.
+    primary: ramp(isDark ? teal.light : teal.main, teal.light, teal.dark, teal.lighter, teal.darker),
+    secondary: ramp("#f59e0b", "#f7b13c", "#c47e09", "#fbd89d", "#492f03"),
+    info: ramp(s.info.main, s.info.light, s.info.dark, s.info.tint, "#0c4a6e"),
+    success: ramp(s.success.main, s.success.light, s.success.dark, s.success.tint, "#14532d"),
+    warning: ramp(s.warning.main, s.warning.light, s.warning.dark, s.warning.tint, "#78350f"),
+    error: ramp(s.error.main, s.error.light, s.error.dark, s.error.tint, "#7f1d1d"),
+    grey: isDark ? GREY_DARK : GREY_LIGHT,
+    divider: t.border,
+    text: {
+      primary: t.text,
+      secondary: t.textSecondary,
+      disabled: t.textDisabled,
+    },
+    background: {
+      paper: t.surface,
+      default: t.page,
+      neutral: t.muted,
+    },
+    action: {
+      active: t.textSecondary,
+      hover: t.hover,
+      selected: t.selected,
+      disabled: t.textDisabled,
+      disabledBackground: t.disabledSurface,
+      focus: alpha(teal.main, 0.16),
+      hoverOpacity: 0.06,
+      disabledOpacity: 0.48,
+    },
+  };
+}
 
-const SUCCESS = {
-  lighter: "#E9FCD4",
-  light: "#AAF27F",
-  main: "#08660D",
-  dark: "#229A16",
-  darker: "#08660D",
-  primary: GREY[0],
-  contrastText: GREY[0],
-};
-
-const WARNING = {
-  lighter: "#FFF7CD",
-  light: "#FFE16A",
-  main: "#FFC107",
-  dark: "#B78103",
-  darker: "#7A4F01",
-  primary: GREY[0],
-  contrastText: GREY[0],
-};
-
-const ERROR = {
-  lighter: "#FFE7D9",
-  light: "#FFA48D",
-  main: "#B72136",
-  //  main: '#FF4842',
-  dark: "#B72136",
-  darker: "#7A0C2E",
-  primary: GREY[0],
-  contrastText: GREY[0],
-};
-
-const palette = {
-  common: { black: "#000", white: "#fff" },
-  primary: PRIMARY,
-  secondary: SECONDARY,
-  info: INFO,
-  success: SUCCESS,
-  warning: WARNING,
-  error: ERROR,
-  grey: GREY,
-  divider: alpha(GREY[500], 0.24),
-  text: {
-    primary: GREY[700],
-    secondary: GREY[600],
-    disabled: GREY[500],
-  },
-  background: {
-    paper: "#fff",
-    default: "#fff",
-    //  default: '#F1F4FA',
-    //  default: '#F2F4F7',
-    neutral: GREY[200],
-  },
-  action: {
-    active: GREY[600],
-    hover: alpha(GREY[500], 0.08),
-    selected: alpha(GREY[500], 0.16),
-    disabled: alpha(GREY[500], 0.8),
-    disabledBackground: alpha(GREY[500], 0.24),
-    focus: alpha(GREY[500], 0.24),
-    hoverOpacity: 0.08,
-    disabledOpacity: 0.48,
-  },
-};
-
-export default palette;
+export default createPalette("light");

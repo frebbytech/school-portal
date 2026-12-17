@@ -1,16 +1,16 @@
-import { alpha } from '@mui/material';
+import { alpha } from "@mui/material";
 
 // ----------------------------------------------------------------------
 
-export default function Backdrop(theme) {
+export default function Backdrop() {
   return {
     MuiBackdrop: {
       styleOverrides: {
         root: {
-          backgroundColor: alpha(theme.palette.grey[800], 0.8),
+          backgroundColor: alpha("#111827", 0.5),
         },
         invisible: {
-          background: 'transparent',
+          background: "transparent",
         },
       },
     },

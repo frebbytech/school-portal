@@ -51,13 +51,15 @@ describe("shared/ only depends on packages and on itself", () => {
   });
 });
 
-describe("each app re-exports every shared file", () => {
+describe("each app re-exports the shared files it used to have", () => {
   const files = sharedCode.map(rel).filter((f) => f !== "viteShared.mjs");
 
-  it.each(files)("%s has a re-export in client/ and student/", (file) => {
+  // A shared file that never existed in an app (new since U17) needs no stub. One that does exist
+  // there must be a stub, never a second real copy that could drift.
+  it.each(files)("%s: any copy in client/ or student/ is only a re-export", (file) => {
     for (const app of ["client", "student"]) {
       const stub = path.join(root, app, "src", file);
-      expect(fs.existsSync(stub)).toBe(true);
+      if (!fs.existsSync(stub)) continue;
       const src = code(stub);
       expect(src.startsWith(STUB_MARK)).toBe(true);
       const shared = code(path.join(sharedDir, file));
@@ -75,11 +77,16 @@ describe("each app re-exports every shared file", () => {
     }
   });
 
-  it("no app keeps a second, real copy of a file that is in shared/", () => {
-    // Re-exports are fine; a full copy would be edited by mistake and drift.
-    for (const f of files) {
-      for (const app of ["client", "student"]) {
-        expect(code(path.join(root, app, "src", f)).startsWith(STUB_MARK)).toBe(true);
+  it("every re-export in an app points at a file that exists in shared/", () => {
+    for (const app of ["client", "student"]) {
+      const appFiles = walk(path.join(root, app, "src")).filter((p) => /\.jsx?$/.test(p));
+      for (const f of appFiles) {
+        const src = code(f);
+        if (!src.startsWith(STUB_MARK)) continue;
+        for (const spec of importsOf(src)) {
+          expect(spec.startsWith("@shared/")).toBe(true);
+          expect(fs.existsSync(path.join(sharedDir, spec.slice("@shared/".length)))).toBe(true);
+        }
       }
     }
   });
