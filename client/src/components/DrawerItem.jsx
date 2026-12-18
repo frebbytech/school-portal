@@ -1,75 +1,60 @@
 import React from "react";
-import { useTheme } from "@mui/material";
-import Typography from "@mui/material/Typography";
-import Tooltip from "@mui/material/Tooltip";
-import Stack from "@mui/material/Stack";
+import PropTypes from "prop-types";
+import { ListItemButton, Tooltip, Typography } from "@mui/material";
 import { NavLink } from "react-router-dom";
-import { getLastPathname } from "@/config/helper";
+import { tokensFor } from "@shared/theme/tokens";
 
-const DrawerItem = ({ title, icon, to }) => {
-  const { palette } = useTheme();
-
-  const myLinkStyles = ({ isActive }) => {
-    return {
-      textDecoration: "none",
-      color: isActive ? `${palette.secondary.main}` : "#fff",
-      // color: `${palette.text.primary}`,
-      backgroundColor: isActive ? "rgba(255,255,255,0.3)" : null,
-      fontWeight: isActive ? "bold" : "400",
-      whiteSpace: "nowrap",
-      borderRadius: '20px',
-    };
+// One sidebar link: a rounded row, the current page shown as a teal-tinted pill.
+// `collapsed` shows only the icon (the name moves to a tooltip and the accessible name).
+export const navItemSx = (theme, { collapsed, nested }) => {
+  const t = tokensFor(theme);
+  return {
+    minHeight: 40,
+    borderRadius: "8px",
+    gap: 1.5,
+    px: collapsed ? 0 : 1.5,
+    ml: nested && !collapsed ? 2 : 0,
+    justifyContent: collapsed ? "center" : "flex-start",
+    color: t.textSecondary,
+    fontWeight: 500,
+    "& .MuiSvgIcon-root": { fontSize: 20, flexShrink: 0 },
+    "&:hover": { backgroundColor: t.hover, color: t.text },
+    "&.active, &.Mui-selected": {
+      backgroundColor: t.accentTint,
+      color: t.accentText,
+      fontWeight: 600,
+      "&:hover": { backgroundColor: t.accentTint },
+    },
   };
+};
 
-  return (
-    <Tooltip title={title} placement="right">
-      <NavLink to={to} style={myLinkStyles} end>
-        <Stack
-          direction="row"
-          justifyContent="flex-start"
-          alignItems="center"
-          sx={{
-            py: { xs: 1, sm: "12px" },
-            px: { xs: 1, sm: "16px" },
-            cursor: "pointer",
-            width: { xs: "inherit", md: 150 },
+const DrawerItem = ({ title, icon, to, collapsed = false, nested = false, onNavigate }) => (
+  <Tooltip title={collapsed ? title : ""} placement="right">
+    <ListItemButton
+      component={NavLink}
+      to={to}
+      end
+      onClick={onNavigate}
+      aria-label={collapsed ? title : undefined}
+      sx={(theme) => navItemSx(theme, { collapsed, nested })}
+    >
+      {icon}
+      {!collapsed && (
+        <Typography variant="body1" component="span" noWrap sx={{ fontWeight: "inherit", color: "inherit" }}>
+          {title}
+        </Typography>
+      )}
+    </ListItemButton>
+  </Tooltip>
+);
 
-            "&:hover": {
-              backgroundColor: "rgba(255,255,255,0.1)",
-              borderRadius: 4,
-              width: "100%",
-            },
-          }}
-          spacing={1}
-        >
-          <Tooltip
-            title={getLastPathname(to)}
-            placement="right"
-            slotProps={{
-              tooltip: {
-                sx: {
-                  textTransform: "capitalize",
-                },
-              },
-            }}
-          >
-            {icon}
-          </Tooltip>
-          <Typography
-            variant="caption"
-            sx={{
-              display: { xs: "none", sm: "none", md: "block" },
-              whiteSpace: "noWrap",
-              // color: 'white',
-              transition: "all 300ms ease-in-out",
-            }}
-          >
-            {title}
-          </Typography>
-        </Stack>
-      </NavLink>
-    </Tooltip>
-  );
+DrawerItem.propTypes = {
+  title: PropTypes.string.isRequired,
+  icon: PropTypes.node,
+  to: PropTypes.string.isRequired,
+  collapsed: PropTypes.bool,
+  nested: PropTypes.bool,
+  onNavigate: PropTypes.func,
 };
 
 export default DrawerItem;

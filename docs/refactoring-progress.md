@@ -185,3 +185,17 @@ The owner chose the Uko admin template as the design, keeping the school's teal 
 
 Written, not run: no packages are installed here, so no build or test run was possible. Checked in Node: all theme and test files parse, and every contrast pair in the tests passes.
 
+## 5bs. U18: the admin shell in the new design (2026-12-17)
+
+**One menu list.** The sidebar and the phone drawer were two hand-written copies of the same menu (about 800 lines between them), and the top bar's Search icon had no action. `pages/layouts/navConfig.js` now holds the menu once: `buildNav({ role, permissions })` returns the sections a person sees, `flattenNav` lists every page, `searchNav` filters them, `isCurrent` decides the highlighted entry. The sidebar (`Sidebar.jsx`), the drawer (`MiniSidebar.jsx`) and the page search (`NavSearch.jsx`) all read it through `SidebarNav.jsx` and `useNavSections.js`. Changes: Teachers' first sub-page icon is now the people icon (it was an unrelated bedroom icon on desktop and a list icon on phones); group sections replace the old divider lines (Overview, School, People and fees, Communication, Account, More; Teaching for teachers).
+
+**Sidebar.** White, dotted right edge, school logo and name on top with a collapse button, the menu in the middle, Log out at the bottom. Rows are 40px with an 8px radius; the current page is a teal-tinted pill with teal text (`#007a8d`, 5:1); hover is a soft grey. Groups ("Students", "Teachers", "School Fees") open on click, start open when you are inside them, and are marked as expanded for screen readers. Collapsed, it is a 72px rail: names become tooltips and accessible names. `NavLink` supplies `aria-current="page"`.
+
+**Page search.** Ctrl+K or Cmd+K, or the search button. It lists only pages the person can open. Type part of a name (all words must match, in any order, and the section counts), move with the arrow keys, Enter opens, Esc closes. It is an accessible combobox with a listbox.
+
+**Top bar and frame.** Transparent bar with blur over the page grey; page search at the left; the session picker, notes, add-section, a dark-mode button, notifications and the account menu at the right. The page area uses the page background, content is limited to 1440px, and the page column has `minWidth: 0` so one wide table cannot widen the page. The footer is small grey text instead of a dark band. The dark-mode button is `shared/components/toggles/ColorModeToggle.jsx` (label "Dark mode", pressed state), ready for the student app.
+
+**Not done here, on purpose:** most screens still have hard-coded whites and greys, so dark mode will look patchy until the U19 sweep. The `.mini-drawer-link` CSS in `index.css` is no longer used and can go in that sweep.
+
+**Tests.** `navConfig.test.js` and `shell.test.jsx` (admin app). Checked in Node here: the menu logic (9 checks: roles, modules, empty sections, search, current page). Everything else is written, not run.
+

@@ -1,20 +1,14 @@
-import React, { use, useState } from "react";
-import {
-  Alert,
-  AppBar,
-  Badge,
-  Box,
-  IconButton,
-  Tooltip,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import React, { use, useEffect, useState } from "react";
+import { Alert, AppBar, Badge, Box, Button, IconButton, Tooltip, useTheme } from "@mui/material";
 import {
   DescriptionRounded,
   Menu,
-  NotificationsSharp,
+  NotificationsRounded,
   SearchRounded,
 } from "@mui/icons-material";
+import ColorModeToggle from "@shared/components/toggles/ColorModeToggle";
+import NavSearch from "./NavSearch";
+import { useNavSections } from "./useNavSections";
 import GlobalAlert from "@/components/alerts/GlobalAlert";
 import { SchoolSessionContext } from "@/context/providers/SchoolSessionProvider";
 import QuickMessage from "@/components/modals/QuickMessage";
@@ -38,6 +32,8 @@ function Header() {
   const [modalOpen, setModalOpen] = useState(false);
   const [openMiniBar, setOpenMiniBar] = useState(false);
   const [openNotificationDrawer, setOpenNotificationDrawer] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const navSections = useNavSections();
   const {
     schoolSessionState: { generalAlert },
     schoolSessionDispatch,
@@ -45,6 +41,18 @@ function Header() {
   const createNote = useCreateNote();
 
   const handleOpenBar = () => setOpenMiniBar(true);
+
+  // Ctrl+K (Cmd+K on a Mac) opens the page search from anywhere.
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const handleOpenNotificationDrawer = () => setOpenNotificationDrawer(true);
 
   const closeGeneralAlert = () => {
@@ -93,67 +101,63 @@ function Header() {
         open={openNotificationDrawer}
         setOpen={setOpenNotificationDrawer}
       />
+      <NavSearch open={searchOpen} onClose={() => setSearchOpen(false)} sections={navSections} />
       <AppBar
         position="sticky"
+        color="transparent"
+        elevation={0}
         sx={{
-          // bgcolor: "white",
           width: "100%",
-          p: 1,
-          py: 2,
+          px: { xs: 1, md: 3 },
+          py: 1.5,
           zIndex: 999,
-          // borderBottom: "2px solid var(--secondary)",
+          color: "text.primary",
           ...bgBlur({
             color: palette.background.default,
           }),
         }}
-        elevation={0}
       >
-        <Box
-          sx={{
-            position: "relative",
-            display: "flex",
-            justifyContent: { xs: "flex-start", sm: "flex-end" },
-            alignItems: "center",
-            gap: 0.5,
-          }}
-        >
-          <Box
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Box sx={{ display: { xs: "inline-flex", md: "none" } }}>
+            <IconButton aria-label="Open menu" onClick={handleOpenBar}>
+              <Menu />
+            </IconButton>
+          </Box>
+
+          {/* Page search: a wide button on desktop, an icon on small screens. */}
+          <Button
+            color="inherit"
+            onClick={() => setSearchOpen(true)}
+            startIcon={<SearchRounded />}
             sx={{
-              display: "flex",
-              justifySelf: "flex-start",
-              flexGrow: 1,
-              px: 1,
+              display: { xs: "none", md: "inline-flex" },
+              justifyContent: "flex-start",
+              minWidth: 260,
+              color: "text.secondary",
+              bgcolor: "background.paper",
+              border: 1,
+              borderColor: "divider",
+              fontWeight: 400,
             }}
           >
-            {/* <HomeLinks /> */}
-            <Box
-              sx={{
-                display: { xs: "inline-flex", md: "none" },
-                justifySelf: "flex-start",
-                flexGrow: 1,
-                px: 1,
-              }}
-            >
-              <IconButton aria-label="Open menu" onClick={handleOpenBar}>
-                <Menu />
-              </IconButton>
+            <Box component="span" sx={{ flex: 1, textAlign: "left" }}>
+              Search pages
             </Box>
-          </Box>
-          <Box
-            sx={{
-              display: { xs: "none", sm: "inline-flex" },
-              // position: "absolute",
-              // top: 30,
-              // right: 0,
-            }}
-          >
-            <SchoolSessionDropdown />
-          </Box>
-          <Tooltip title="Search">
-            <IconButton aria-label="Search">
+            <Box component="kbd" sx={{ fontFamily: "inherit", fontSize: 11, px: 0.75, py: 0.25, border: 1, borderColor: "divider", borderRadius: "4px" }}>
+              Ctrl K
+            </Box>
+          </Button>
+          <Tooltip title="Search pages">
+            <IconButton aria-label="Search pages" onClick={() => setSearchOpen(true)} sx={{ display: { xs: "inline-flex", md: "none" } }}>
               <SearchRounded />
             </IconButton>
           </Tooltip>
+
+          <Box sx={{ flexGrow: 1 }} />
+
+          <Box sx={{ display: { xs: "none", sm: "inline-flex" } }}>
+            <SchoolSessionDropdown />
+          </Box>
 
           {school_info.permissions?.includes(SCHOOL_PERMISSION.NOTES_BOARD) && (
             <Tooltip title="Add Note">
@@ -164,15 +168,15 @@ function Header() {
           )}
           {user.role === USER_ROLE.ADMIN && <AddSectionDropdown />}
 
-          <div style={{ position: "relative" }}>
-            <Tooltip title="Notifications">
-              <IconButton aria-label="Notifications" onClick={handleOpenNotificationDrawer}>
-                <Badge badgeContent={activeNotifications?.length} color="error">
-                  <NotificationsSharp />
-                </Badge>
-              </IconButton>
-            </Tooltip>
-          </div>
+          <ColorModeToggle />
+
+          <Tooltip title="Notifications">
+            <IconButton aria-label="Notifications" onClick={handleOpenNotificationDrawer}>
+              <Badge badgeContent={activeNotifications?.length} color="error">
+                <NotificationsRounded />
+              </Badge>
+            </IconButton>
+          </Tooltip>
 
           <AccountDropdown />
         </Box>

@@ -1,32 +1,20 @@
-import { Typography } from "@mui/material";
+import { Box, Link, Typography } from "@mui/material";
 import React from "react";
 
+// A quiet footer: small grey text on the page, no dark band.
 const Footer = () => {
   return (
-    <footer
-      style={{
-        backgroundColor: "#333",
-        display: "grid",
-        placeItems: "center",
-        paddingBlock: "16px",
-        color: "#fff",
-      }}
-    >
-      <Typography variant="body2" color="#fff" textAlign="center">
+    <Box component="footer" sx={{ display: "grid", placeItems: "center", gap: 0.5, py: 2, px: 2, borderTop: 1, borderColor: "divider" }}>
+      <Typography variant="caption" color="text.secondary" textAlign="center">
         Copyright &copy; {new Date().getFullYear()} |{" "}
-        <a
-          href="https://nanaakwasi.dev"
-          style={{ color: "#fff", textDecoration: "underline" }}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <Link href="https://nanaakwasi.dev" target="_blank" rel="noreferrer" underline="always">
           FrebbyTech Consults
-        </a>
+        </Link>
       </Typography>
-      <Typography variant="body2" color="#fff" textAlign="center">
+      <Typography variant="caption" color="text.secondary" textAlign="center">
         For more information contact: +233543772591,+233560372844
       </Typography>
-    </footer>
+    </Box>
   );
 };
 
