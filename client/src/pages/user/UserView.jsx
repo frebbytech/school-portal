@@ -191,7 +191,7 @@ const UserView = () => {
             <Box
               sx={{
                 p: 1,
-                border: "1px solid lightgray",
+                border: "1px solid", borderColor: "divider",
                 borderRadius: "50%",
               }}
             >

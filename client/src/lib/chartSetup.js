@@ -3,6 +3,8 @@
 // with the first page. Importing it more than once is harmless: a module runs only once.
 import { Chart, registerables } from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import { watchChartTheme } from "./chartTheme";
 
 Chart.register(...registerables);
 Chart.register(ChartDataLabels);
+watchChartTheme();

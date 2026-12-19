@@ -43,7 +43,7 @@ function ReportCard({ student, style }) {
           minHeight: "11.7in",
           margin: "0 auto",
           padding: "16px",
-          border: "1px solid lightgray",
+          border: "1px solid", borderColor: "divider",
           position: "relative",
           background: ` linear-gradient(
             rgba(255, 255, 255, 0.96),

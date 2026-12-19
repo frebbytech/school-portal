@@ -105,7 +105,7 @@ export default function Receipt() {
           maxWidth: 450,
           my: 2,
           mx: "auto",
-          border: "1px solid lightgray",
+          border: "1px solid", borderColor: "divider",
           boxShadow: "0px 1px 2px rgba(0,0,0,0.1)",
           position: "relative",
         }}

@@ -199,3 +199,20 @@ Written, not run: no packages are installed here, so no build or test run was po
 
 **Tests.** `navConfig.test.js` and `shell.test.jsx` (admin app). Checked in Node here: the menu logic (9 checks: roles, modules, empty sections, search, current page). Everything else is written, not run.
 
+## 5bt. U19: dark-mode sweep of the admin app (2026-12-19)
+
+**What was wrong.** U17 added a dark theme and U18 a dark-mode button, but about 55 screens set their own white or grey, so dark mode showed white panels with pale text.
+
+**What changed**
+- **Theme names instead of fixed colours.** White and grey backgrounds became `background.paper` / `background.neutral`, grey borders `divider`, error reds `error.main`, pale text `text.disabled`. This covers cards, skeletons, tables, dialogs, forms and the student, teacher, user, session, events, examination, fees and level pages.
+- **Plain CSS follows the mode.** The theme now publishes CSS variables (`--surface`, `--page`, `--muted`, `--border`, `--text`, `--text-secondary`, `--error`, `--accent-text`, `--hover`, `--selected`). The calendar, date-picker and `index.css` rules use them. The old `body { background: #fff }` is gone because it would have overridden dark mode.
+- **Paper stays paper.** Report cards, receipts, the fee history and statement, the exams record and the admission form are print documents. `shared/components/ForceLightTheme.jsx` renders them with the light theme and a white sheet in both modes, so what you see is what prints.
+- **Charts.** Chart.js draws on a canvas and cannot read the theme. `lib/chartTheme.js` sets its text and grid colours from the `data-theme` attribute and redraws open charts when the mode changes. Bar labels stay white on the bars and tooltips stay as they were.
+- **Left alone on purpose:** colour pickers (notes, houses), the login, find-school, error and about pages, the profile banner and the department cards (gradient banners that look the same in both modes), grade colours, and the teacher footer.
+
+**Guard.** `noHardColors.test.js` fails if a screen or shared component uses a fixed white or grey background, a fixed grey border or fixed black text. Files that are allowed to are listed at the top of the test with the reason.
+
+**Tests.** `noHardColors.test.js`, `chartTheme.test.js`. Checked in Node here: the guard's scan finds nothing, every changed file parses, and the shared-file guards pass (123 and 10 checks). Nothing was run in Vitest or a browser, so the look of each screen in dark mode is unchecked.
+
+**Next.** The same shell, theme and sweep for the student app.
+

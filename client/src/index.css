@@ -140,16 +140,6 @@ input {
   width: 0px;
 }
 
-.mini-drawer-link {
-  padding-inline: 10px;
-  padding-block: 6px;
-  text-decoration: none;
-  color: #009fb7;
-}
-.mini-drawer-link:hover {
-  background-color: rgba(1, 47, 84, 0.27) !important;
-  color: #fff;
-}
 
 .dashboard-wrapper {
   container-type: inline-size;

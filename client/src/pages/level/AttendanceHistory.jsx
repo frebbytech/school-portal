@@ -123,7 +123,7 @@ function AttendanceHistory() {
               // textAlign: "right",
             },
             secondary: {
-              color: "#1976d2",
+              color: "primary.main",
               fontWeight: "bold",
             },
           }}
@@ -152,7 +152,7 @@ function AttendanceHistory() {
                         "Do MMMM, YYYY"
                       )}
                       <br />
-                      <span style={{ color: "#1976d2", fontWeight: "bold" }}>
+                      <span style={{ color: "var(--accent-text, #007a8d)", fontWeight: "bold" }}>
                         {dayjs(new Date(attendance.date)).format("dddd")}
                       </span>
                     </TableCell>

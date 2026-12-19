@@ -9,7 +9,7 @@ function CustomImageChooser({ children, handleImageUpload }) {
         htmlFor="profile"
         sx={{
           position: "relative",
-          border: "2px solid lightgray",
+          border: "2px solid", borderColor: "divider",
           borderRadius: "50%",
           p: 1,
           cursor: "pointer",

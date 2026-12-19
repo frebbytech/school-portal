@@ -241,7 +241,7 @@ const Level = ({ watch, setValue, errors, handleNext }) => {
           />
 
           {errors.levels && (
-            <small style={{ color: "#B02136" }}>
+            <small style={{ color: "var(--error, #B02136)" }}>
               Columns in table must match the specified columns in the template
               below
             </small>

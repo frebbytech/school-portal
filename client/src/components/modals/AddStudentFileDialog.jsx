@@ -128,7 +128,7 @@ function AddStudentFileDialog() {
       />
 
       <DialogContent sx={{ px: 4 }}>
-        <Stack spacing={2} p={2} my={4} border="1px solid lightgray">
+        <Stack spacing={2} p={2} my={4} border="1px solid" borderColor="divider">
           <Typography>
             Select an <b>EXCEL</b> OR <b>CSV</b> file containing students
             information. Make sure the columns matches the accepted fields.

@@ -270,7 +270,7 @@ function EditEvent() {
           <div>
             <FormLabel
               style={{
-                color: errors.album ? "#B72136" : "var(--primary)",
+                color: errors.album ? "var(--error, #B72136)" : "var(--primary)",
               }}
             >
               Event Photo/Album
@@ -279,9 +279,8 @@ function EditEvent() {
               {...getRootProps()}
               sx={{
                 borderRadius: 1,
-                border: errors.album
-                  ? "1px solid #B72136"
-                  : "1px dotted lightgray",
+                border: "1px dotted",
+                borderColor: errors.album ? "error.main" : "divider",
                 py: 8,
                 px: 4,
               }}
@@ -315,7 +314,7 @@ function EditEvent() {
               </Button>
             </Stack>
             {errors.album && (
-              <FormHelperText sx={{ color: "#B72136" }}>
+              <FormHelperText sx={{ color: "error.main" }}>
                 {errors.album.message}
               </FormHelperText>
             )}

@@ -217,7 +217,7 @@ const LevelExamScoreInput = () => {
         py={4}
         px={2}
         my={4}
-        border="1px solid lightgray"
+        border="1px solid" borderColor="divider"
         borderRadius={2}
       >
         <Typography>

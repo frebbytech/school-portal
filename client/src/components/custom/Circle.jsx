@@ -16,7 +16,11 @@ function Circle({ label, value, color, m }) {
           marginLeft: m,
         }}
       >
-        <Typography textAlign="center" fontSize={20} color="#fff">
+        <Typography
+          textAlign="center"
+          fontSize={20}
+          color={color ? "#fff" : "primary.contrastText"}
+        >
           {value}
         </Typography>
       </Box>

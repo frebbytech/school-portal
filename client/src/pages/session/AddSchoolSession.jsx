@@ -129,7 +129,7 @@ const AddSchoolSession = ({ open, setOpen }) => {
                 textAlign: "center",
                 p: 1,
                 borderRadius: 1,
-                border: "1px solid lightgray",
+                border: "1px solid", borderColor: "divider",
               }}
             >
               {`${dayjs(sT || new Date()).year()}/${dayjs(

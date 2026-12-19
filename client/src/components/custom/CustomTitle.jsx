@@ -40,7 +40,7 @@ function CustomTitle({
           py: 3,
           my: 2,
           px: 2,
-          bgcolor: bgColor || "#fff",
+          bgcolor: bgColor || "background.paper",
           borderRadius: "12px",
         }}
         gap={2}

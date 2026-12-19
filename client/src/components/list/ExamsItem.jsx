@@ -26,7 +26,7 @@ const ExamsItem = ({ item }) => {
         </td>
         <td
           width="14%"
-          style={{ color: "#b72338", fontSize: "12px", fontWeight: "bold" }}
+          style={{ color: "var(--error, #b72338)", fontSize: "12px", fontWeight: "bold" }}
         >
           {item.totalScore}
         </td>

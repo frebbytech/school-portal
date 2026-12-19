@@ -36,7 +36,7 @@ function TextEditor({ label, value, setValue, touched, errors, ...props }) {
       {label && (
         <FormLabel
           sx={{
-            color: touched && errors ? "#B72136" : "primary",
+            color: touched && errors ? "error.main" : "primary",
           }}
         >
           {label}
@@ -52,7 +52,7 @@ function TextEditor({ label, value, setValue, touched, errors, ...props }) {
           width: "100%",
           //   borderRadius: '8px',
           // height: "250px",
-          border: touched && errors ? "1px solid #B72136" : "none",
+          border: touched && errors ? "1px solid var(--error, #B72136)" : "none",
         }}
         modules={{
           history: {

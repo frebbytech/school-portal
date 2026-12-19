@@ -1,5 +1,6 @@
 import React from "react";
 import { GlobalStyles as MUIGlobalStyles } from "@mui/material";
+import { tokensFor } from "./tokens";
 
 // ----------------------------------------------------------------------
 
@@ -17,6 +18,7 @@ export default function GlobalStyles() {
           "--text": theme.palette.text.primary,
           "--text-secondary": theme.palette.text.secondary,
           "--error": theme.palette.error.main,
+          "--accent-text": tokensFor(theme).accentText,
           "--hover": theme.palette.action.hover,
           "--selected": theme.palette.action.selected,
         },
