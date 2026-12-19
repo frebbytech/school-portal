@@ -83,9 +83,9 @@ const SMSBulk = () => {
   };
 
   return (
-    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ bgcolor: "#fff", borderRadius: "12px", p: 2 }}>
+    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ bgcolor: "background.paper", borderRadius: "12px", p: 2 }}>
       <Stack spacing={3} justifyContent="center" alignItems="flex-start" paddingY={3}>
-        <Typography variant="h5" color="primary.main" bgcolor="lightgray" p={1} sx={{ fontWeight: "bold", width: "100%" }}>
+        <Typography variant="h5" color="primary.main" bgcolor="background.neutral" p={1} sx={{ fontWeight: "bold", width: "100%" }}>
           Bulk Messages
         </Typography>
 

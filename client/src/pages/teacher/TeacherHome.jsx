@@ -42,7 +42,7 @@ const TeacherHome = () => {
       <TabContext value={tab}>
         <TabList
           onChange={(e, value) => setTab(value)}
-          sx={{ bgcolor: "whitesmoke" }}
+          sx={{ bgcolor: "background.neutral" }}
         >
           <Tab
             value="1"

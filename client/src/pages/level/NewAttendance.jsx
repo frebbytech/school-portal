@@ -200,7 +200,7 @@ function NewAttendance({ to }) {
       {/* Progress */}
       <Box
         sx={{
-          bgcolor: "#fff",
+          bgcolor: "background.paper",
           p: 2,
           display: "flex",
           justifyContent: "center",

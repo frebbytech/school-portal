@@ -17,7 +17,7 @@ const ChangePassword = () => {
 
   return (
     <Box sx={{ minHeight: "100svh", display: "flex", bgcolor: "primary.main", p: 2 }}>
-      <Container maxWidth="xs" sx={{ bgcolor: "#fff", borderRadius: 2, m: "auto", p: 3 }}>
+      <Container maxWidth="xs" sx={{ bgcolor: "background.paper", borderRadius: 2, m: "auto", p: 3 }}>
         <Stack spacing={2} alignItems="center" textAlign="center" pb={2}>
           <LockResetRounded color="primary" sx={{ fontSize: 56 }} />
           <Typography variant="h5" component="h1">

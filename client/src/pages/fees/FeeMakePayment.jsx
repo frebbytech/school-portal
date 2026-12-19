@@ -252,7 +252,7 @@ const FeeMakePayment = () => {
         }
       />
 
-      <Stack p={2} spacing={2} bgcolor="#fff" my={2} borderRadius="12px">
+      <Stack p={2} spacing={2} bgcolor="background.paper" my={2} borderRadius="12px">
         <Stack
           direction="row"
           justifyContent={{ xs: "center", sm: "space-between" }}
@@ -333,7 +333,7 @@ const FeeMakePayment = () => {
       {studentFees.isError && (
         <QueryError what="this student's fees" error={studentFees.error} onRetry={studentFees.refetch} />
       )}
-      <Grid container spacing={4} p={2} bgcolor="#fff" borderRadius="12px">
+      <Grid container spacing={4} p={2} bgcolor="background.paper" borderRadius="12px">
         <Grid
           size={{
             xs: 12,

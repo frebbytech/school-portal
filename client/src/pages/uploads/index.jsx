@@ -377,7 +377,7 @@ const Uploads = () => {
                 px={2}
                 my={4}
                 // border="1px solid lightgray"
-                bgcolor="#fff"
+                bgcolor="background.paper"
                 borderRadius="12px"
               >
                 <Typography>
@@ -484,7 +484,7 @@ const Uploads = () => {
 
                   <Box pt={2}>
                     <Stack
-                      border="1px dotted #333"
+                      border="1px dotted" borderColor="text.secondary"
                       p={2}
                       {...getRootProps({ className: "dropzone" })}
                       justifyContent="center"
@@ -594,7 +594,7 @@ const Uploads = () => {
               return (
                 <Stack
                   key={image?.name}
-                  border="1px solid #ccc"
+                  border="1px solid" borderColor="divider"
                   alignItems="center"
                   p={1}
                   spacing={1}

@@ -6,7 +6,20 @@ import { GlobalStyles as MUIGlobalStyles } from "@mui/material";
 export default function GlobalStyles() {
   return (
     <MUIGlobalStyles
-      styles={{
+      styles={(theme) => ({
+        // The theme's colours as CSS variables, so plain CSS files (index.css, the calendar and date
+        // picker styles) follow light and dark mode without repeating the colours.
+        ":root": {
+          "--surface": theme.palette.background.paper,
+          "--page": theme.palette.background.default,
+          "--muted": theme.palette.background.neutral,
+          "--border": theme.palette.divider,
+          "--text": theme.palette.text.primary,
+          "--text-secondary": theme.palette.text.secondary,
+          "--error": theme.palette.error.main,
+          "--hover": theme.palette.action.hover,
+          "--selected": theme.palette.action.selected,
+        },
         "*": {
           boxSizing: "border-box",
         },
@@ -48,7 +61,7 @@ export default function GlobalStyles() {
         "td, th, .tabular": {
           fontVariantNumeric: "tabular-nums",
         },
-      }}
+      })}
     />
   );
 }

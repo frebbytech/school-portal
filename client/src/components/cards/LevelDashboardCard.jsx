@@ -8,7 +8,7 @@ const LevelDashboardCard = ({ title, value }) => {
   return (
     <Stack
       sx={{
-        backgroundColor: '#fff',
+        backgroundColor: 'background.paper',
         padding: 2,
         borderRadius: '8px',
         boxShadow: '0px 1px 20px 10px rgba(84,84,84,0.10)',

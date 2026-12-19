@@ -5,7 +5,7 @@ import NavLinkItem from "@/components/list/NavLinkItem";
 const FeeNav = () => {
   return (
     <>
-      <AppBar position="sticky" sx={{ bgcolor: "white" }} elevation={0}>
+      <AppBar position="sticky" sx={{ bgcolor: "background.paper" }} elevation={0}>
         <Toolbar>
           <Container
             sx={{

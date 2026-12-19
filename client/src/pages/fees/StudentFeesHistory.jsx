@@ -1,3 +1,4 @@
+import ForceLightTheme from "@shared/components/ForceLightTheme";
 import React, {  useRef } from "react";
 import { Avatar, Box, Button } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
@@ -103,7 +104,8 @@ const StudentFeesHistory = () => {
           />
         </>
       </Box>
-      <div ref={componentRef} className="print-container">
+      <ForceLightTheme sheet>
+        <div ref={componentRef} className="print-container">
         {studentFee?.data?.map((data, index) => {
           return (
             <FeeReportTemplate
@@ -114,6 +116,7 @@ const StudentFeesHistory = () => {
           );
         })}
       </div>
+      </ForceLightTheme>
       {studentFee.isPending && (
         <LoadingSpinner value="Loading Fee History..." />
       )}

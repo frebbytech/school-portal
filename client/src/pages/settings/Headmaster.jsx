@@ -123,7 +123,7 @@ const Headmaster = () => {
     <Container
       sx={{
         borderRadius: "12px",
-        bgcolor: "#fff",
+        bgcolor: "background.paper",
         p: 2,
       }}
     >
@@ -193,7 +193,7 @@ const Headmaster = () => {
               sx={{
                 mb: 3,
                 textAlign: "center",
-                border: "1px solid #ccc",
+                border: "1px solid", borderColor: "divider",
                 p: 2,
                 borderRadius: "8px",
               }}

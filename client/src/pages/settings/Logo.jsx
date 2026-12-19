@@ -50,7 +50,7 @@ function Logo() {
       // maxWidth="md"
       sx={{
         borderRadius: "12px",
-        bgcolor: "#fff",
+        bgcolor: "background.paper",
         minHeight: "60vh",
         display: "grid",
         placeItems: "center",

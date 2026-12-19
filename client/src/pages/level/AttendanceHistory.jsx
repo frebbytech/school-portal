@@ -112,7 +112,7 @@ function AttendanceHistory() {
         }
       />
 
-      <Box sx={{ bgcolor: "#fff", p: 2 }}>
+      <Box sx={{ bgcolor: "background.paper", p: 2 }}>
         <ListItemText
           primary="Attendance"
           secondary={`${attendanceHistory?.data?.length ?? 0} days`}
@@ -179,7 +179,7 @@ function AttendanceHistory() {
                 ))}
 
               {/* Total Row */}
-              <TableRow sx={{ fontWeight: "bold", backgroundColor: "#f5f5f5" }}>
+              <TableRow sx={{ fontWeight: "bold", backgroundColor: "background.neutral" }}>
                 <TableCell>Total</TableCell>
                 <TableCell>
                   {_.sumBy(attendanceHistory.data, "present")}

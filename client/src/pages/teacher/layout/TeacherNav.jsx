@@ -5,7 +5,7 @@ import NavLinkItem from "@/components/list/NavLinkItem";
 const TeacherNav = () => {
   return (
     <>
-      <AppBar position="sticky" sx={{ bgcolor: "white" }} elevation={0}>
+      <AppBar position="sticky" sx={{ bgcolor: "background.paper" }} elevation={0}>
         <Toolbar>
           <Container
             // direction='row'
@@ -17,7 +17,7 @@ const TeacherNav = () => {
               flexWrap: "wrap",
               gap: 2,
               paddingY: 1,
-              bgcolor: "white",
+              bgcolor: "background.paper",
             }}
           >
             <NavLinkItem to="/teacher" color="#009fb7" text="All Teachers" />

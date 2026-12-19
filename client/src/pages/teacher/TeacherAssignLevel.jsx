@@ -93,7 +93,7 @@ const TeacherAssignLevel = () => {
           This teacher is deactivated. Reactivate the account before giving them a class.
         </Alert>
       )}
-      <Box sx={{ mt: 4, py: 4, px: 2, borderRadius: "12px", bgcolor: "#fff" }}>
+      <Box sx={{ mt: 4, py: 4, px: 2, borderRadius: "12px", bgcolor: "background.paper" }}>
         <Autocomplete
           size="small"
           options={levelsOption}

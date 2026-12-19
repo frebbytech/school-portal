@@ -141,7 +141,7 @@ function EditEvent() {
       )}
       {event.data && (
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack px={2} py={4} spacing={4} bgcolor="#fff">
+        <Stack px={2} py={4} spacing={4} bgcolor="background.paper">
           {errors.root?.server && (
             <Alert severity="error">{errors.root.server.message}</Alert>
           )}

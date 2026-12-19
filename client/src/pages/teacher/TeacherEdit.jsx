@@ -112,7 +112,7 @@ const TeacherEdit = () => {
       )}
 
       {teacher.data && (
-        <Box sx={{ bgcolor: "#fff", borderRadius: "12px" }}>
+        <Box sx={{ bgcolor: "background.paper", borderRadius: "12px" }}>
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <Stack padding={2} spacing={2}>
               {errors.root?.server && (

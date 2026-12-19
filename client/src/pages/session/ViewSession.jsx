@@ -68,7 +68,7 @@ const ViewSession = () => {
         <>
           <Container
             sx={{
-              bgcolor: "#fff",
+              bgcolor: "background.paper",
               py: 4,
               mb: 2,
             }}
@@ -131,7 +131,7 @@ const ViewSession = () => {
           {/* Exams  */}
           <Container
             sx={{
-              bgcolor: "#fff",
+              bgcolor: "background.paper",
               py: 4,
               mb: 2,
             }}
@@ -185,7 +185,7 @@ const ViewSession = () => {
           {/* Headmaster  */}
           <Container
             sx={{
-              bgcolor: "#fff",
+              bgcolor: "background.paper",
               py: 4,
               mb: 2,
             }}
@@ -224,7 +224,7 @@ const ViewSession = () => {
           {/* Report  */}
           <Container
             sx={{
-              bgcolor: "#fff",
+              bgcolor: "background.paper",
               py: 4,
               mb: 2,
             }}

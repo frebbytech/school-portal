@@ -173,7 +173,7 @@ const Holidays = () => {
     <Container
       sx={{
         borderRadius: "12px",
-        bgcolor: "#fff",
+        bgcolor: "background.paper",
         p: 2,
       }}
     >

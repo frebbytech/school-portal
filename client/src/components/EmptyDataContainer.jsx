@@ -22,7 +22,7 @@ const EmptyDataContainer = ({
       className="hide-on-pint"
       sx={{
         borderRadius: "12px",
-        backgroundColor: "#fff",
+        backgroundColor: "background.paper",
         width: "100%",
         height: "80svh",
         display: "flex",

@@ -44,7 +44,7 @@ const TableSkeleton = () => {
             alignItems="center"
             mb={2}
             p={2}
-            sx={{ background: "#f8f9fa", borderRadius: 2 }}
+            sx={{ bgcolor: "background.neutral", borderRadius: 2 }}
           >
             <Box>
               <Skeleton variant="text" width={200} height={30} />

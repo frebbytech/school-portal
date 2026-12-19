@@ -150,7 +150,7 @@ const StudentProfile = ({ levelName, student, parents }) => {
         <Typography
           variant="h5"
           color="primary.main"
-          bgcolor="lightgray"
+          bgcolor="background.neutral"
           p={1}
           sx={{ fontWeight: "bold", width: "100%" }}
         >
@@ -203,7 +203,7 @@ const StudentProfile = ({ levelName, student, parents }) => {
         </Stack>
 
         <ChipItem divider={true} label="Basic Info" icon={<PersonRounded />} />
-        <Stack py={2} xs={{ bgcolor: "#fff", borderRadius: "12px" }}>
+        <Stack py={2} xs={{ bgcolor: "background.paper", borderRadius: "12px" }}>
           <ProfileItem label="ID" text={student?.indexnumber} />
           <ProfileItem label="Name" text={student?.fullName} />
           <ProfileItem

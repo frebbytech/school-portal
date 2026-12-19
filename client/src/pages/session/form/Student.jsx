@@ -464,7 +464,7 @@ const Student = ({ watch, setValue, errors, setError, handleNext }) => {
         <Box
           sx={{
             p: 4,
-            bgcolor: "white",
+            bgcolor: "background.paper",
             mx: "auto",
             mt: 5,
             width: "90%",

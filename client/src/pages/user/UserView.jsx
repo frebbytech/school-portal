@@ -159,7 +159,7 @@ const UserView = () => {
           <QueryError what="this user" error={user.error} onRetry={() => user.refetch()} />
         )}
 
-        <Box sx={{ bgcolor: "white", borderRadius: "12px", p: 2 }}>
+        <Box sx={{ bgcolor: "background.paper", borderRadius: "12px", p: 2 }}>
           <Stack width="100%" justifyContent="flex-end" alignItems="flex-end">
             <ButtonGroup>
               <Tooltip title="Refresh User Profile Information">

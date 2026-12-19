@@ -1,4 +1,5 @@
 // FeeReceipt.tsx
+import ForceLightTheme from "@shared/components/ForceLightTheme";
 import React, { use, useRef } from "react";
 import {
   Box,
@@ -95,7 +96,8 @@ export default function Receipt() {
       maxWidth="md"
       sx={{ mx: "auto", display: "grid", placeItems: "center" }}
     >
-      <Paper
+      <ForceLightTheme sheet>
+        <Paper
         className="fee-receipt"
         ref={componentRef}
         sx={{
@@ -298,6 +300,7 @@ export default function Receipt() {
           />
         </div>
       </Paper>
+      </ForceLightTheme>
 
       <Button variant="contained" onClick={() => navigate(-1)}>
         Go Back

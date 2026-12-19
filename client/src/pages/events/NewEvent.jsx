@@ -111,7 +111,7 @@ function NewEvent() {
         px={2}
         py={4}
         spacing={4}
-        bgcolor="#fff"
+        bgcolor="background.paper"
         component="form"
         onSubmit={handleSubmit(onSubmit)}
       >

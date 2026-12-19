@@ -139,7 +139,7 @@ const TeacherView = () => {
 
         <Box
           sx={{
-            bgcolor: "#fff",
+            bgcolor: "background.paper",
             borderRadius: "12px",
             py: 4,
             px: 2,

@@ -122,7 +122,7 @@ function CustomEvent() {
   return (
     <Box
       sx={{
-        bgcolor: "#fff",
+        bgcolor: "background.paper",
         borderRadius: 2,
         boxShadow: "0 2px 3px rgba(0,0,0,0.1)",
         p: 2,

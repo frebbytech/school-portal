@@ -6,7 +6,7 @@ import Footer from "./Footer";
 function Layout({ children }) {
   return (
     <>
-      {/* <main style={{ backgroundColor: "whitesmoke" }}>{children}</main>
+      {/* <main style={{ backgroundColor: "background.neutral" }}>{children}</main>
       <Footer /> */}
     </>
   );

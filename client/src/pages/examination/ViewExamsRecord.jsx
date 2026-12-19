@@ -1,3 +1,4 @@
+import ForceLightTheme from "@shared/components/ForceLightTheme";
 import React, { useRef } from "react";
 import _ from "lodash";
 import {
@@ -156,9 +157,11 @@ const ViewExamsRecord = () => {
           </TableContainer>
         </DialogContent>
       </Dialog>
-      <div className="print-container" ref={componentRef}>
+      <ForceLightTheme sheet>
+        <div className="print-container" ref={componentRef}>
         {student && <ReportCard student={student} />}
       </div>
+      </ForceLightTheme>
     </>
   );
 };

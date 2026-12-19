@@ -9,7 +9,7 @@ function ExamsHomeCard({ title, value, icon, color, hint }) {
       direction='row'
       spacing={2}
       sx={{
-        bgcolor:'white',
+        bgcolor:'background.paper',
         px: 2,
         py:2,
         borderRadius: 2,

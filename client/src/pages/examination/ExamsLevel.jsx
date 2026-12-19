@@ -171,7 +171,7 @@ const ExamsLevel = ({ type }) => {
           justifyContent: "space-between",
           alignItems: "center",
           // gap: 2,
-          bgcolor: "#fff",
+          bgcolor: "background.paper",
           my: 2,
           borderRadius: "12px",
         }}
@@ -233,7 +233,7 @@ const ExamsLevel = ({ type }) => {
                     size={90}
                     thickness={3}
                     sx={{
-                      color: "lightgray",
+                      color: "text.disabled",
                     }}
                   />
                   <CircularProgress
@@ -246,7 +246,7 @@ const ExamsLevel = ({ type }) => {
 
                       position: "absolute", // Stack it on top of the gray progress
                       left: 0,
-                      // bgcolor:'lightgray'
+                      // bgcolor:'background.neutral'
                     }} // Optional styling for 100%
                   />
                   <Box

@@ -13,9 +13,9 @@
   padding: 4px;
   /* margin-top: 1px; */
   z-index: 99999999 !important;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #f9f9f9;
+  border: 1px solid var(--border, #f9f9f9);
   transition: all 0.2s ease-in-out;
 }
 .rdtOpen .rdtPicker {
@@ -48,12 +48,12 @@
 .rdtPicker td.rdtMinute:hover,
 .rdtPicker td.rdtSecond:hover,
 .rdtPicker .rdtTimeToggle:hover {
-  background: #eeeeee;
+  background: var(--hover, #eeeeee);
   cursor: pointer;
 }
 .rdtPicker td.rdtOld,
 .rdtPicker td.rdtNew {
-  color: #999999;
+  color: var(--text-secondary, #999999);
 }
 .rdtPicker td.rdtToday {
   position: relative;
@@ -80,21 +80,21 @@
 .rdtPicker td.rdtDisabled,
 .rdtPicker td.rdtDisabled:hover {
   background: none;
-  color: #999999;
+  color: var(--text-secondary, #999999);
   cursor: not-allowed;
 }
 
 .rdtPicker td span.rdtOld {
-  color: #999999;
+  color: var(--text-secondary, #999999);
 }
 .rdtPicker td span.rdtDisabled,
 .rdtPicker td span.rdtDisabled:hover {
   background: none;
-  color: #999999;
+  color: var(--text-secondary, #999999);
   cursor: not-allowed;
 }
 .rdtPicker th {
-  border-bottom: 1px solid #f9f9f9;
+  border-bottom: 1px solid var(--border, #f9f9f9);
 }
 .rdtPicker .dow {
   width: 14.2857%;
@@ -124,18 +124,18 @@
 .rdtPicker th.rdtDisabled,
 .rdtPicker th.rdtDisabled:hover {
   background: none;
-  color: #999999;
+  color: var(--text-secondary, #999999);
   cursor: not-allowed;
 }
 .rdtPicker thead tr:first-child th {
   cursor: pointer;
 }
 .rdtPicker thead tr:first-child th:hover {
-  background: #eeeeee;
+  background: var(--hover, #eeeeee);
 }
 
 .rdtPicker tfoot {
-  border-top: 1px solid #f9f9f9;
+  border-top: 1px solid var(--border, #f9f9f9);
 }
 
 .rdtPicker button {
@@ -144,7 +144,7 @@
   cursor: pointer;
 }
 .rdtPicker button:hover {
-  background-color: #eee;
+  background-color: var(--hover, #eee);
 }
 
 .rdtPicker thead button {
@@ -160,7 +160,7 @@ td.rdtYear {
 }
 td.rdtMonth:hover,
 td.rdtYear:hover {
-  background: #eee;
+  background: var(--hover, #eee);
 }
 
 .rdtCounters {
@@ -197,7 +197,7 @@ td.rdtYear:hover {
   user-select: none;
 }
 .rdtCounter .rdtBtn:hover {
-  background: #eee;
+  background: var(--hover, #eee);
 }
 .rdtCounter .rdtCount {
   height: 20%;

@@ -113,11 +113,11 @@ function EventHome() {
           rowStyle: {
             boxShadow: "0 1px 2px rgba(0,0,0,0.12)",
             background: "transparent",
-            backgroundColor: "whitesmoke",
+            backgroundColor: "background.neutral",
           },
         }}
         style={{
-          backgroundColor: "whitesmoke",
+          backgroundColor: "background.neutral",
           boxShadow: "none",
         }}
         onSelectionChange={handleSelectionChange}

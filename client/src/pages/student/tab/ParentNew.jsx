@@ -107,7 +107,7 @@ const ParentNew = ({ open, setOpen }) => {
                 key={field.id}
                 spacing={2}
                 sx={{
-                  border: "1px solid #e0e0e0",
+                  border: "1px solid", borderColor: "divider",
                   borderRadius: 2,
                   p: 2,
                   position: "relative",

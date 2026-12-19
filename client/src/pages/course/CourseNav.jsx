@@ -7,7 +7,7 @@ const CourseNav = () => {
     <>
       <AppBar
         position="sticky"
-        sx={{ bgcolor: "white", zIndex: 999 }}
+        sx={{ bgcolor: "background.paper", zIndex: 999 }}
         elevation={0}
       >
         <Toolbar>
@@ -21,7 +21,7 @@ const CourseNav = () => {
               flexWrap: "wrap",
               gap: 2,
               paddingY: 1,
-              bgcolor: "white",
+              bgcolor: "background.paper",
             }}
           >
             <NavLinkItem to="" color="#009fb7" text="Overview" />

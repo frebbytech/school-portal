@@ -1,3 +1,4 @@
+import ForceLightTheme from "@shared/components/ForceLightTheme";
 import {
   Avatar,
   Box,
@@ -102,7 +103,8 @@ function ConfirmStudent({ watch, isPending, id, hideSaveBtn, reset, onStartAnoth
           overflowY: "auto",
         }}
       >
-        <div ref={componentRef}>
+        <ForceLightTheme sheet>
+          <div ref={componentRef}>
           {/* school details */}
 
           <Stack
@@ -406,6 +408,7 @@ function ConfirmStudent({ watch, isPending, id, hideSaveBtn, reset, onStartAnoth
             </div>
           </Stack>
         </div>
+        </ForceLightTheme>
       </Box>
     </Container>
   );

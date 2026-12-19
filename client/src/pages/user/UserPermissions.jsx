@@ -140,7 +140,7 @@ function UserPermissions() {
   const handleCancel = () => navigate(-1);
 
   return (
-    <Container sx={{ position: "relative", bgcolor: "#fff", py: 4 }}>
+    <Container sx={{ position: "relative", bgcolor: "background.paper", py: 4 }}>
       <CustomTitle
         title="Roles & Permissions"
         subtitle="Manage how each user interacts with various school system modules."
@@ -372,7 +372,7 @@ export default UserPermissions;
 //   const handleCancel = () => navigate(-1);
 
 //   return (
-//     <Container sx={{ position: "relative", bgcolor: "#fff", py: 4 }}>
+//     <Container sx={{ position: "relative", bgcolor: "background.paper", py: 4 }}>
 //       <CustomTitle
 //         title="Roles & Permissions"
 //         subtitle="Manage how each user interacts with various school system modules."
@@ -581,7 +581,7 @@ export default UserPermissions;
 //   };
 
 //   return (
-//     <Container sx={{ position: "relative", bgcolor: "#fff", py: 4 }}>
+//     <Container sx={{ position: "relative", bgcolor: "background.paper", py: 4 }}>
 //       <CustomTitle
 //         title="Roles & Permissions"
 //         subtitle=" Overview of how employees can manage their permissions and role

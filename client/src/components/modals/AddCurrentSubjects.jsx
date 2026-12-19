@@ -164,7 +164,7 @@ const AddCurrentSubjects = () => {
             p: 2,
             my: 4,
             overflow: "auto",
-            bgcolor: "#fff",
+            bgcolor: "background.paper",
             borderRadius: "12px",
           }}
           subheader={

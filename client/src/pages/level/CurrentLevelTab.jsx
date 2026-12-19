@@ -118,7 +118,7 @@ const CurrentLevelTab = () => {
                     size={90}
                     thickness={3}
                     sx={{
-                      color: "lightgray",
+                      color: "text.disabled",
                     }}
                   />
                   <CircularProgress
@@ -131,7 +131,7 @@ const CurrentLevelTab = () => {
 
                       position: "absolute", // Stack it on top of the gray progress
                       left: 0,
-                      // bgcolor:'lightgray'
+                      // bgcolor:'background.neutral'
                     }} // Optional styling for 100%
                   />
                   <Box
@@ -216,7 +216,7 @@ const CurrentLevelTab = () => {
                   sx={{
                     alignSelf: "end",
                     "&:hover": {
-                      bgcolor: "rgba(0,0,0,0.05)",
+                      bgcolor: "background.neutral",
                       cursor: "pointer",
                       borderRadius: "12px",
                     },

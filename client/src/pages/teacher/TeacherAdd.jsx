@@ -71,7 +71,7 @@ const TeacherAdd = ({ setTab }) => {
 
   return (
     <>
-      <Box sx={{ backgroundColor: "#fff", borderRadius: "12px" }}>
+      <Box sx={{ backgroundColor: "background.paper", borderRadius: "12px" }}>
         <CustomTitle
           title="New Facilitator"
           subtitle="Fill in the new teacher's personal and contact details."

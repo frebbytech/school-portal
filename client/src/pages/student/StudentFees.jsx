@@ -32,7 +32,7 @@ const StudentFees = ({ levelId, fees }) => {
       <Typography
         variant="h5"
         color="primary.main"
-        bgcolor="lightgray"
+        bgcolor="background.neutral"
         p={1}
         sx={{ fontWeight: "bold", width: "100%" }}
       >

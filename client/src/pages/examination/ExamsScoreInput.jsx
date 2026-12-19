@@ -148,7 +148,7 @@ const ExamsScoreInput = ({ setTab, scores }) => {
         </Alert>
       )}
 
-      <Box sx={{ bgcolor: "#fff", borderRadius: "12px", p: 2 }}>
+      <Box sx={{ bgcolor: "background.paper", borderRadius: "12px", p: 2 }}>
         {/* HEADER */}
         <Stack
           spacing={2}
@@ -184,7 +184,7 @@ const ExamsScoreInput = ({ setTab, scores }) => {
               <Typography
                 variant="h6"
                 color="primary.main"
-                bgcolor="lightgray"
+                bgcolor="background.neutral"
                 p={1}
                 sx={{ fontWeight: "bold", width: "100%" }}
               >
@@ -270,7 +270,7 @@ const ExamsScoreInput = ({ setTab, scores }) => {
             <Typography
               variant="h6"
               color="primary.main"
-              bgcolor="lightgray"
+              bgcolor="background.neutral"
               p={1}
               sx={{ fontWeight: "bold", width: "100%" }}
             >

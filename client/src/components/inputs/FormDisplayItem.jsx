@@ -81,7 +81,7 @@ export default FormDisplayItem;
 //         input: {
 //           readOnly: true,
 //           sx: {
-//             backgroundColor: "whitesmoke",
+//             backgroundColor: "background.neutral",
 //             // backgroundColor: "#D9DEEF",
 //             color: "var(--primary)",
 //             fontWeight: "bold",

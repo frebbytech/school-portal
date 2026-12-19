@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import ForceLightTheme from "@shared/components/ForceLightTheme";
 import React, { use, useRef, useState } from "react";
 import { Stack, Button } from "@mui/material";
 
@@ -31,7 +32,8 @@ function ReportCard({ student, style }) {
 
   return (
     <>
-      <Stack
+      <ForceLightTheme sheet>
+        <Stack
         className="report-card"
         ref={componentRef}
         spacing={1}
@@ -97,6 +99,7 @@ function ReportCard({ student, style }) {
           />
         )}
       </Stack>
+      </ForceLightTheme>
 
       <AddRemarks
         open={openRemarks}

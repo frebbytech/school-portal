@@ -33,7 +33,7 @@ const RecordSkeleton = () => {
       </Box>
 
       {/* Performance Card */}
-      <Box p={3} borderRadius={2} boxShadow={1} bgcolor="white" mb={3}>
+      <Box p={3} borderRadius={2} boxShadow={1} bgcolor="background.paper" mb={3}>
         <Grid container spacing={2} alignItems="center">
           <Grid >
             <Skeleton variant="circular" width={60} height={60} />
@@ -82,7 +82,7 @@ export default RecordSkeleton;
 {
   /* Second Section */
 }
-//   <Box p={3} borderRadius={2} boxShadow={1} bgcolor="white">
+//   <Box p={3} borderRadius={2} boxShadow={1} bgcolor="background.paper">
 //   <Skeleton variant="text" width={150} height={25} />
 //   <Skeleton variant="text" width={100} height={20} />
 

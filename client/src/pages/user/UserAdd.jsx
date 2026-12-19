@@ -101,7 +101,7 @@ function UserAdd() {
         subtitle="Add a new user to the system by filling out the form below. They will be asked to choose their own password the first time they sign in."
         color="primary.main"
       />
-      <Box bgcolor="#fff" p={2}>
+      <Box bgcolor="background.paper" p={2}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <Stack padding={2} spacing={2}>
             {errors.root?.server && (

@@ -102,7 +102,7 @@ const StudentDetails = () => {
           alignItems: { xs: "center", md: "start" },
           gap: 5,
           p: 2,
-          bgcolor: "#fff",
+          bgcolor: "background.paper",
           borderRadius: "12px",
         }}
       >

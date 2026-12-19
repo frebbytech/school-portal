@@ -8,7 +8,7 @@ const FeesDashboardCard = ({ text, value }) => {
     <Stack
       spacing={1}
       sx={{
-        backgroundColor: "#fff",
+        backgroundColor: "background.paper",
         px: 2,
         py: 2,
         borderRadius: "8px",

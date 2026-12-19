@@ -1,4 +1,5 @@
 /* eslint-disable react/display-name */
+import ForceLightTheme from "@shared/components/ForceLightTheme";
 import React, {
   useCallback,
   use,
@@ -273,7 +274,7 @@ const ViewExamsReports = () => {
           itemData={filteredData}
           style={{
             marginInline: "auto",
-            backgroundColor: "#fff",
+            backgroundColor: "transparent",
             overflowX: "scroll",
           }}
         >
@@ -292,7 +293,7 @@ const ViewExamsReports = () => {
                   sm: 6,
                   md: 6,
                 }}
-                sx={{ bgcolor: "#fff" }}
+                sx={{ bgcolor: "background.paper" }}
                 key={report._id}
               >
                 <ReportCard student={report} compact />
@@ -302,11 +303,13 @@ const ViewExamsReports = () => {
         </Container>
       )}
 
-      <div ref={componentRef} className="print-container">
+      <ForceLightTheme sheet>
+        <div ref={componentRef} className="print-container">
         {filteredData?.map((report) => {
           return reportCard(report);
         })}
       </div>
+      </ForceLightTheme>
 
       <PublishResultOption
         open={openPublishOption}

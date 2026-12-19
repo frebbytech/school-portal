@@ -378,7 +378,7 @@ const StudentInfo = () => {
                     <Typography
                       variant="body1"
                       color="primary.main"
-                      bgcolor="whitesmoke"
+                      bgcolor="background.neutral"
                       p={1}
                       pb={0}
                       sx={{
@@ -486,7 +486,7 @@ const StudentInfo = () => {
             mb: 4,
             py: 2,
 
-            bgcolor: "#fff",
+            bgcolor: "background.paper",
             borderRadius: "12px",
           }}
         >
@@ -618,7 +618,7 @@ const StudentInfo = () => {
             exit={{ x: -100, opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Box bgcolor="whitesmoke" p={1}>
+            <Box bgcolor="background.neutral" p={1}>
               <Typography variant="h6" fontWeight="bold">
                 {pages[activeStep].title}
               </Typography>

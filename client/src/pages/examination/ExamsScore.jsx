@@ -113,7 +113,7 @@ function ExamsScore() {
                           size={90}
                           thickness={3}
                           sx={{
-                            color: "lightgray",
+                            color: "text.disabled",
                           }}
                         />
                         <CircularProgress
@@ -126,7 +126,7 @@ function ExamsScore() {
 
                             position: "absolute", // Stack it on top of the gray progress
                             left: 0,
-                            // bgcolor:'lightgray'
+                            // bgcolor:'background.neutral'
                           }} // Optional styling for 100%
                         />
                         <Box

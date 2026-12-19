@@ -98,7 +98,7 @@ const BasicInformation = () => {
   };
 
   return (
-    <Container sx={{ borderRadius: "12px", bgcolor: "#fff", p: 2 }}>
+    <Container sx={{ borderRadius: "12px", bgcolor: "background.paper", p: 2 }}>
       <Box sx={{ placeSelf: "start" }}>
         <Typography variant="h6" color="primary">
           Basic Information
